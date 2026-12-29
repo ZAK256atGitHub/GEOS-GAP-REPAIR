@@ -1,0 +1,18 @@
+# Original-Disketten und ROMs gehören Dritten und dürfen nie ins Repo
+testdata/lokal/
+*.g64
+*.d64
+*.7z
+*.zip
+*.bin
+*.rom
+*.prg
+
+# Gebautes und Lokales
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.claude/
+.vscode/
+vice-screen-*.png

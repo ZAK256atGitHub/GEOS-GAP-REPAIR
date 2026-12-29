@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEOS GAP REPAIR V0.95: So entsteht eine Spur</title>
+<style>
+  :root { --bg:#e6e0d3; --ink:#2b2620; --mute:#6a6054; --panel:#f5f1e8; --line:#c4baa8; --go:#3b3fa8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:1280px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:1.5rem; line-height:1.2; margin:0 0 4px; }
+  .sub { margin:0 0 14px; color:var(--mute); max-width:75ch; }
+  #phases { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  button { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px;
+           padding:6px 12px; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:default; }
+  button:hover:enabled { border-color:var(--ink); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #d98a1f; outline-offset:2px; }
+  #phases button[aria-current=step] { background:var(--go); border-color:var(--go); color:#fff; }
+  #play { background:var(--go); border-color:var(--go); color:#fff; min-width:104px; }
+  .scroll { overflow-x:auto; background:#1d1b22; border-radius:10px; }
+  canvas { display:block; width:100%; min-width:860px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
+  .controls input[type=range] { flex:1 1 260px; min-width:0; accent-color:var(--go); }
+  select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--ink); }
+  #phases button { padding:6px 7px; font-size:.88rem; }
+  .top { margin:0 0 12px; }
+  #zinfo { color:var(--mute); }
+  .below { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+  .card h2 { font-size:1.1rem; margin:0 0 6px; }
+  .card p { margin:0; max-width:70ch; }
+  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; }
+  dt { color:var(--mute); }
+  dd { margin:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:14px 0 0; padding:0; list-style:none; font-size:.92rem; }
+  .legend i { display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:6px; vertical-align:-2px; border:1px solid #0004; }
+  #tip { position:fixed; max-width:300px; background:#fffdf6; color:var(--ink); border:1px solid var(--ink); border-radius:6px;
+         padding:8px 10px; font-size:.88rem; line-height:1.4; pointer-events:none; display:none; z-index:5; }
+  .foot { color:var(--mute); font-size:.9rem; max-width:90ch; margin:16px 0 0; }
+  @media (max-width:760px) { .below { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>GEOS GAP REPAIR V0.95: So entsteht eine Spur</h1>
+  <p class="sub">Von der Spurwahl bis zur geprüften Spur, mit den echten Werten für jede der 35 Spuren. Unter „Geräte“ kannst du C64 und Laufwerk auseinanderlaufen lassen und sehen, wie Taktmessung und Abgleich reagieren. Zeig auf einen Speicherbereich oder ein Bauteil, dann steht dort, wofür es da ist.</p>
+  <div class="controls top">
+    <label for="track">Spur</label>
+    <button id="minus" type="button" aria-label="Spur minus 1">F3 −</button>
+    <select id="track"></select>
+    <button id="plus" type="button" aria-label="Spur plus 1">F1 +</button>
+    <span id="zinfo"></span>
+    <label for="dev">Geräte</label>
+    <select id="dev">
+      <option value="-3">C64 sendet 3 Takte zu spät</option><option value="-2">C64 sendet 2 Takte zu spät</option><option value="-1">C64 sendet 1 Takt zu spät</option>
+      <option value="0" selected>beide genau im Takt</option>
+      <option value="1">C64 sendet 1 Takt zu früh</option><option value="2">C64 sendet 2 Takte zu früh</option><option value="3">C64 sendet 3 Takte zu früh</option>
+      <option value="q">Quarz läuft 100 ppm daneben</option><option value="n">NTSC-C64 (passt nicht)</option>
+      <option value="f">Laufwerk läuft mit 2 MHz</option><option value="h">Laufwerk antwortet nicht</option>
+    </select>
+  </div>
+  <nav id="phases" aria-label="Schritte"></nav>
+  <div class="scroll"><canvas id="cv" role="img" aria-label="Animation: C64 mit RAM, serielles Kabel, 1541 mit RAM, Schreib-Lese-Kopf und Diskette"></canvas></div>
+  <div class="controls">
+    <button id="play" type="button">Pause</button>
+    <input id="pos" type="range" min="0" max="1000" value="0" step="1" aria-label="Position im aktuellen Schritt">
+    <label>Tempo
+      <select id="speed"><option value="0.1">0,1×</option><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </label>
+    <label><input id="loop" type="checkbox"> Schritt wiederholen</label>
+  </div>
+  <div class="below">
+    <section class="card"><h2 id="ttl"></h2><p id="txt"></p></section>
+    <section class="card"><dl id="facts"></dl></section>
+  </div>
+  <ul class="legend" id="legend"></ul>
+  <p class="foot">Die Diskette ist nicht maßstäblich gezeichnet: Die gewählte Spur ist stark verbreitert. Die Punkte auf den Leitungen stehen für viele Bytes, nur in der Zeitlupe entspricht jeder Punkt genau einem Bit. Die Zeiten sind im Emulator VICE gemessen (C64 PAL, 1541), je Zone auf einer Spur: 14, 21, 28 und 33. Abweichende Geräte sind im Emulator nachgestellt. Auf echter Hardware lief bisher V0.04 (C64 mit 1541, alle vier Zonen), V0.24 mit Laufwerkstest, Abgleich und Schnelllader ist dort noch nicht bestätigt. Tasten: Leertaste = Start/Pause, Pfeil links/rechts = Schritt wechseln, Plus/Minus = Spur wechseln.</p>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+'use strict';
+// ---------- echte Werte aus build.py / timing.py, Zeiten in VICE gemessen ----------
+const MT = [14,21,28,33], ZONES = [
+  {"first":1,"last":17,"sectors":21,"slot":26,"lead":0,"tail":5,"fixed":7555,"margin":1.59,"test":615,"buf":704,"code":701,"boot":266,"pages":73,"send":6203,"skip":0,"list":[["6A00","LDX $8714,Y"],["6A03","STX $DD00"],["6A06","LDX $8729,Y"],["6A09","LDA $873E,Y"],["6A0C","STX $DD00"],["6A0F","LDX $8753,Y"],["6A12","STA $DD00"],["6A15","ALR #$C0"],["6A17","LSR"],["6A18","STA $DD00"],["6A1B","LDA $8768,Y"],["6A1E","STA $DD00"],["6A21","STX $DD00"],["6A24","LDX $877D,Y"],["6A27","ALR #$C0"],["6A29","STX $DD00"],["6A2C","LSR"],["6A2D","STA $DD00"],["6A30","LDX $8792,Y"],["6A33","LDA $87A7,Y"],["6A36","STA $DD00"],["6A39","ALR #$C0"],["6A3B","LSR"],["6A3C","STX $DD00"],["6A3F","LDX $87BC,Y"],["6A42","STX $DD00"],["6A45","LDX $87D1,Y"],["6A48","STA $DD00"],["6A4B","LDA $87E6,Y"],["6A4E","STA $DD00"]],"by":[{"o":21,"store":40,"latch":62.5,"reads":[10,20,30,36],"wr":[[7.0,1],[17.1,1],[25.3,1],[33.4,1]]},{"o":22,"store":70,"latch":88.5,"reads":[44,50,60,66],"wr":[[41.5,1],[47.6,0],[57.7,1],[61.8,1]]},{"o":23,"store":105,"latch":114.5,"reads":[79,85,95,101],"wr":[[74.0,1],[82.1,0],[90.2,1],[98.3,1]]},{"o":24,"store":135,"latch":140.5,"reads":[109,115,125,131],"wr":[[106.5,1],[112.5,0],[120.7,1],[126.8,1]]},{"o":25,"store":163,"latch":166.5,"row":14,"col":0},{"o":26,"store":173,"latch":192.5,"reads":[143,149,159,169],"wr":[[138.9,1],[145.0,0],[153.1,1],[163.3,1]]},{"o":27,"store":203,"latch":218.5,"reads":[177,183,193,199],"wr":[[171.4,1],[179.5,0],[187.7,1],[195.8,1]]}],"m":{"bauen":1.01,"abgleich":5.7,"lesen":8.5,"wandeln":4.28,"vorbereiten":3.17,"kopf_ms":547.98,"grob_ms":547.67,"geos":5.21,"vergleich":3.2,"status":1,"schreiben_ms":196.31}},
+  {"first":18,"last":24,"sectors":19,"slot":28,"lead":0,"tail":8,"fixed":6889,"margin":2.13,"test":640,"buf":832,"code":728,"boot":268,"pages":69,"send":6508,"skip":0,"list":[["6A00","LDX $8712,Y"],["6A03","LDA $8725,Y"],["6A06","STA $DD00"],["6A09","ALR #$C0"],["6A0B","LSR"],["6A0C","NOP"],["6A0D","NOP"],["6A0E","NOP"],["6A0F","NOP"],["6A10","NOP"],["6A11","STX $DD00"],["6A14","LDX $8738,Y"],["6A17","STX $DD00"],["6A1A","LDX $874B,Y"],["6A1D","NOP"],["6A1E","STA $DD00"],["6A21","LDA $875E,Y"],["6A24","NOP"],["6A25","STA $DD00"],["6A28","ALR #$C0"],["6A2A","LSR"],["6A2B","STX $DD00"],["6A2E","LDX $8771,Y"],["6A31","STX $DD00"],["6A34","LDX $8784,Y"],["6A37","STA $DD00"],["6A3A","LDA $8797,Y"],["6A3D","NOP"],["6A3E","NOP"],["6A3F","STA $DD00"]],"by":[{"o":21,"store":43,"latch":67.0,"reads":[11,19,29,39],"wr":[[6.7,1],[14.8,0],[23.0,1],[33.1,1]]},{"o":22,"store":73,"latch":95.0,"reads":[47,53,63,69],"wr":[[43.2,1],[49.3,0],[57.5,1],[65.6,1]]},{"o":23,"store":111,"latch":123.0,"reads":[85,91,101,107],"wr":[[79.8,1],[87.9,0],[96.0,1],[104.1,1]]},{"o":24,"store":147,"latch":151.0,"reads":[115,125,135,141],"wr":[[112.3,1],[120.4,1],[130.5,1],[138.7,1]]},{"o":25,"store":175,"latch":179.0,"row":14,"col":0},{"o":26,"store":183,"latch":207.0,"reads":[151,159,169,179],"wr":[[146.8,1],[154.9,1],[165.0,1],[173.2,1]]},{"o":27,"store":213,"latch":235.0,"reads":[187,193,203,209],"wr":[[181.3,1],[189.4,1],[197.5,1],[205.6,1]]}],"m":{"bauen":1.03,"abgleich":6.0,"lesen":7.8,"wandeln":3.71,"vorbereiten":3.29,"kopf_ms":511.54,"grob_ms":511.53,"geos":4.92,"vergleich":3.1,"status":1,"schreiben_ms":192.77}},
+  {"first":25,"last":30,"sectors":18,"slot":30,"lead":1,"tail":8,"fixed":6526,"margin":2.38,"test":649,"buf":896,"code":739,"boot":268,"pages":59,"send":6845,"skip":0,"list":[["6A00","LDX $8711,Y"],["6A03","LDA $8723,Y"],["6A06","STA $DD00"],["6A09","ALR #$C0"],["6A0B","LSR"],["6A0C","NOP"],["6A0D","NOP"],["6A0E","NOP"],["6A0F","NOP"],["6A10","NOP"],["6A11","STX $DD00"],["6A14","LDX $8735,Y"],["6A17","STX $DD00"],["6A1A","LDX $8747,Y"],["6A1D","NOP"],["6A1E","STA $DD00"],["6A21","LDA $8759,Y"],["6A24","NOP"],["6A25","STA $DD00"],["6A28","LDA $876B,Y"],["6A2B","NOP"],["6A2C","STX $DD00"],["6A2F","LDX $877D,Y"],["6A32","STA $DD00"],["6A35","ALR #$C0"],["6A37","LSR"],["6A38","STX $DD00"],["6A3B","LDX $878F,Y"],["6A3E","STA $DD00"],["6A41","LDA $87A1,Y"]],"by":[{"o":20,"store":47,"latch":73.0,"reads":[13,21,33,43],"wr":[[7.0,1],[17.1,1],[25.2,1],[39.5,1]]},{"o":21,"store":79,"latch":103.0,"reads":[53,59,69,75],"wr":[[45.5,0],[55.7,1],[63.8,1],[71.9,0]]},{"o":22,"store":111,"latch":133.0,"reads":[83,91,101,107],"wr":[[80.1,1],[88.2,1],[96.3,1],[104.4,0]]},{"o":23,"store":157,"latch":163.0,"reads":[123,131,145,153],"wr":[[112.5,1],[126.8,1],[134.9,1],[149.1,1]]},{"o":24,"store":189,"latch":193.0,"row":14,"col":0},{"o":25,"store":197,"latch":223.0,"reads":[163,171,183,193],"wr":[[157.2,1],[167.4,0],[179.5,1],[185.6,0]]},{"o":26,"store":229,"latch":253.0,"reads":[203,209,219,225],"wr":[[195.8,1],[205.9,1],[214.0,1],[222.2,0]]}],"m":{"bauen":1.07,"abgleich":6.4,"lesen":7.5,"wandeln":3.71,"vorbereiten":3.63,"kopf_ms":498.13,"grob_ms":498.13,"geos":5.3,"vergleich":3.2,"status":1,"schreiben_ms":195.66}},
+  {"first":31,"last":35,"sectors":17,"slot":32,"lead":0,"tail":5,"fixed":6115,"margin":3.02,"test":690,"buf":960,"code":781,"boot":272,"pages":61,"send":7153,"skip":0,"list":[["6A00","LDX $8710,Y"],["6A03","LDA $8721,Y"],["6A06","STA $DD00"],["6A09","ALR #$C0"],["6A0B","LSR"],["6A0C","NOP"],["6A0D","NOP"],["6A0E","NOP"],["6A0F","NOP"],["6A10","NOP"],["6A11","STX $DD00"],["6A14","LDX $8732,Y"],["6A17","NOP"],["6A18","STX $DD00"],["6A1B","NOP"],["6A1C","NOP"],["6A1D","NOP"],["6A1E","NOP"],["6A1F","STA $DD00"],["6A22","LDX $8743,Y"],["6A25","STX $DD00"],["6A28","LDX $8754,Y"],["6A2B","NOP"],["6A2C","STX $DD00"],["6A2F","LDX $8765,Y"],["6A32","LDA $8776,Y"],["6A35","STA $DD00"],["6A38","NOP"],["6A39","NOP"],["6A3A","STX $DD00"]],"by":[{"o":21,"store":47,"latch":75.0,"reads":[11,21,33,41],"wr":[[6.2,1],[16.3,0],[24.5,1],[36.6,1]]},{"o":22,"store":83,"latch":107.0,"reads":[51,59,71,79],"wr":[[44.8,1],[54.9,1],[67.1,1],[75.2,1]]},{"o":23,"store":131,"latch":139.0,"reads":[99,107,117,125],"wr":[[87.4,1],[103.6,1],[111.7,1],[121.9,0]]},{"o":24,"store":167,"latch":171.0,"reads":[137,145,155,163],"wr":[[130.0,1],[140.2,1],[148.3,1],[158.4,1]]},{"o":25,"store":175,"latch":203.0,"row":14,"col":0},{"o":26,"store":207,"latch":235.0,"reads":[171,181,193,201],"wr":[[166.5,1],[176.7,1],[188.9,1],[197.0,1]]},{"o":27,"store":243,"latch":267.0,"reads":[211,219,231,239],"wr":[[205.1,1],[215.3,1],[227.4,1],[235.6,1]]}],"m":{"bauen":1.1,"abgleich":8.5,"lesen":7.6,"wandeln":3.42,"vorbereiten":4.15,"kopf_ms":484.29,"grob_ms":483.99,"geos":5.51,"vergleich":3.8,"status":1,"schreiben_ms":195.55}}];
+// Abgleich in VICE: gute Lagen von -4 bis +4 und gewaehlte Lage, je Zone und nachgestellter Abweichung (q = Quarz 100 ppm daneben)
+const CAL = [{"-3":["gggxxxxxx",-3],"-2":["xgggxxxxx",-2],"-1":["xxgggxxxx",-1],"0":["xxxgggxxx",0],"1":["xxxxgggxx",1],"2":["xxxxxgggx",2],"3":["xxxxxxggg",3],"q":["xxxggxxxx",0]},{"-3":["gggxxxxxx",-3],"-2":["xgggxxxxx",-2],"-1":["xxgggxxxx",-1],"0":["xxxgggxxx",0],"1":["xxxxgggxx",1],"2":["xxxxxgggx",2],"3":["xxxxxxggg",3],"q":["xxxggxxxx",0]},{"-3":["gggxxxxxx",-3],"-2":["xgggxxxxx",-2],"-1":["xxgggxxxx",-1],"0":["xxxgggxxx",0],"1":["xxxxgggxx",1],"2":["xxxxxgggx",2],"3":["xxxxxxggg",3],"q":["xxgggxxxx",-1]},{"-3":["ggggxxxxx",-2],"-2":["gggggxxxx",-2],"-1":["xgggggxxx",-1],"0":["xxgggggxx",0],"1":["xxxgggggx",1],"2":["xxxxggggg",2],"3":["xxxxxgggg",2],"q":["xxggggxxx",0]}];
+// ---------- Werte, die von der Spur abhaengen ----------
+const PAIRS = [[7,5],[6,4],[3,1],[2,0]];                                           // (CLK, DATA)
+const GCR = [0x0A,0x0B,0x12,0x13,0x0E,0x0F,0x16,0x17,0x09,0x19,0x1A,0x1B,0x0D,0x1D,0x1E,0x15];
+const HGAP = [0x55,0x55,0x55,0x55,0x55,0x67,0x55,0x55,0x67], LEAD = 40, GEND = [0x67,0x55,0x55,0x67];
+const ZCOL = ['#5f8fe8','#74c98a','#f0963c','#c77ad0'], RES = [['±1,125','−2 bis +1'],['±1,5','−3 bis +3'],['±1,5','−2 bis +2'],['±2,5','−3 bis +2']];
+let T = 14, Z, zi, SECTORS, REV, DGAP, RAW, BLOCK, HEAD, SEG, END, PRE, ERASED, RT, R18, CHUNKS;
+let DEV = '0';
+// Taktmessung: Laenge des Codes, Takte je Schleife (abgleich.drive_clock), Vorlauf in ms, gemessene kHz (VICE, f = 1571 im 2-MHz-Modus)
+const CLOCK = {len:86,loops:[65491,64631],pre:10.2}, KHZ = () => DEV === 'f' ? 2001 : 1000, early = () => DEV === 'f' || DEV === 'h';
+const cal = () => { const [row,sel] = /[nfh]/.test(DEV) ? ['xxxxxxxxx',null] : CAL[zi][DEV], n = [...row].filter(c => c === 'g').length; return {row,sel,n,abort:sel == null}; };
+const sg = v => (v < 0 ? '−' : v ? '+' : '')+Math.abs(v), lageText = () => cal().abort ? '–' : `Lage ${sg(cal().sel)}`;
+const devText = () => DEV === 'q' ? 'Quarz 100 ppm daneben' : DEV === 'n' ? 'NTSC-C64' : DEV === 'f' ? 'Laufwerk mit 2 MHz' : DEV === 'h' ? 'Laufwerk antwortet nicht' : +DEV ? `C64 ${Math.abs(DEV)} Takt${Math.abs(DEV) > 1 ? 'e' : ''} zu ${DEV > 0 ? 'früh' : 'spät'}` : 'beide genau im Takt';
+const nf = (x,d=0) => x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function gcr(b) { let s = ''; for (const x of b) s += GCR[x>>4].toString(2).padStart(5,'0') + GCR[x&15].toString(2).padStart(5,'0');
+  const o = []; for (let i = 0; i < s.length; i += 8) o.push(parseInt(s.slice(i,i+8),2)); return o; }
+function setTrack(t) {
+  T = t; zi = ZONES.findIndex(z => t <= z.last); Z = ZONES[zi]; SECTORS = Z.sectors; REV = Math.round(200000/Z.slot);
+  DGAP = [...Array(Z.tail-4).fill(0x55),...GEND]; RAW = []; BLOCK = []; HEAD = []; SEG = []; CHUNKS = [];
+  let seed = t; const rnd = () => (seed = (seed*1103515245+12345) & 0x7fffffff) >> 16 & 255;
+  for (let s = 0; s < SECTORS; s++) {
+    const d = [...`TESTDATEN SPUR ${t} SEKTOR ${String(s).padStart(2,'0')}`.padEnd(32)].map(c => c.charCodeAt(0)); while (d.length < 256) d.push(rnd());
+    RAW.push(d); BLOCK.push(gcr([7,...d,d.reduce((a,b) => a^b,0),0,0])); HEAD.push(gcr([8,s^t^0x32^0x31,s,t,0x31,0x32,15,15]));   // Beispiel-ID "21"
+    CHUNKS.push(Z.buf+s*64); }
+  let n = 0; const add = (len,type,s) => { SEG.push({a:n,len,type,s}); n += len; };
+  add(LEAD,'lead',0);
+  for (let s = 0; s < SECTORS; s++) { add(5,'sync',s); add(10,'head',s); add(9,'hgap',s); add(6,'sync2',s); add(325,'data',s); if (s < SECTORS-1) add(Z.tail,'dgap',s); }
+  END = n+Z.tail; add(REV-n,'tail',SECTORS-1);
+  PRE = Z.m.kopf_ms-(Z.fixed+Z.tail)*Z.slot/1000; ERASED = PRE*1000/Z.slot-LEAD;        // so lange loescht der Kopf vor dem ersten Sektor
+  RT = t < 18 ? lerp(131,115,(t-1)/16) : t === 18 ? 96 : lerp(84,64,(t-19)/16); R18 = t < 18 ? 86 : t === 18 ? 96 : 116;
+}
+const lerp = (a,b,t) => a+(b-a)*t, clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x)), hex = (n,l=2) => '$'+Math.floor(n).toString(16).toUpperCase().padStart(l,'0');
+const segAt = n => SEG.find(g => n < g.a+g.len) || SEG[SEG.length-1];
+const secStart = s => SEG.find(g => g.type === 'sync' && g.s === s).a;
+const kind = i => { const w = i+Z.lead; return i >= 323 || (!Z.lead && !i) ? 'fix' : w%5 === 0 ? 'buf' : 'live'; };   // Herkunft von GCR-Byte i des Datenblocks
+const byteAt = n => { const g = segAt(n), i = Math.max(0,Math.min(g.len-1,Math.floor(n-g.a)));
+  return { sync:0xff, sync2:0xff, head:HEAD[g.s][i], hgap:HGAP[i], dgap:DGAP[i], data:BLOCK[g.s][i], tail:i < Z.tail ? DGAP[i] : 0x55, lead:i >= LEAD-4 ? GEND[i-LEAD+4] : 0x55 }[g.type]; };
+
+// ---------- Farben ----------
+const C = { bg:'#1d1b22', ink:'#f1ece0', mute:'#a79f92', c64:'#4a4237', drive:'#3d3b38', cell:'#14131a', line:'#6b6253',
+  raw:'#6fb07f', live:'#5f8fe8', buf:'#f0963c', gcr:'#8b7fd0', code:'#8d8375', gen:'#4fb3bf', sync:'#f4f1ea', head:'#c77ad0', gap:'#e6cf4f', g67:'#d64933', old:'#57534e', red:'#ff4b38', ok:'#74c98a' };
+const TYPECOL = { lead:C.gap, tail:C.gap, sync:C.sync, sync2:C.sync, head:C.head, hgap:C.gap, dgap:C.gap, data:C.live };
+const TYPENAME = { lead:'Lücke vor Sektor 0', tail:'Lücke nach dem letzten Sektor', sync:'Sync vor dem Header', sync2:'Sync vor den Daten', head:'Header', hgap:'Lücke nach dem Header', dgap:'Lücke nach den Daten', data:'Datenblock' };
+document.getElementById('legend').innerHTML = [[C.raw,'Sektordaten'],[C.live,'live übertragene GCR-Bytes'],[C.buf,'vorgepufferte GCR-Bytes'],[C.gen,'erzeugter Sender'],[C.sync,'Sync'],[C.head,'Header'],[C.gap,'Lücke ($55)'],[C.g67,'GEOS-Byte $67'],[C.code,'Programmcode'],[C.old,'alter Spurinhalt']]
+  .map(([c,t]) => `<li><i style="background:${c}"></i>${t}</li>`).join('');
+
+// ---------- Zeichenhilfen ----------
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1200, H = 760;
+let hits = [];
+const hit = (x,y,w,h,t,d) => hits.push({x,y,w,h,t,d});
+function box(x,y,w,h,fill,stroke,r=6) { g.beginPath(); g.roundRect(x,y,w,h,r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); } }
+function rect(x,y,w,h,c,a=1) { g.globalAlpha = a; g.fillStyle = c; g.fillRect(x,y,w,h); g.globalAlpha = 1; }
+function txt(s,x,y,c=C.ink,size=14,al='left',mono=false,bold=false) { g.fillStyle = c; g.textAlign = al; g.textBaseline = 'middle';
+  g.font = `${bold?'600 ':''}${size}px ${mono?'ui-monospace, "DejaVu Sans Mono", Consolas, monospace':'system-ui, "Segoe UI", sans-serif'}`; g.fillText(s,x,y); }
+function along(path,t) { let L = 0; const l = []; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]); l.push(d); L += d; }
+  let d = clamp(t)*L; for (let i = 0; i < l.length; i++) { if (d <= l[i] || i === l.length-1) { const f = l[i] ? d/l[i] : 0; return [lerp(path[i][0],path[i+1][0],f),lerp(path[i][1],path[i+1][1],f)]; } d -= l[i]; } }
+function flow(path,run,n,col,r=5) { g.strokeStyle = col; g.globalAlpha = .28; g.lineWidth = 3; g.beginPath(); path.forEach((p,i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); g.globalAlpha = 1;
+  for (let i = 0; i < n; i++) { const [x,y] = along(path,((run+i/n)%1+1)%1); g.fillStyle = col; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } }
+function token(x,y,s,col,w=26) { box(x-w/2,y-11,w,22,col,'#0008',5); txt(s,x,y+1,'#14131a',13,'center',true,true); }
+
+// ---------- Szene ----------
+const CR = {x:92,y:86,w:270,rh:17}, DR = {x:632,y:92,w:226,rh:27}, TAB = 0x8700, tabEnd = () => TAB+Z.pages*256;
+const cAddr = a => [CR.x+(a%4096)/4096*CR.w, CR.y+Math.floor(a/4096)*CR.rh+CR.rh/2-1];
+const dAddr = a => [DR.x+(a%256)/256*DR.w, DR.y+Math.floor(a/256)*DR.rh+DR.rh/2-1];
+const DD = {x:270,y:402,w:92,h:132}, V1 = {x:582,y:402,w:92,h:132}, V2 = {x:750,y:402,w:110,h:132};
+const WY = {atn:422,clk:462,data:502}, DISK = {x:1018,y:270,r:148}, BAND = 26;
+const headX = f => DISK.x-lerp(R18,RT,f);                                           // 0 = Spur 18, 1 = gewaehlte Spur
+
+function area(A,a,b,col,alpha,from=0,to=1) { const row = A === CR ? 4096 : 256, lo = a+(b-a)*from, hi = a+(b-a)*to;
+  for (let r = Math.floor(lo/row); r*row < hi; r++) { const s = Math.max(lo,r*row), e = Math.min(hi,(r+1)*row);
+    if (e > s) rect(A.x+(s-r*row)/row*A.w,A.y+r*A.rh+1,(e-s)/row*A.w,A.rh-4,col,alpha); } }
+function areaHit(A,a,b,t,d) { const row = A === CR ? 4096 : 256;
+  for (let r = Math.floor(a/row); r*row < b; r++) { const s = Math.max(a,r*row), e = Math.min(b,(r+1)*row); hit(A.x+(s-r*row)/row*A.w,A.y+r*A.rh,(e-s)/row*A.w,A.rh-2,t,d); } }
+
+function scene(S) {
+  hits = []; g.fillStyle = C.bg; g.fillRect(0,0,W,H);
+  // C64
+  const rawE = 0x4500+SECTORS*256, preE = 0x5C00+SECTORS*64, senE = 0x6A00+Z.send;
+  box(20,20,360,536,C.c64,C.line,12); txt('C64',40,46,C.ink,19,'left',false,true); txt('RAM $0000–$FFFF',362,42,C.mute,13,'right'); txt('eine Zeile = 4 KB',362,62,C.mute,12,'right');
+  for (let r = 0; r < 16; r++) { rect(CR.x,CR.y+r*CR.rh,CR.w,CR.rh-2,C.cell); txt(hex(r*4096,4),CR.x-8,CR.y+r*CR.rh+8,C.mute,11,'right',true); }
+  area(CR,0x801,0x3E2F,C.code,1); area(CR,0x40C0,0x4500,C.code,.6); area(CR,0xD000,0xDFF2,C.code,.6); area(CR,0xE000,0xF500,C.code,.6); area(CR,0xF500,0xFFFA,C.code,.35); area(CR,0x4500,rawE,C.raw,.18); if (S.mod) area(CR,0x4500,0x5A00,C.code,1,0,S.mod); area(CR,0x5A00,0x5B45,C.gcr,.3); area(CR,0x5C00,preE,C.buf,.2); area(CR,0x6180,0x6990,C.gen,.12); area(CR,0x6A00,senE,C.gen,.2); area(CR,TAB,tabEnd(),C.live,.15);
+  if (S.gen) { area(CR,0x6180,0x6990,C.gen,.6,0,S.gen); area(CR,0x6A00,senE,C.gen,1,0,S.gen); }
+  if (S.raw) area(CR,0x4500,rawE,C.raw,1,0,S.raw);
+  for (const [k,c] of [['rawset',C.raw],['cmpset',C.ok]]) if (S[k]) { const part = (n,f) => area(CR,0x4500+n*256,0x4600+n*256,c,1,0,f); S[k][0].forEach(n => part(n,1)); part(S[k][1],S[k][2]); }
+  if (S.tab) area(CR,TAB,tabEnd(),C.live,.15+.8*S.tab);
+  if (S.pre) area(CR,0x5C00,preE,C.buf,1,0,S.pre);
+  if (S.preSent) area(CR,0x5C00,preE,'#14131a',.55,0,S.preSent);
+  if (S.enc) area(CR,0x5A00,0x5B45,C.gcr,1);
+  if (S.cmp) area(CR,0x4500,rawE,C.ok,1,0,S.cmp);
+  const lab = (t,a,on) => { const [x,y] = cAddr(a); txt(t,x,y+1,on ? '#14131a' : C.mute,11.5,'left',false,on); };
+  lab('Programm',0x1080,true); lab(S.mod ? 'Abgleich' : 'Sektordaten',0x4640,S.mod > .3 || S.raw > .2 || S.cmp > .2); lab('Laufwerkscode aller Zonen',0xD100,true); lab('Sicherung Abgleich',0xE100,true); lab('Texte',0xF580,true); lab('Vorpuffer',0x5C40,S.pre > .9 && !(S.preSent > .1)); lab('Sender',0x7080,S.gen > .4); lab('Sendetabellen',0xA080,S.tab > .5);
+  if (S.cMark != null) { const [x,y] = cAddr(S.cMark); rect(x-2,y-8,4,17,'#fff'); }
+  areaHit(CR,0xE000,0xF500,'Sicherung des Abgleichs $E000–$F4FF','Liegt im RAM unter dem KERNAL. Vor jedem Abgleich kommt sie nach $4500, weil dort später die Sektordaten stehen.'); if (S.mod) areaHit(CR,0x4500,0x5A00,'Abgleich $4500–$59FF','Messprogramm, der Code für die Taktmessung, vier Laufwerkscodes für den Abgleich, Sollwerte und zwei Testsektoren mit Zufallsdaten. Das Lesen überschreibt sie später.');
+  areaHit(CR,0x801,0x3E2F,'Programm $0801–$3E2E','Menü, Batch-Lauf, Schnelllader, GCR-Wandlung und Sender-Generator.'); areaHit(CR,0x40C0,0x4500,'Laufwerkscode dieser Zone $40C0','Von hier geht der Schreibcode der gewählten Zone in die 1541.'); areaHit(CR,0xD000,0xDFF2,'Laufwerkscode aller Zonen $D000','Für jede der vier Zonen ein eigener Schreibcode mit eigenem Taktplan. Liegt im RAM unter den Ein-/Ausgabe-Bausteinen.'); areaHit(CR,0xF500,0xFFFA,'Bildschirmtexte ab $F500','Liegen im RAM unter dem KERNAL.');
+  areaHit(CR,0x4500,rawE,`Sektordaten ${hex(0x4500,4)}–${hex(rawE-1,4)}`,`Die ${SECTORS} Sektoren von Spur ${T}, zusammen ${nf(SECTORS*256)} Byte. Sie bleiben bis zum Schluss erhalten, auch für einen neuen Versuch.`);
+  areaHit(CR,0x5A00,0x5B45,'GCR-Arbeitspuffer $5A00','Hier entsteht jeweils ein Sektor im GCR-Format, 325 Byte.');
+  areaHit(CR,0x5C00,preE,`Vorpuffer ${hex(0x5C00,4)}–${hex(preE-1,4)}`,`Jedes fünfte GCR-Byte: 64 pro Sektor, zusammen ${nf(SECTORS*64)}. Sie gehen ins RAM der 1541, bevor die Sektoren geschrieben werden.`);
+  areaHit(CR,0x6180,0x6990,'Platzliste $6180','Merkt sich, in welche Tabelle jedes Bitpaar gehört. Der Generator füllt sie, die GCR-Wandlung benutzt sie.');
+  areaHit(CR,0x6A00,senE,`Erzeugter Sender $6A00–${hex(senE-1,4)}`,`${nf(Z.send)} Byte Maschinencode ohne Schleife. Den schreibt der C64 nach der Spurwahl selbst, passend zur Zone.`);
+  areaHit(CR,TAB,tabEnd(),`Sendetabellen ${hex(TAB,4)}–${hex(tabEnd()-1,4)}`,'Fertige Werte für $DD00. Ein Tabellenbyte enthält ein oder zwei Bitpaare. Die Einträge der Sektoren liegen direkt nebeneinander. Beim Senden ist das BASIC-ROM ausgeblendet.');
+  // Bildschirm
+  const off = S.dark; box(40,372,212,162,'#8a7f6e',null,8); rect(50,382,192,142,off ? '#0b0b0d' : '#6c6ad8'); rect(60,394,172,118,off ? '#0b0b0d' : '#3a37a5');
+  if (off) txt('Bildschirm aus',146,453,'#77726a',13,'center'); else (S.screen||[]).forEach((l,i) => txt(l,65,405+i*15,'#b9b7ff',10.5,'left',true));
+  hit(40,372,212,162,'Bildschirm','Während der Übertragung ist er abgeschaltet, weil der Videochip dem Prozessor sonst Takte stiehlt.');
+  // Ports und Kabel
+  const port = (P,name,l1,l2,on) => { box(P.x,P.y,P.w,P.h,on ? '#5a5142' : C.cell,C.line); txt(name,P.x+P.w/2,P.y+18,C.ink,14,'center',true,true); txt(l1,P.x+P.w/2,P.y+P.h-30,C.mute,11.5,'center'); txt(l2,P.x+P.w/2,P.y+P.h-14,C.mute,11.5,'center'); };
+  port(DD,'$DD00','CIA 2','zum Kabel',S.bus); hit(DD.x,DD.y,DD.w,DD.h,'$DD00','Der Port des C64 zum seriellen Bus. Bit 4 steuert CLK, Bit 5 DATA. Bit 6 und 7 sind Eingänge, deshalb stört dort ein zweites Bitpaar nicht.');
+  txt('Serielles Kabel',471,46,C.ink,15,'center',false,true);
+  for (const [k,n,d] of [['atn','ATN','Meldet dem Laufwerk normale DOS-Befehle. Beim Schnelllader und beim Senden unbenutzt.'],['clk','CLK','Beim normalen DOS die Taktleitung. Beim Schnelllader bedeutet ein Zug an CLK eine 0, der Empfänger quittiert auf DATA. Beim Senden der Vorpuffer trägt sie den Startimpuls, beim Live-Senden das zweite Datenbit.'],['data','DATA','Die Datenleitung. Beim Schnelllader bedeutet ein Zug an DATA eine 1, der Empfänger quittiert auf CLK. Vor jedem Datenblock sendet hier die 1541 vier Flanken zum Einrasten.']]) {
+    const y = WY[k], act = S.wires && S.wires[k]; g.strokeStyle = act || '#77705f'; g.lineWidth = act ? 5 : 4; g.beginPath(); g.moveTo(DD.x+DD.w,y); g.lineTo(V1.x,y); g.stroke(); txt(n,471,y-19,act||C.mute,12,'center',true,true); hit(384,y-20,174,30,n,d); }
+  if (S.dir) { const y = 540, x1 = S.dir > 0 ? 410 : 532, x2 = S.dir > 0 ? 532 : 410; g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(x1,y); g.lineTo(x2,y); g.moveTo(x2-8*S.dir,y-6); g.lineTo(x2,y); g.lineTo(x2-8*S.dir,y+6); g.stroke(); }
+  if (S.rate) { box(392,300,158,66,C.cell,C.line); txt(S.rate[0],471,322,C.ink,17,'center',false,true); txt(S.rate[1],471,346,C.mute,12,'center'); }
+  // 1541
+  box(562,20,618,536,C.drive,C.line,12); txt('1541',582,46,C.ink,19,'left',false,true); txt('RAM $0000–$07FF',858,46,C.mute,13,'right'); txt('eine Zeile = 256 Byte',858,66,C.mute,12,'right');
+  for (let r = 0; r < 8; r++) { rect(DR.x,DR.y+r*DR.rh,DR.w,DR.rh-2,C.cell); txt(hex(r*256,4),DR.x-6,DR.y+r*DR.rh+13,C.mute,12,'right',true); }
+  if (S.staging) { const n = Z.code+Z.boot, k = Z.code/n; area(DR,0x300,0x300+Z.code,C.code,1,0,clamp(S.staging/k)); area(DR,0x640,0x640+Z.boot,C.code,.75,0,clamp((S.staging-k)/(1-k)));
+    areaHit(DR,0x300,0x300+Z.code,`Schreibcode, Zwischenlager ${hex(0x300,4)}`,'Wird später nach $0000 kopiert. Dort unten liegen während des Ladens noch die Variablen des DOS.'); areaHit(DR,0x640,0x640+Z.boot,'Startcode $0640','Prüft die Diskette, fährt den Kopf auf die Spur, baut die Header und schaltet den Kopf ein.'); }
+  if (S.dcode) { const c = S.dcode === true ? 1 : S.dcode; area(DR,0,Z.code,C.code,1,0,c); areaHit(DR,0,Z.code,`Laufwerkscode $0000–${hex(Z.code-1,4)}`,`Empfängt, schreibt und zählt dabei Takte. Auch Header und Lücken liegen darin. Der Vorpuffer beginnt erst bei ${hex(Z.buf,4)}.`);
+    if (c === 1) { txt('Schreibcode dieser Zone',DR.x+DR.w/2,DR.y+DR.rh+13,'#14131a',12,'center',false,true);
+    CHUNKS.forEach((a,s) => { area(DR,a,a+64,C.buf,.15); if (S.chunk > s) area(DR,a,a+64,C.buf,1,0,clamp(S.chunk-s));
+      if (S.used > s) for (let k = 0; k < 4; k++) area(DR,a+k*16,a+k*16+16,'#14131a',.6,1-clamp(S.used-s),1);      // vier Spalten, jede wird von hinten nach vorn gelesen
+      rect(DR.x+(a%256)/256*DR.w,DR.y+Math.floor(a/256)*DR.rh+1,1,DR.rh-4,C.cell);
+      const [x,y] = dAddr(a); txt(s,x+28,y,S.chunk > s+.5 && !(S.used > s) ? '#14131a' : C.mute,11,'center',true); areaHit(DR,a,a+64,`Vorpuffer Sektor ${s}: ${hex(a,4)}`,'64 GCR-Bytes, die beim Schreiben als jedes fünfte Byte eingeschoben werden.'); }); } }
+  if (S.test) { const e = 0x300+Z.test, t = S.test; area(DR,0x300,e,C.code,1,0,t.code); if (t.exp) area(DR,0x5E0,0x800,C.raw,.9,0,t.exp); if (t.code === 1) { area(DR,0x303,0x313,t.cells ? C.live : C.cell,1); txt('Messcode',DR.x+DR.w/2,DR.y+4*DR.rh+13,'#14131a',12,'center',false,true); } if (t.exp === 1) txt('Sollwerte',DR.x+DR.w/2,DR.y+6*DR.rh+13,'#14131a',12,'center',false,true);
+    areaHit(DR,0x303,0x313,'16 Zellen $0303–$0312','Hier landen die empfangenen Bytes. Beim echten Schreiben gehen sie stattdessen nach $1C01 zum Kopf.'); areaHit(DR,0x300,e,`Messcode ${hex(0x300,4)}–${hex(e-1,4)}`,'Dieselbe getaktete Schleife wie beim Schreiben. Nur die Zieladresse der Bytes ist eine andere, jeder Takt ist gleich.'); areaHit(DR,0x5E0,0x800,'Sollwerte $05E0–$07FF','544 Bytes: was in den 16 Zellen stehen muss, je Testsektor und Länge.'); }
+  if (S.clock) { const e = 0x300+CLOCK.len; area(DR,0x300,e,C.code,1,0,S.clock); if (S.clock === 1) txt('Taktmessung',DR.x+DR.w/2+30,DR.y+3*DR.rh+13,C.ink,12,'left',false,true);
+    areaHit(DR,0x300,e,`Taktmessung ${hex(0x300,4)}–${hex(e-1,4)}`,'Zwei Schleifen mit bekannter Zahl von Takten. Solange eine läuft, zieht die 1541 CLK. Der Abgleich überschreibt diesen Code danach.'); }
+  if (S.dosbuf) { area(DR,0x300,0x400,C.raw,.2); area(DR,0x300,0x400,C.raw,1,S.dosbuf[0],S.dosbuf[1]); areaHit(DR,0x300,0x400,'Datenpuffer $0300','Hier legt das DOS der 1541 den gelesenen Sektor ab.'); area(DR,0x400,0x570,C.code,1); txt('Schnelllader',DR.x+DR.w/2,DR.y+4*DR.rh+13,'#14131a',12,'center',false,true); areaHit(DR,0x400,0x570,'Schnelllader $0400–$056F','368 Byte. Lässt das DOS den Sektor lesen, rechnet die Prüfsummen aus und schickt alles Bit für Bit mit Quittung zum C64.'); }
+  if (S.chk) { area(DR,0x500,0x590,C.code,1); area(DR,0x600,0x608,C.ok,1); areaHit(DR,0x500,0x590,'GEOS-Prüfung $0500','Nachbau der GEOS-Prüfroutine. Das Ergebnis steht ab $0600.'); }
+  if (S.dMark != null) { const [x,y] = dAddr(S.dMark); rect(x-2,y-14,4,27,'#fff'); }
+  port(V1,'$1800','VIA 1','vom Kabel',S.bus); hit(V1.x,V1.y,V1.w,V1.h,'$1800','Der Port der 1541 zum seriellen Bus. Vier Lesezugriffe ergeben ein Live-Byte.');
+  port(V2,'$1C01','VIA 2','zum Kopf',S.head); hit(V2.x,V2.y,V2.w,V2.h,'$1C01',`Hier legt der Prozessor das nächste Byte ab. Die Hardware schiebt es Bit für Bit zum Kopf, auf Spur ${T} alle ${Z.slot} Takte ein Byte.`);
+  if (S.v2v) txt(S.v2v,V2.x+V2.w/2,V2.y+52,C.ink,20,'center',true,true);
+  // Diskette
+  box(DISK.x-154,DISK.y-154,308,308,'#24211f','#55504a',8);
+  g.fillStyle = '#4a3a2e'; g.beginPath(); g.arc(DISK.x,DISK.y,DISK.r,0,7); g.fill();
+  const circ = (r,w,c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(DISK.x,DISK.y,r,0,7); g.stroke(); };
+  let hx;
+  if (S.zones) { const rr = t => lerp(140,50,(t-1)/34); ZONES.forEach((z,i) => { for (let t = z.first; t <= z.last; t++) { g.globalAlpha = i === S.zi ? .95 : .4; circ(rr(t),1.7,ZCOL[i]); } }); g.globalAlpha = 1; circ(rr(S.cur),4,'#fff'); hx = DISK.x-rr(S.cur);
+    hit(DISK.x-148,DISK.y-148,296,296,'Vier Zonen','Außen ist die Spur länger. Deshalb passen dort mehr Sektoren hin, und die Bytes folgen schneller aufeinander.'); }
+  else {
+    const turn = (S.rot||0)*2*Math.PI, ang = n => Math.PI+turn-n/REV*2*Math.PI, arc = (r,w,a,b,c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(DISK.x,DISK.y,r,ang(b),ang(a)); g.stroke(); };
+    if (T !== 18) { circ(R18,6,'#8b6b52'); arc(R18,6,0,180,C.head); }
+    circ(RT,BAND,C.old);
+    if (S.erase != null) { if (S.erase >= REV) circ(RT,BAND,C.gap); else arc(RT,BAND,-ERASED,-ERASED+S.erase,C.gap); }
+    const upto = S.written == null ? 0 : S.written;
+    for (const s of SEG) { if (s.a >= upto) break; const e = Math.min(s.a+s.len,upto,REV); if (e <= s.a) continue; let c = TYPECOL[s.type]; if (s.type === 'data' && S.plain) c = C.raw;
+      arc(RT,BAND,s.a,e,c); if (s.type === 'data' && !S.plain) arc(RT-9,7,s.a,e,C.buf);
+      if (!S.plain && /gap|tail/.test(s.type)) { const l = s.type === 'hgap' ? 9 : Z.tail; if (upto >= s.a+l) arc(RT,BAND,s.a+l-4,s.a+l,C.g67); } }
+    if (S.hl != null) { const a = secStart(S.hl); arc(RT,BAND+6,a,a+355,'#ffffff55'); }
+    for (let s = 0; s < SECTORS; s++) { const a = ang(secStart(s)+190); if (upto > secStart(s)+300) txt(s,DISK.x+Math.cos(a)*(RT+3),DISK.y+Math.sin(a)*(RT+3),'#14131a',RT < 90 ? 11 : 12,'center',false,true); }
+    hx = headX(S.at == null ? 1 : S.at);
+    hit(DISK.x-RT-13,DISK.y-RT-13,2*RT+26,2*RT+26,`Spur ${T}`,`${SECTORS} Sektoren. Eine Umdrehung dauert 200 ms, das sind hier etwa ${nf(REV)} GCR-Bytes.`);
+    if (T !== 18) hit(DISK.x-148,DISK.y-148,296,296,'Diskette','Der dünne Ring ist Spur 18. Dort liest das Programm die Disketten-ID und prüft, ob die Diskette lesbar ist.');
+  }
+  g.fillStyle = C.bg; g.beginPath(); g.arc(DISK.x,DISK.y,34,0,7); g.fill(); g.strokeStyle = '#8f877a'; g.lineWidth = 4; g.stroke(); txt(`Spur ${S.cur||T}`,DISK.x,DISK.y,C.ink,12,'center',false,true);
+  // Kopf
+  const hy = DISK.y; g.strokeStyle = '#b9b2a4'; g.lineWidth = 8; g.beginPath(); g.moveTo(868,hy); g.lineTo(hx,hy); g.stroke();
+  const hc = S.head === 'w' ? C.red : S.head === 'r' ? C.ok : '#8f887c'; if (S.head) { g.fillStyle = hc; g.globalAlpha = .25; g.beginPath(); g.arc(hx,hy,24,0,7); g.fill(); g.globalAlpha = 1; }
+  box(hx-10,hy-15,20,30,hc,'#14131a',4); hits.unshift({x:hx-16,y:hy-20,w:32,h:40,t:'Schreib-Lese-Kopf',d:'Rot = schreibt, grün = liest, grau = aus. Beim Schreiben wird er genau einmal ein- und einmal ausgeschaltet.'});
+  const lamp = S.head === 'w' ? 'KOPF SCHREIBT' : S.head === 'r' ? 'Kopf liest' : 'Kopf aus'; box(884,448,268,40,S.head === 'w' ? C.red : C.cell,C.line); txt(lamp,1018,469,S.head === 'w' ? '#1d0b08' : S.head === 'r' ? C.ok : C.mute,16,'center',false,true);
+  if (S.note) txt(S.note,1018,512,C.ink,14,'center');
+}
+
+// ---------- Zeitleiste unten ----------
+function sectorsStrip(title,done,cur,col,ord) { const nr = ord || [...Array(SECTORS).keys()]; const w = 1120/SECTORS; txt(title,40,590,C.ink,14); for (let s = 0; s < SECTORS; s++) { const x = 40+s*w; box(x,612,w-5,40,C.cell,s === cur ? '#fff' : C.line); rect(x+2,614,(w-9)*clamp(done-s),36,col,.9); txt(nr[s],x+w/2-2,633,done > s+.5 ? '#14131a' : C.ink,13,'center',true); } }
+function trackStrip(n) {
+  txt('Der Kopf ist seit dem Löschen an: Jetzt kommen die Sektoren',40,584,C.ink,14); const X = v => 40+v/REV*1120;
+  for (const s of SEG) { rect(X(s.a),602,Math.max(1,X(s.a+s.len)-X(s.a)),34,TYPECOL[s.type],s.a < n || s.type === 'lead' ? 1 : s.type === 'tail' ? .5 : .22); if (s.type === 'data') txt(s.s,X(s.a+162),620,s.a < n ? '#14131a' : C.mute,12,'center',true); }
+  rect(X(n)-1.5,596,3,46,C.red); const from = clamp(n-30,0,REV-60); txt('Ausschnitt am Kopf: jedes Kästchen ist ein GCR-Byte',40,664,C.ink,14);
+  for (let i = 0; i < 40; i++) { const k = Math.floor(from)+i, s = segAt(k), off = k-s.a, v = byteAt(k), x = 40+i*28;
+    let c = TYPECOL[s.type]; if (s.type === 'data') c = {buf:C.buf,live:C.live,fix:C.code}[kind(off)]; else if (v === 0x67 && /gap|lead|tail/.test(s.type)) c = C.g67; const w = k < Math.floor(n); rect(x,682,26,34,c,w ? 1 : .22); txt(hex(v).slice(1),x+13,700,w ? '#14131a' : C.mute,12,'center',true); if (k === Math.floor(n)) { g.strokeStyle = C.red; g.lineWidth = 3; g.strokeRect(x-1,681,28,36); } }
+  txt('blau = live über das Kabel, orange = aus dem Vorpuffer, alles andere erzeugt die 1541 selbst',40,738,C.mute,13);
+}
+function zoomStrip(c,by,span) {
+  const X = t => 150+t/span*1010; txt('Laufwerkstakte',138,582,C.mute,12,'right'); for (let t = 0; t <= span; t += Z.slot) txt(t,X(t),582,C.mute,12,'center',true);
+  const ev = []; Z.by.forEach((e,i) => e.wr && e.wr.forEach(([t,f],j) => ev.push([t,by[i]>>PAIRS[j][0]&1,by[i]>>PAIRS[j][1]&1,f,e.reads[j]])));
+  txt('C64 schreibt $DD00',138,604,C.ink,12,'right'); for (const e of ev) if (e[0] <= c) { g.beginPath(); g.arc(X(e[0]),604,5,0,7); g.lineWidth = 2; g.strokeStyle = C.gen; g.stroke(); if (e[3]) { g.fillStyle = C.gen; g.fill(); } }
+  [['CLK',632,1],['DATA',662,2]].forEach(([n,y,k]) => { txt(n,138,y,C.ink,13,'right',true); g.strokeStyle = C.live; g.lineWidth = 2.5; g.beginPath(); let lv = 0; g.moveTo(X(0),y-8);
+    for (const e of ev) { if (e[0] > c) break; g.lineTo(X(e[0]),y-8+16*lv); lv = e[k]; g.lineTo(X(e[0]),y-8+16*lv); } g.lineTo(X(c),y-8+16*lv); g.stroke(); });
+  for (const e of ev) if (e[4] <= c) rect(X(e[4])-1,620,2,54,'#fff',.5);
+  txt('Ablage in $1C01',138,688,C.ink,12,'right'); Z.by.forEach(e => { if (e.store <= c) { g.fillStyle = e.reads ? C.live : C.buf; g.beginPath(); g.arc(X(e.store),688,6,0,7); g.fill(); } });
+  txt('auf der Diskette',138,716,C.ink,12,'right'); by.forEach((b,i) => { const a = Z.by[i].latch, col = Z.by[i].reads ? C.live : C.buf, w = X(a+Z.slot)-X(a)-2; rect(X(a),702,w,28,col,.2); rect(X(a),702,w*clamp((c-a)/Z.slot),28,col); txt(hex(b),X(a+Z.slot/2),717,c > a+Z.slot/2 ? '#14131a' : C.mute,13,'center',true,true); });
+  rect(X(c)-1,592,2,140,C.red); txt('voller Kreis = neu geladener Wert, leerer Kreis = zweites Bitpaar aus demselben Byte (ALR, LSR). Weiße Striche: Die 1541 liest $1800. Leitung unten = 1',40,746,C.mute,12);
+}
+
+// ---------- Taktmessung: ms = Zeit seit dem Start im Laufwerk ----------
+function clockTimes(f) { const [a,b] = CLOCK.loops, v = CLOCK.pre/f, t1 = v+a/1000/f, t2 = t1+v, t3 = t2+b/1000/f; return [v,t1,t2,t3]; }
+function clockStrip(ms) {
+  const f = KHZ()/1000, t = clockTimes(f), ref = clockTimes(1), X = v => 150+v/160*1010, hang = DEV === 'h';
+  txt('Taktmessung: Wie lange zieht die 1541 an CLK?',40,584,C.ink,14); for (let i = 0; i <= 160; i += 20) { txt(`${i} ms`,X(i),606,C.mute,12,'center',true); rect(X(i)-.5,616,1,74,C.line,.6); }
+  txt('bei 1 MHz',138,634,C.mute,12,'right'); txt('CLK',138,671,C.ink,13,'right',true);
+  [['Rechnen',0],['Zugriffe auf $1800',2]].forEach(([n,i]) => { box(X(ref[i]),624,X(ref[i+1])-X(ref[i]),20,null,C.mute,3); txt(n,(X(ref[i])+X(ref[i+1]))/2,635,C.mute,12,'center');
+    if (!hang && ms > t[i]) { const e = Math.min(ms,t[i+1]); rect(X(t[i]),656,X(e)-X(t[i]),30,i ? C.buf : C.live); if (ms >= t[i+1]) txt(`${nf(f,3)} MHz`,(X(t[i])+X(t[i+1]))/2,672,'#14131a',14,'center',false,true); } });
+  if (hang) txt(ms > 60 ? 'Das Laufwerk meldet sich nicht' : 'Der C64 wartet auf das Laufwerk ...',X(80),672,ms > 60 ? '#e8a9a0' : C.mute,14,'center'); else rect(X(Math.min(ms,t[3]))-1,618,2,72,C.red);
+  txt(hang ? 'Kommt keine Antwort, bricht das Programm nach kurzer Zeit ab, statt endlos zu warten.' : 'Frequenz = bekannte Takte der Schleife, geteilt durch die gemessene Zeit. Erlaubt sind 0,990 bis 1,010 MHz.',40,720,C.mute,13);
+}
+
+// ---------- Schritte ----------
+const P = { busIn:[[V1.x+46,452],[V1.x,WY.data],[DD.x+DD.w,WY.data],[DD.x+46,452]],
+  busOut: y => [[DD.x+46,452],[DD.x+DD.w,y],[V1.x,y],[V1.x+46,452]],
+  head: () => [[V2.x+V2.w/2,V2.y+30],[V2.x+V2.w/2,DISK.y+90],[868,DISK.y+90],[868,DISK.y],[headX(1),DISK.y]] };
+const secRot = (s,q) => { const a = secStart(s)/REV+s, e = a+355/REV, n = s < SECTORS-1 ? secStart(s+1)/REV+s+1 : e+.95; return q < .3 ? lerp(a,e,q/.3) : lerp(e,n,(q-.3)/.7); };
+const READY = () => ({gen:1,raw:1,tab:1,pre:1}), NG = () => 2*SECTORS-1;
+const LSTEP = {21:[10,8],19:[8,8],18:[7,7],17:[8,7]};           // Abstand der Sektoren beim Lesen und beim Vergleichen, wie in schnelllader.py
+function fastRead(p,cmp) {
+  const st = LSTEP[SECTORS][cmp ? 1 : 0], ord = [...Array(SECTORS).keys()].map(k => k*st%SECTORS);
+  const start = k => secStart(k*st%SECTORS)/REV+Math.floor(k*st/SECTORS)+(cmp ? 0 : k);       // beim Lesen je Sektor eine Umdrehung mehr
+  const v = Math.min(p*SECTORS,SECTORS-1e-6), k = Math.floor(v), q = v-k, s = ord[k], rd = q < .3, a = start(k), e = a+355/REV, n = k < SECTORS-1 ? start(k+1) : e+.4;
+  const t = clamp((q-.3)/.7), got = k+t, bit = Math.floor(t*40), one = (0x9A6D>>(bit%16))&1, ack = (t*40)%1 > .5, NO = '#cfc8b8';
+  const S = { rot:rd ? lerp(a,e,q/.3) : lerp(e,n,t), written:REV, plain:!cmp, hl:s, head:rd ? 'r' : null, dosbuf:rd ? [0,q/.3] : cmp ? [0,1] : [t,1], bus:!rd, dir:rd ? 0 : -1,
+    wires:rd ? null : one ? {data:cmp ? C.ok : C.raw,clk:ack ? NO : null} : {clk:cmp ? C.ok : C.raw,data:ack ? NO : null},
+    rate:cmp ? ['3 Byte je Sektor','Schnelllader, nur Summen'] : [`ca. ${Math.round(SECTORS*256/Z.m.lesen/10)*10} Byte/s`,'Schnelllader'] };
+  if (cmp) Object.assign(S,READY(),{cmp:got/SECTORS,screen:['GEOS-Test',`${NG()} von ${NG()} Luecken ok`,'Vergleichen','.'.repeat(Math.floor(got)),p >= 1 ? 'Fertig.' : '']});
+  else Object.assign(S,{gen:1,screen:['1. KOPIE einlegen',`   Spur ${T}`,'Lesen','.'.repeat(Math.floor(got))]});
+  S.cMark = 0x4500+(s+t*.999)*256; if (!cmp) S.rawset = [ord.slice(0,k),s,t]; else { S.cmp = 0; S.cmpset = [ord.slice(0,k),s,t]; } scene(S);
+  if (rd) flow([...P.head()].reverse().concat([dAddr(0x380)]),q*5,6,C.raw); else flow([dAddr(cmp ? 0x440 : 0x300+t*255),...P.busIn,cAddr(S.cMark)],q*5,cmp ? 2 : 9,cmp ? C.ok : C.raw);
+  sectorsStrip(cmp ? `Mit dem Speicher verglichene Sektoren, immer ${st} weiter` : `In den C64 gelesene Sektoren, immer ${st} weiter`,got,k,cmp ? C.ok : C.raw,ord);
+  txt(rd ? 'Der C64 fordert den Sektor an, die 1541 liest ihn.' : `Bit = ${one}: Die 1541 zieht ${one ? 'DATA' : 'CLK'}, der C64 quittiert auf ${one ? 'CLK' : 'DATA'}. Erst dann kommt das nächste Bit.`,40,690,rd ? C.mute : C.ink,14);
+  return [['Sektor',`${s} (der ${k+1}. von ${SECTORS})`],['Weg',rd ? 'Diskette → Kopf → RAM der 1541' : cmp ? 'Prüfsummen → Kabel → Vergleich mit $4500' : '1541 → Kabel → C64 ab $4500'],['Übertragen',cmp ? `${nf(Math.floor(got)*3)} von ${SECTORS*3} Byte Prüfsummen` : `${nf(Math.floor(got*256))} von ${nf(SECTORS*256)} Byte`],['Echte Dauer',`${nf(cmp ? Z.m.vergleich : Z.m.lesen,1)} s`]];
+}
+const STEPS = [
+  { t:'1 Menü', h:() => 'Auswählen, was repariert werden soll', d:12, x:() => 'Das Menü fragt nach der Aufgabe: F1 repariert nur Spur 21, das ist die Spur mit dem Kopierschutz von GEOS 2.0. F3 bearbeitet alle 35 Spuren nacheinander auf derselben Diskette, das dauert etwa 15 Minuten. Mit F5 wählst du einzelne Spuren aus: Die Auswahlzeile ist gelb hinterlegt, das Feld unter dem Cursor blinkt. Die Cursortasten wandern über die Zeile, die Leertaste wechselt zwischen - und X. F7 stellt die Zahl der Versuche bei Fehlern ein. Danach prüft das Programm das Laufwerk, noch ohne Diskette: Antwortet es, und läuft es mit 1 MHz? Diese Messung zeigt Schritt 3. Erst dann fragt es nach der Kopie: einlegen, RETURN, und alles läuft bis zum Ende durch. Beim Lauf über alle Spuren wiederholen sich die Schritte 4 bis 10 je Spur, die Schritte 2 und 3 nur beim Wechsel der Zone. Die 1541 teilt die Diskette in vier Zonen: Außen passen mehr Sektoren auf eine Spur, dafür bleibt weniger Zeit pro Byte. Weil jede Zone ein anderes Tempo hat, braucht jede einen eigenen Taktplan. Oben kannst du die Spur für die ganze Animation umstellen.', f:p => {
+    const cur = T === 21 ? 21 : Math.round(lerp(1,T,clamp(p*1.4))), w0 = Math.min(Math.max(cur-13,0),10), part = a => a.slice(w0,w0+25).join(''), ci = ZONES.findIndex(z => cur <= z.last), done = cur === T;
+    scene({zones:true,cur,zi:ci,screen:T === 21 ? ['GEOS GAP REPAIR V0.95','','F1 GEOS (Spur 21)','F3 alle 35 Spuren','F5 selbst waehlen','F7 Versuche: 3'] : ['Spuren waehlen','',part([...Array(35).keys()].map(k => (k+1)%10)),part([...Array(35).keys()].map(k => k+1 === cur ? (done ? 'X' : '_') : '-')),'',`Leertaste  Spur ${cur} ${done ? 'abwaehlen' : 'auswaehlen'}`,`RETURN     ${done ? 'weiter mit 1 Spur' : 'erst auswaehlen'}`],note:T === 21 ? 'F1 = GEOS-Systemdiskette, Spur 21' : done ? `Leertaste: Spur ${T} ausgewählt` : 'F5 gedrückt, Cursor nach rechts'});
+    ZONES.forEach((z,i) => { const x = 40+i*282, on = i === ci; box(x,578,270,164,on ? '#33303f' : C.cell,on ? ZCOL[i] : C.line,8); txt(`Spur ${z.first}–${z.last}`,x+16,600,ZCOL[i],16,'left',false,true);
+      [['Sektoren',z.sectors],['Zeit pro Byte',`${z.slot} Takte`],['Reserve Übertragung',RES[i][0]],['Reserve Schreibzeit',RES[i][1]]].forEach(([a,b],k) => { txt(a,x+16,630+k*27,C.mute,13); txt(b,x+254,630+k*27,C.ink,14,'right',false,true); }); });
+    return [['Gewählte Spur',`${cur} (Zone ${ci+1} von 4)`],['Sektoren',`${ZONES[ci].sectors} mit je 256 Byte`],['Zeit pro GCR-Byte',`${ZONES[ci].slot} Takte = ${ZONES[ci].slot} µs`],['Bekannte GEOS-Spuren','21 (GEOS 2.0), 14 (geoPublish)']]; } },
+  { t:'2 Sender bauen', h:() => 'Der C64 schreibt sich sein Sendeprogramm selbst', d:18, x:() => `Alle vier Zonen fertig im Speicher wären zu groß. Deshalb erzeugt der C64 den Sender erst jetzt, genau für Spur ${Z.first} bis ${Z.last}. Es ist ein langes Programm ohne Schleife: Für jedes Bitpaar steht dort ein eigener Schreibbefehl auf $DD00, dazwischen Wartebefehle. ALR und LSR holen ein zweites Bitpaar aus demselben Byte. So kann der C64 auf 2 Takte genau zielen statt nur auf 4. Neu seit V0.05: Vor dem Sender liegt eine Rutsche aus 60 Bytes. Springt der C64 ein Byte weiter vorn hinein, beginnt alles genau einen Takt später. Damit kann der Abgleich gleich verschiedene Startzeitpunkte testen.`, f:p => {
+    const c = clamp(p/.12), n = clamp((p-.12)/.7), e = clamp((p-.84)/.16), S = {mod:c,gen:n,tab:e*2/SECTORS,pre:e*2/SECTORS,enc:e > 0 && e < 1,cMark:c < 1 ? 0x4500+c*0x1500 : 0x6A00+n*Z.send,screen:[`Spur ${T}`,'Abgleich']}; scene(S); if (c < 1) flow([cAddr(0xE800),cAddr(S.cMark)],p*30,3,'#c9bca4'); else if (!e) flow([cAddr(0x3000),cAddr(S.cMark)],p*14,3,C.gen); else if (e < 1) flow([cAddr(0x5900),cAddr(0xA000)],p*20,3,C.live);
+    txt('So beginnt der erzeugte Sender für diese Zone (Y = Sektor + 1):',40,584,C.ink,14); const k = Math.min(30,Math.floor(n*34)); Z.list.slice(0,k).forEach(([a,o],i) => { const x = 40+Math.floor(i/6)*226, y = 612+(i%6)*24, st = /\$DD00/.test(o), al = /^(ALR|LSR)/.test(o); txt(a,x,y,C.mute,13,'left',true); txt(o,x+50,y,st ? C.live : al ? C.buf : /^NOP/.test(o) ? C.mute : C.ink,14,'left',true,st); });
+    return [['Gerade',c < 1 ? 'Abgleich nach $4500 holen' : n < 1 ? 'Sender erzeugen' : 'zwei Testsektoren wandeln'],['Erzeugter Code',`${nf(Math.floor(n*Z.send))} von ${nf(Z.send)} Byte`],['Adresse',`$6A00–${hex(0x6A00+Z.send-1,4)}`],['Schreibbefehle',nf(Z.sectors && (Z.lead ? 1036 : 1032))+', einer pro Bitpaar'],['Echte Dauer',nf(Z.m.bauen,1)+' s mit Testsektoren']]; } },
+  { t:'3 Abgleich', h:() => 'Takt messen, dann den besten Startzeitpunkt suchen', d:42, x:() => {
+    const c = cal(), m = 'Zuerst misst der C64, wie schnell das Laufwerk läuft. Seit V0.23 geschieht das schon vor dem Einlegen der Diskette, hier noch einmal zur Sicherheit. Die 1541 arbeitet zwei Schleifen mit bekannter Länge ab, eine rechnet nur, die andere greift auf $1800 zu. ';
+    if (DEV === 'h') return m+'Hier meldet sich das Laufwerk nicht. Das Programm bricht ab, bevor die Diskette beschrieben wird. Vor einem neuen Versuch muss das Laufwerk aus- und eingeschaltet werden.';
+    if (DEV === 'f') return m+'Hier läuft es mit 2 MHz, so wie manche Floppy-Speeder. Der Schreibcode zählt aber jeden Takt und braucht genau 1 MHz. Deshalb beginnt der Abgleich gar nicht erst, und die Diskette bleibt unberührt.';
+    const a = m+'Stimmt der Takt, folgt der Abgleich. Echte Geräte laufen nie ganz genau gleich. Deshalb probiert das Programm neun Startzeitpunkte aus, von 4 Takten später bis 4 Takte früher. Die 1541 benutzt dafür dieselbe Schleife wie beim Schreiben, legt die Bytes aber in 16 Speicherzellen statt zum Kopf. Danach vergleicht sie mit den Sollwerten. Der Kopf bleibt die ganze Zeit aus. ';
+    return a+(c.abort ? 'Hier passt keine einzige Lage. Das Programm bricht ab, bevor die Diskette beschrieben wird.' : `Gut sind hier ${c.n} Lagen. Gewählt wird die Mitte, also Lage ${sg(c.sel)}.${c.n < 3 ? ' Weil nur zwei gut sind, meldet das Programm „Verbindung knapp“.' : ''}`); }, f:p => {
+    const c = cal(), V = .2, U = .31, E = .4, M = .9, LOADED = .05;
+    if (p < V || early()) {                                                                 // Taktmessung; bei falschem Takt oder ohne Antwort ist hier Schluss
+      const w = early() ? clamp(p/.8) : p/V, load = clamp(w/(LOADED/V)), f = KHZ()/1000, t = clockTimes(f), ms = clamp((w-LOADED/V)/(1-LOADED/V))*(DEV === 'h' ? 100 : 152/f), end = early() && p >= .8;
+      const loop = load < 1 || DEV === 'h' ? -1 : ms >= t[0] && ms < t[1] ? 0 : ms >= t[2] && ms < t[3] ? 1 : -1, res = i => load === 1 && DEV !== 'h' && ms >= t[2*i+1] ? `${nf(f,3)} MHz` : '–', S = {mod:1,gen:1,tab:2/SECTORS,pre:2/SECTORS,clock:Math.max(.01,load),note:'es wird nichts geschrieben'};
+      if (load < 1) Object.assign(S,{bus:true,dir:1,wires:{clk:'#cfc8b8',data:C.code},rate:['M-W','32-Byte-Blöcke'],screen:[`Spur ${T}`,'Abgleich','laeuft ...']});
+      else if (end) S.screen = DEV === 'h' ? ['Abgleich','','FEHLER: Laufwerk','antwortet nicht','Aus- und einschalten'] : ['Abgleich','','Takt 2,001 MHz','Buszugriff 2,001 MHz','','FEHLER: Laufwerkstakt','nicht 1 MHz'];
+      else Object.assign(S,{dark:true,bus:loop >= 0,dir:loop >= 0 ? -1 : 0,wires:loop >= 0 ? {clk:loop ? C.buf : C.live} : null,rate:loop >= 0 ? [`${nf(CLOCK.loops[loop])} Takte`,loop ? 'mit Buszugriffen' : 'nur rechnen'] : null});
+      scene(S);
+      if (load < 1) flow([cAddr(0x4F00),...P.busOut(WY.data),dAddr(0x300+load*(CLOCK.len-1))],p*22,8,'#c9bca4');
+      else if (loop === 0) flow([dAddr(0x320),dAddr(0x350),dAddr(0x320)],p*60*f,2,C.live); else if (loop === 1) flow([dAddr(0x350),[V1.x+46,V1.y+20]],p*60*f,3,C.buf);
+      clockStrip(load < 1 ? 0 : ms);
+      return [['Geräte',devText()],['Teilschritt',load < 1 ? 'Taktmessung laden' : end ? 'abgebrochen' : 'Takt messen'],['Takt beim Rechnen',res(0)],['Takt beim Buszugriff',res(1)],['Echte Dauer',DEV === 'h' ? 'Zeitgrenze' : `${nf(152/f,0)} ms für beide Schleifen`]]; }
+    const  good = k => c.row[k] === 'g', wt = k => good(k) ? 1 : .3, tot = [...Array(9).keys()].reduce((a,k) => a+wt(k),0), S = {mod:1,gen:1,tab:2/SECTORS,pre:2/SECTORS,note:'es wird nichts geschrieben',test:{code:clamp((p-V)/(U-V)),exp:clamp((p-U)/(E-U))}};
+    let k = 9, q = 0, phase, info = '';                                                     // geprueft wird von +4 bis -4
+    if (p >= E) { let u = clamp((p-E)/(M-E))*tot; for (k = 8; k >= 0; k--) { if (u < wt(k)) { q = u/wt(k); break; } u -= wt(k); } }
+    const conf = p >= M, cur = conf ? (c.abort ? null : c.sel+4) : p >= E ? Math.max(k,0) : null, fin = p >= .985, run = p >= E && !fin && !(conf && c.abort);
+    if (p < U) { phase = 'Messcode laden'; Object.assign(S,{bus:true,dir:1,wires:{clk:'#cfc8b8',data:C.code},rate:['M-W','32-Byte-Blöcke'],screen:[`Spur ${T}`,'Abgleich']}); scene(S); flow([cAddr(0x4F00),...P.busOut(WY.data),dAddr(0x300+S.test.code*(Z.test-1))],p*22,8,'#c9bca4'); }
+    else if (p < E) { phase = 'Sollwerte senden'; Object.assign(S,{dark:true,bus:true,dir:1,wires:{data:C.raw},rate:['544 Bytes','Sollwerte']}); scene(S); flow([cAddr(0x4900),...P.busOut(WY.data),dAddr(0x5E0+S.test.exp*543)],p*22,8,C.raw); }
+    else if (run) {
+      const w = conf ? (p-M)/(.985-M) : q, rep = conf ? 4 : 2, runs = rep*34, no = good(cur) ? Math.min(runs-1,Math.floor(w*runs)) : 0, sec = Math.floor(no/17)%2+1, len = 17-no%17, f = good(cur) ? w*runs%1 : w;
+      phase = conf ? 'Mitte bestätigen' : 'Lagen durchprobieren'; info = `Testsektor ${sec} von 2, ${len} von 17 Reihen, Durchgang ${Math.floor(no/34)+1} von ${rep}`;
+      const edge = f < .15, back = f > .85; S.test.cells = !edge; Object.assign(S,{dark:true,bus:true,dir:edge||back ? -1 : 1,wires:edge ? {data:C.sync} : back ? {clk:C.sync} : {clk:C.live,data:C.live},rate:edge ? ['4 Flanken','C64 rastet ein'] : back ? [good(cur) ? 'richtig' : 'falsch','meldet die 1541'] : [`Lage ${sg(cur-4)}`,cur === 4 ? 'wie berechnet' : `${Math.abs(cur-4)} Takt${Math.abs(cur-4) > 1 ? 'e' : ''} ${cur > 4 ? 'später' : 'früher'}`],cMark:TAB+f*(tabEnd()-TAB)}); scene(S);
+      if (edge) flow([[V1.x,WY.data],[DD.x+DD.w,WY.data]],p*60,4,C.sync,6); else if (back) flow([[V1.x,WY.clk],[DD.x+DD.w,WY.clk]],p*60,3,good(cur) ? C.ok : C.red,6); else for (const y of [WY.clk,WY.data]) flow([cAddr(S.cMark),...P.busOut(y),dAddr(0x30B)],p*70,8,C.live,4.5);
+    } else { phase = c.abort ? 'abgebrochen' : 'fertig'; S.screen = c.abort ? ['Abgleich','  x x x x x x x x x','Takt 1,000 MHz','FEHLER: Uebertragung','zu unsicher','Es wurde nichts','geschrieben'] : ['Abgleich',`Verbindung ${c.n < 3 ? 'knapp' : 'gut'} ok`,`Lage ${c.sel < 0 ? '-' : '+'}${Math.abs(c.sel)} gewaehlt`]; scene(S); }
+    // Tabelle links: wie auf dem Bildschirm
+    txt('Lage (Startzeitpunkt in Takten)',40,584,C.ink,14); const X = i => 40+i*64;
+    for (let i = 0; i < 9; i++) { const done = p >= M || (p >= E && i > k), on = i === cur && !fin, sel = p >= M && !c.abort && i === c.sel+4; txt(sg(i-4),X(i)+29,608,C.mute,14,'center',true); box(X(i),622,58,40,done ? (good(i) ? C.ok : '#4a2a28') : C.cell,on || sel ? '#fff' : C.line);
+      if (done) txt(good(i) ? 'gut' : 'x',X(i)+29,643,good(i) ? '#14131a' : '#e8a9a0',15,'center',false,true); else if (on) rect(X(i)+4,654,50*q,4,good(i) ? C.ok : C.red); if (sel) txt('↑ gewählt',X(i)+29,678,C.ink,14,'center',false,true); }
+    txt(info || (p < E ? 'Erst kommen Messcode und Sollwerte ins Laufwerk' : c.abort ? 'Keine Lage gut: Abbruch' : `${c.n} von 9 gut, die Mitte ist gewählt`),40,712,C.ink,14); txt('Je Lage: 2 Testsektoren × 17 Längen × 2 Durchgänge. Beim ersten Fehler geht es zur nächsten Lage.',40,738,C.mute,12.5);
+    // rechts: engste Stelle
+    const x0 = 915, u = 36, dev = DEV === 'q' ? [...c.row].reduce((a,z,i) => a+(z === 'g' ? i-4 : 0),0)/c.n : DEV === 'n' ? null : +DEV, half = DEV === 'q' ? c.n/2+.49 : Z.margin; txt('Engste Stelle im Sektor (schematisch, in Takten)',672,584,C.ink,14);
+    if (dev != null) for (let i = -6; i <= 6; i++) { rect(x0+i*u-.5,604,1,86,C.line,.6); }
+    if (dev == null) txt('Der Takt läuft so weit auseinander, dass es nie für einen ganzen Sektor passt',915,640,'#e8a9a0',13,'center'); else { const pos = (cur == null ? 0 : cur-4)-dev, a = Math.max(672,x0+(pos-half)*u), e = Math.min(1160,x0+(pos+half)*u), ok = Math.abs(pos)+.49 < half; if (e > a) box(a,612,e-a,30,ok ? C.live : '#a04438',null,4); if (e-a > 90) txt('Bitpaar liegt an',(a+e)/2,628,'#14131a',13,'center',false,true); rect(x0-.49*u,650,.98*u,30,'#fff',.85); txt('1541 liest',x0+30,666,C.ink,13); if (p >= E) txt(ok ? 'liest immer richtig' : 'liest manchmal das falsche Bitpaar',1160,712,ok ? C.ok : '#e8a9a0',14,'right',false,true); }
+    if (dev != null) txt('Breite des weißen Balkens = Unschärfe beim Einrasten',1160,738,C.mute,12.5,'right');
+    return [['Geräte',devText()],['Takt des Laufwerks','1,000 MHz'],['Teilschritt',phase],['Gerade geprüft',cur == null || fin ? '–' : `Lage ${sg(cur-4)}`],['Ergebnis',p < M ? 'läuft' : c.abort ? 'Übertragung zu unsicher' : `${c.n} gute Lagen, gewählt ${sg(c.sel)}`],['Echte Dauer',DEV === '0' ? `${nf(Z.m.abgleich,1)} s` : `${nf(Z.m.abgleich,1)} s, wenn beide im Takt sind`]]; } },
+  { t:'4 Lesen', h:() => `Spur ${T} von der Kopie lesen`, d:22, x:() => `Neu in V0.10: ein Schnelllader. Der C64 fordert jeden Sektor einzeln an, das DOS der 1541 liest ihn, und ein kleines Programm im Laufwerk schickt ihn über das Kabel. Jedes Bit wird quittiert, deshalb kommt es hier nicht auf genaue Takte an. Drei Prüfsummen sichern jeden Sektor, bei einem Fehler wird nur dieser Sektor wiederholt. Klappt es gar nicht, liest das Programm die Spur mit dem normalen DOS. Das dauert etwa doppelt so lange.`, f:p => fastRead(p,false) },
+  { t:'5 Wandeln', h:() => 'Daten in GCR wandeln und aufteilen', d:16, x:() => `Auf der Diskette stehen keine normalen Bytes, sondern GCR: Aus 4 Bytes werden 5. Der C64 rechnet das im Voraus. Jedes fünfte GCR-Byte kommt in den Vorpuffer (orange). Die anderen zerlegt er in Bitpaare und legt sie in die Sendetabellen (blau). ${Z.lead ? 'Zwei' : 'Drei'} Bytes sind in jedem Sektor gleich, die kennt die 1541 schon.`, f:p => {
+    const v = Math.min(p*SECTORS,SECTORS-1e-6), s = Math.floor(v), q = v-s; scene({gen:1,raw:1,tab:p,pre:p,enc:true,cMark:0x4500+v*256,screen:['Lesen','.'.repeat(SECTORS)+' ok','','Umwandeln','Daten in GCR-Format']});
+    flow([cAddr(0x4500+v*256),cAddr(0x5AA0)],q*2,2,C.gcr); flow([cAddr(0x5AA0),[CR.x+CR.w*.5,CR.y+10*CR.rh]],q*4,4,C.live); flow([cAddr(0x5A20),cAddr(0x5C00+v*64)],q*2,1,C.buf,6);
+    const gi = Math.floor(q*65), all = [7,...RAW[s],RAW[s].reduce((a,c) => a^c,0),0,0], b = BLOCK[s].slice(gi*5,gi*5+5), k = i => kind(gi*5+i); txt(`Sektor ${s}, GCR-Gruppe ${gi+1} von 65`,40,590,C.ink,14);
+    all.slice(gi*4,gi*4+4).forEach((z,i) => token(70+i*74,632,hex(z),C.raw,60)); txt('→',378,632,C.ink,24,'center'); b.forEach((z,i) => token(440+i*74,632,hex(z),{buf:C.buf,live:C.live,fix:'#b8ae9d'}[k(i)],60));
+    txt('4 Bytes',181,664,C.mute,13,'center'); txt('5 GCR-Bytes: blau live, orange in den Vorpuffer, grau fest im Laufwerkscode',410,664,C.mute,13); const j = [0,1,2,3,4].find(i => k(i) === 'live'), z = (b[j]||0).toString(2).padStart(8,'0'); txt(`Zerlegt: ${hex(b[j]||0)} = %${z}  →  Bitpaare (CLK, DATA): ${PAIRS.map(([c,d]) => z[7-c]+z[7-d]).join('  ')}`,40,704,C.live,14,'left',true);
+    const live = Z.lead ? 259 : 258; return [['Sektor',`${s} von 0–${SECTORS-1}`],['Live-Bytes',`${nf(Math.floor(v*live))} von ${nf(SECTORS*live)}`],['Vorpuffer',`${nf(Math.floor(v*64))} von ${nf(SECTORS*64)} Byte`],['Echte Dauer',`${nf(Z.m.wandeln,1)} s`]]; } },
+  { t:'6 Vorbereiten', h:() => T === 18 ? 'Laufwerkscode laden, ID lesen, Header bauen' : `Laufwerkscode laden, ID lesen, auf Spur ${T} fahren`, d:18, x:() => `Jetzt lädt der C64 den Code dieser Zone in die 1541. Auf Spur 18 prüft sie die Diskette: Ist sie lesbar, welche ID hat sie, ist sie schreibgeschützt? ${T === 18 ? 'Der Kopf bleibt gleich dort, denn Spur 18 ist hier selbst das Ziel. Vorsicht: Das ist das Verzeichnis.' : `Dann stellt sie das Schreibtempo der Zone ein und fährt in ${2*Math.abs(T-18)} Halbschritten auf Spur ${T}.`} Die Header baut sie mit der ID der Diskette.`, f:p => {
+    const S = {...READY(),screen:[`Spur ${T}`,'','Schreiben','in einem Durchgang'],at:0,rot:0}, hs = 2*Math.abs(T-18), names = ['Code hochladen','Spur 18 prüfen',hs ? `Kopf auf Spur ${T}` : 'Kopf bleibt stehen','Header bauen']; let a, step;
+    if (p < .4) { a = p/.4; step = 0; Object.assign(S,{staging:a,bus:true,dir:1,wires:{clk:'#cfc8b8',data:C.code},rate:['M-W','32-Byte-Blöcke']}); scene(S); const n = a*(Z.code+Z.boot); flow([cAddr(0x3800),...P.busOut(WY.data),dAddr(n < Z.code ? 0x300+n : 0x640+n-Z.code)],p*14,9,'#c9bca4'); }
+    else if (p < .65) { a = (p-.4)/.25; step = 1; Object.assign(S,{staging:1,dark:true,head:'r',rot:a*.6-.2,note:a < .33 ? 'wartet auf einen Header' : 'Header gelesen, ID bekannt'}); scene(S); }
+    else if (p < .88) { a = (p-.65)/.23; step = 2; const h = Math.min(hs,Math.floor(a*(hs+1))); Object.assign(S,{staging:1,dark:true,at:hs ? h/hs : 1,rot:.4+a*.3,note:hs ? `Halbschritt ${h} von ${hs}` : 'schon am Ziel'}); scene(S); }
+    else { a = (p-.88)/.12; step = 3; Object.assign(S,{staging:1,dark:true,at:1,rot:.7+a*.2,note:'Header sind bereit'}); scene(S); }
+    names.forEach((t,i) => { const x = 40+i*285; box(x,606,270,46,i === step ? '#3b3fa8' : C.cell,i < step ? C.ok : C.line); txt((i < step ? '✓ ' : '')+t,x+135,630,C.ink,15,'center'); });
+    txt('Nach diesem Schritt geht der Kopf an und bleibt an, bis die ganze Spur geschrieben ist.',40,690,C.mute,14);
+    return [['Teilschritt',names[step]],['Code',`Schreibroutine ${Z.code} Byte, Startcode ${Z.boot} Byte`],['Schreibschutz','wird geprüft, dann Abbruch ohne Schreiben'],['Echte Dauer',`${nf(Z.m.vorbereiten,1)} s (Spur ${MT[zi]})`]]; } },
+  { t:'7 Löschen + Puffern', h:() => 'Kopf an: löschen, während der Vorpuffer kommt', d:18, x:() => `Jetzt geht der Kopf an und schreibt $55. Die Hardware wiederholt das letzte Byte von selbst, dafür braucht der Prozessor keine Zeit. Er kopiert erst den Schreibcode nach $0000 und empfängt dann die ${nf(SECTORS*64)} Vorpuffer-Bytes. Pro Byte gibt der C64 auf CLK einen Startimpuls, dann folgen acht Bits auf DATA im festen Abstand von 18 Takten. In dieser Zeit dreht sich die Diskette mehr als einmal. Alles Alte auf Spur ${T} ist damit weg.`, f:p => {
+    const k = .06, copy = p < k, v = copy ? 0 : Math.min((p-k)/(1-k)*SECTORS,SECTORS-1e-6), s = Math.floor(v), i = Math.floor((v-s)*64), er = p*(ERASED+LEAD), bitpos = Math.floor((v-s)*64*9)%9;
+    const val = BLOCK[s][(Math.floor(i/16)+1)*5-Z.lead+(15-i%16)*20], start = bitpos === 0, one = !start && val>>(bitpos-1)&1;
+    const S = {...READY(),preSent:v/SECTORS,dark:true,staging:copy ? 1 : 0,dcode:copy ? Math.max(.01,p/k) : true,chunk:v,rot:(er-ERASED)/REV,erase:er,head:'w',v2v:'$55',note:er < REV ? `löscht: ${Math.floor(er/REV*100)} % der ersten Runde` : `alles gelöscht, ${nf(er/REV,1)} Umdrehungen`,bus:!copy,dir:copy ? 0 : 1,rate:copy ? null : [`ca. ${nf(Math.round(SECTORS*64/((PRE-9)/1000)/100)*100)} Byte/s`,'ohne Quittung'],wires:copy ? null : start ? {clk:C.buf,data:'#cfc8b8'} : {data:one ? C.buf : '#cfc8b8'}};
+    if (!copy) { S.cMark = 0x5C00+v*64; S.dMark = CHUNKS[s]+i; } scene(S); flow(P.head(),p*20,5,C.gap);
+    if (copy) { flow([dAddr(0x400),dAddr(0x80)],p*40,4,C.code); txt('Der Schreibcode zieht nach $0000 um, der Kopf schreibt dabei schon $55',40,590,C.ink,14); }
+    else { flow([cAddr(S.cMark),...P.busOut(WY.data),dAddr(S.dMark)],p*18,8,C.buf); sectorsStrip('Vorpuffer je Sektor (64 Bytes)',v,s,C.buf); txt(start ? `Byte ${hex(val)}: Startimpuls auf CLK` : `Byte ${hex(val)} = %${val.toString(2).padStart(8,'0')}, gerade Bit ${bitpos-1}: ${one}  →  DATA ${one ? 'gezogen' : 'frei'}`,40,690,C.buf,14,'left',true); }
+    return [['Kopf an seit',`${nf(p*PRE,0)} ms`],['Umdrehungen',nf(p*PRE/200,1)],['Übertragen',`${nf(Math.floor(v*64))} von ${nf(SECTORS*64)} Byte`],['Echte Dauer',`${nf(PRE,0)} ms, davon 200 ms für eine volle Umdrehung nötig`]]; } },
+  { t:'8 Schreiben', h:() => `${SECTORS} Sektoren ohne abzusetzen schreiben`, d:46, x:() => `Der Kopf bleibt an, aus dem Löschen wird direkt das Schreiben. Syncs, Header und Lücken erzeugt die 1541 selbst, mit den Bytes, die GEOS verlangt. Vor jedem Datenblock gibt sie vier Flanken auf DATA, daran rastet sich der C64 ein. Den Startzeitpunkt hat der Abgleich festgelegt. Danach laufen beide ${nf(325*Z.slot/1000,1)} ms lang ohne Rückmeldung nebeneinander: vier Bytes live, eins aus dem Vorpuffer. Nach dem letzten Sektor geht der Kopf aus. Der kurze Rest der Spur ist schon gelöscht.`, f:p => {
+    const on = p < .97, n = Math.min(p/.97,1)*END, k = segAt(Math.min(n,END-.01)), off = n-k.a, data = k.type === 'data' && on, ann = k.type === 'sync' && on, edge = k.type === 'sync2' && on, used = k.type === 'data' ? k.s+off/325 : k.type === 'dgap' ? k.s+1 : k.type === 'tail' ? SECTORS : k.s, src = data ? kind(Math.floor(off)) : null;
+    const S = {...READY(),preSent:1,dark:true,dcode:true,chunk:SECTORS,used,rot:n/REV,erase:REV,written:n,head:on ? 'w' : null,bus:data||edge,v2v:on ? hex(byteAt(n)) : '',note:on ? (/lead|tail/.test(k.type) ? TYPENAME[k.type] : `Sektor ${k.s}: ${TYPENAME[k.type]}`) : 'fertig, der Kopf ist aus',dir:data ? 1 : edge ? -1 : 0,
+      wires:data ? {clk:C.live,data:C.live} : edge ? {data:C.sync} : ann ? {clk:C.sync} : null,rate:data ? [`${nf(Math.round((Z.lead ? 259 : 258)/325*1e6/Z.slot/100)*100)} Byte/s`,'live, ohne Handshake'] : edge ? ['4 Flanken','C64 rastet ein'] : null};
+    if (data) { S.cMark = TAB+off/325*(tabEnd()-TAB); S.dMark = CHUNKS[k.s]+63-Math.min(63,Math.floor(off/5)); }
+    scene(S); const r = n/60;
+    if (data) { for (const y of [WY.clk,WY.data]) flow([cAddr(S.cMark),...P.busOut(y),[V2.x+10,452]],r,8,C.live,4.5); flow([dAddr(S.dMark),[V2.x+55,430]],r,2,C.buf,6); }
+    else if (edge) flow([[V1.x,WY.data],[DD.x+DD.w,WY.data]],off/6,4,C.sync,6); else if (on) flow([dAddr(0x20),[V2.x+55,430]],r,3,TYPECOL[k.type]);
+    if (on) flow(P.head(),r,5,data ? {buf:C.buf,live:C.live,fix:C.code}[src] : TYPECOL[k.type]); trackStrip(n);
+    const t = Math.max(0,PRE+(n-LEAD)*Z.slot/1000); return [['Kopf an seit',`${nf(Math.min(t,Z.m.kopf_ms),1)} ms`],['Abschnitt',on ? (/lead|tail/.test(k.type) ? TYPENAME[k.type] : `${TYPENAME[k.type]}, Sektor ${k.s}`) : 'fertig'],['Quelle des Bytes',!on ? '–' : data ? {buf:'Vorpuffer der 1541',live:'live vom C64',fix:'festes Byte, 1541 selbst'}[src] : '1541 selbst'],['Startzeitpunkt',`${lageText()}, aus dem Abgleich`],['Echte Dauer',`${nf(Z.fixed*Z.slot/1000,1)} ms für die Sektoren`],['Kopf insgesamt an',`${nf(Z.m.kopf_ms,0)} ms (gemessen)`]]; } },
+  { t:'Zeitlupe', h:() => `Zeitlupe: alle ${Z.slot} Takte ein Byte`, d:48, x:() => `Ein Ausschnitt aus Sektor 7, stark verlangsamt, mit den echten Zeiten dieser Zone. Der C64 legt immer zwei Bits gleichzeitig auf CLK und DATA, vier Zugriffe ergeben ein Byte. Ein Live-Byte kostet die 1541 30 Takte. ${Z.slot < 30 ? `Zeit sind aber nur ${Z.slot}` : Z.slot === 30 ? 'Das wären genau die 30, die sie hat, für die Schleife bliebe nichts übrig' : 'Zeit sind hier 32, das wäre sehr knapp'}. Deshalb kommt jedes fünfte Byte aus dem Vorpuffer und kostet nur 8 Takte. ${Z.slot === 26 ? 'Auf diesen Spuren ist es am engsten.' : 'Übrige Takte füllen Wartebefehle auf.'}`, f:p => {
+    const L = Z.by, span = Math.ceil(L[6].latch+Z.slot+4), c = p*span, by = L.map(e => BLOCK[7][e.o]), out = L.findIndex(e => c >= e.latch && c < e.latch+Z.slot), latch = L.reduce((a,e,i) => c >= e.store ? i : a,-1);
+    const n0 = SEG.find(s => s.type === 'data' && s.s === 7).a+L[0].o, n = n0+(c-L[0].latch)/Z.slot, lastR = L[6].reads[3], busy = c < lastR+4, bi = L.findIndex(e => !e.reads), dm = CHUNKS[7]+L[bi].col*16+L[bi].row;
+    const S = {...READY(),preSent:1,dark:true,dcode:true,chunk:SECTORS,used:7+(c > L[bi].store ? 5 : 4)/64,rot:n/REV,erase:REV,written:Math.max(0,n),head:'w',bus:true,dir:busy ? 1 : 0,wires:busy ? {clk:C.live,data:C.live} : null,v2v:latch >= 0 ? hex(by[latch]) : '--',rate:[`Takt ${Math.floor(c)}`,'1 Takt = 1 µs'],cMark:TAB+L[0].o/325*(tabEnd()-TAB),dMark:dm,note:out >= 0 ? `Kopf schreibt ${hex(by[out])}, Bit ${7-Math.min(7,Math.floor((c-L[out].latch)/Z.slot*8))}` : 'Kopf schreibt das Byte davor'};
+    scene(S);
+    L.forEach((e,i) => e.reads && e.reads.forEach((r,j) => { const w = e.wr[j][0]-2, a = (c-w)/(r+1-w); if (a > 0 && a < 1) [WY.clk,WY.data].forEach((y,k) => { const [x,yy] = along(P.busOut(y),a); token(x,yy,by[i]>>PAIRS[j][k]&1,C.live); }); }));
+    L.forEach((e,i) => { const w = e.reads ? 5 : 8, a = (c-e.store+w)/w; if (a > 0 && a < 1) { const [x,y] = along(e.reads ? [[V1.x+46,448],[V2.x+55,448]] : [dAddr(dm),[V2.x+55,430]],a); token(x,y,hex(by[i]),e.reads ? C.live : C.buf,44); } });
+    if (out >= 0) { const f = (c-L[out].latch)/Z.slot*8, b = Math.min(7,Math.floor(f)), [x,y] = along(P.head(),f-b); token(x,y,by[out]>>(7-b)&1,L[out].reads ? C.live : C.buf); }
+    let cur = L.findIndex(e => e.reads && c <= e.store); if (cur < 0) cur = 6; txt('Prozessor setzt zusammen:',582,330,C.mute,12); for (let b = 7; b >= 0; b--) { const j = PAIRS.findIndex(q => q.includes(b)), h = L[cur].reads[j] <= c; box(582+(7-b)*24,344,22,28,h ? C.live : C.cell,C.line,3); if (h) txt(by[cur]>>b&1,593+(7-b)*24,359,'#14131a',14,'center',true,true); }
+    zoomStrip(c,by,span);
+    return [['Takt',`${Math.floor(c)} von ${span}`],['Bytes im Bild',by.map(b => hex(b)).join(' ')],['Gerade dran',`${hex(by[cur])}, live vom C64`],['Echte Dauer',`${nf(span/1000,2)} ms`],['Startzeitpunkt',`${lageText()}, aus dem Abgleich`],['Reserve Übertragung',`${RES[zi][0]} Takte (in VICE)`]]; } },
+  { t:'9 GEOS-Prüfung', h:() => 'Lücken prüfen wie GEOS', d:18, x:() => `Die 1541 startet nach dem Schreiben neu, darauf wartet der C64 drei Sekunden. Dann läuft im Laufwerk ein Nachbau der GEOS-Prüfroutine: In ${SECTORS} Header-Lücken und ${SECTORS-1} Datenlücken dürfen nur $55 und $67 stehen, und vor jedem Sync muss $67 kommen. Die letzte Lücke wird nicht geprüft.`, f:p => {
+    const N = NG(), a = clamp((p-.25)/.75), start = secStart(0)+15, n = start+a*(secStart(SECTORS-1)+30-start), gaps = SEG.filter(s => /gap/.test(s.type)), ok = p < .25 ? 0 : p >= 1 ? N : gaps.filter(s => s.a+s.len <= n).length, k = segAt(n), wait = p < .25, w = 1120/SECTORS;
+    scene({...READY(),rot:wait ? END/REV : 2+n/REV,written:REV,head:wait ? null : 'r',chk:!wait,note:wait ? 'Laufwerk startet neu' : `${ok} von ${N} Lücken gut`,v2v:wait ? '' : hex(byteAt(n)),screen:['Schreiben'+(wait ? '' : ' ok'),'',...(wait ? [] : ['GEOS-Test',p >= 1 ? `${N} von ${N} Luecken ok` : ''])]});
+    if (!wait && p < 1) flow([...P.head()].reverse(),n/60,5,TYPECOL[k.type]);
+    txt(`${N} Prüfungen: oben die Lücken nach den Headern, unten nach den Daten`,40,590,C.ink,14); gaps.forEach(s => { const x = 40+s.s*w, y = s.type === 'hgap' ? 612 : 660, done = p >= 1 || (!wait && s.a+s.len <= n); box(x,y,w-5,38,done ? C.ok : C.cell,C.line); txt(done ? '✓' : s.s,x+w/2-2,y+20,done ? '#14131a' : C.mute,14,'center'); });
+    box(40+(SECTORS-1)*w,660,w-5,38,null,C.line); txt('–',40+(SECTORS-.5)*w-2,680,C.mute,14,'center'); const h = a => a.map(b => hex(b).slice(1)).join(' '); txt(`Muster nach dem Header: ${h(HGAP)}   nach den Daten: ${h(DGAP)}`,40,728,C.gap,14,'left',true);
+    return [['Status',wait ? 'warten auf den Neustart' : p >= 1 ? 'bestanden' : 'prüft'],['Gute Lücken',`${ok} von ${N}`],['Code im Laufwerk','$0500, Ergebnis ab $0600'],['Echte Dauer',`${nf(Z.m.geos,1)} s mit 3 s Wartezeit`]]; } },
+  { t:'10 Vergleichen', h:() => 'Daten zurücklesen und vergleichen', d:18, x:() => 'Die GEOS-Prüfung sieht nur die Lücken an. Deshalb liest die 1541 die Spur noch einmal komplett und schickt für jeden Sektor drei Prüfsummen. Der C64 rechnet dieselben Summen aus seinem Speicher und vergleicht sie. Weil keine Daten über das Kabel müssen, geht das besonders schnell. Erst danach meldet er „Fertig, die Spur ist geschrieben“.', f:p => fastRead(p,true) },
+];
+
+// ---------- Ablauf und Bedienung ----------
+const $ = id => document.getElementById(id); let step = 0, p = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = 0, dirty = true;
+STEPS.forEach((s,i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.t; b.onclick = () => go(i); $('phases').append(b); });
+$('track').innerHTML = ZONES.map(z => `<optgroup label="${z.sectors} Sektoren">${Array.from({length:z.last-z.first+1},(_,i) => z.first+i).map(t => `<option value="${t}">${t}${{14:' (geoPublish)',18:' (Verzeichnis)',21:' (GEOS)'}[t]||''}</option>`).join('')}</optgroup>`).join('');
+function texts() { $('ttl').textContent = STEPS[step].h(); $('txt').textContent = STEPS[step].x(); }
+function pick(t) { setTrack((t+34)%35+1); $('track').value = T; $('zinfo').textContent = `${SECTORS} Sektoren, ${Z.slot} Takte pro Byte`; texts(); dirty = true; }
+const CALSTEP = 2, stopped = () => cal().abort && step >= CALSTEP;
+$('dev').onchange = e => { DEV = e.target.value; lock(); go(CALSTEP,0); setPlay(true); };
+function lock() { [...$('phases').children].forEach((b,k) => b.disabled = cal().abort && k > CALSTEP); }
+$('track').onchange = e => pick(+e.target.value); $('minus').onclick = () => pick(T-1); $('plus').onclick = () => pick(T+1);
+function go(i,at=0) { step = (i+STEPS.length)%STEPS.length; if (cal().abort && step > CALSTEP) step = CALSTEP; p = at; dirty = true; [...$('phases').children].forEach((b,k) => k === step ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current')); texts(); }
+function setPlay(v) { playing = v; $('play').textContent = v ? 'Pause' : 'Abspielen'; }
+$('play').onclick = () => { if (!playing && p >= 1) go(step === STEPS.length-1 || stopped() ? 0 : step+1); setPlay(!playing); };
+$('pos').oninput = e => { p = e.target.value/1000; dirty = true; setPlay(false); };
+addEventListener('keydown',e => { if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === ' ') { e.preventDefault(); $('play').click(); } if (e.key === 'ArrowRight') go(step+1); if (e.key === 'ArrowLeft') go(step-1); if (e.key === '+') pick(T+1); if (e.key === '-') pick(T-1); });
+function size() { const w = cv.clientWidth, d = Math.min(2,devicePixelRatio||1); cv.width = w*d; cv.height = w*H/W*d; cv.style.height = w*H/W+'px'; dirty = true; }
+addEventListener('resize',size);
+const tip = $('tip');
+function hover(e) { const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)*W/r.width, y = (e.clientY-r.top)*H/r.height, h = hits.find(o => x >= o.x && x <= o.x+o.w && y >= o.y && y <= o.y+o.h); if (!h) { tip.style.display = 'none'; return; }
+  tip.innerHTML = `<strong>${h.t}</strong><br>${h.d}`; tip.style.display = 'block'; const b = tip.getBoundingClientRect(); tip.style.left = Math.max(8,Math.min(innerWidth-b.width-8,e.clientX+14))+'px'; tip.style.top = (e.clientY+18+b.height > innerHeight ? e.clientY-b.height-12 : e.clientY+18)+'px'; }
+cv.addEventListener('pointermove',hover); cv.addEventListener('pointerdown',hover); cv.addEventListener('pointerleave',() => tip.style.display = 'none');
+let factsHtml = '';
+function frame(t) {
+  const dt = Math.min(.1,(t-last)/1000||0); last = t;
+  if (playing) { p += dt*$('speed').value/STEPS[step].d; dirty = true;
+    if (p >= 1) { if ($('loop').checked) p = 0; else if (step < STEPS.length-1 && !stopped()) { if (p > 1+1.2/STEPS[step].d) go(step+1); } else { p = 1; setPlay(false); } } }
+  if (dirty) { dirty = false; g.setTransform(cv.width/W,0,0,cv.width/W,0,0); const f = STEPS[step].f(clamp(p)), html = f.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); if (html !== factsHtml) $('facts').innerHTML = factsHtml = html; $('pos').value = clamp(p)*1000; }
+  requestAnimationFrame(frame);
+}
+{ const m = /^#(\d+)(?:,([\d.]+))?(?:,(\d+))?(?:,(-?[0-3]|q|n|f|h))?$/.exec(location.hash); if (m && m[4]) { DEV = String(m[4]); $('dev').value = DEV; } setTrack(21); step = m ? +m[1]%STEPS.length : 0; lock(); pick(m && m[3] ? clamp(+m[3],1,35) : 21); go(step,m && m[2] ? +m[2] : 0); setPlay(m && m[2] ? false : playing); }   // #7,0.5,21,2 = Schritt 8 bei 50 % auf Spur 21, C64 sendet 2 Takte zu frueh, angehalten
+size(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

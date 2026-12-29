@@ -1,0 +1,46 @@
+name: Hardware-Testbericht
+description: Ergebnis auf echter Hardware / Result on real hardware (German or English)
+title: "Hardware: "
+labels: ["hardware"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Auch Erfolge sind wichtig. Bitte keine Disketten-Images oder ROMs anhängen.
+        Success reports matter, too. Please do not attach disk images or ROMs.
+  - type: input
+    id: version
+    attributes: {label: Version, placeholder: V0.95}
+    validations: {required: true}
+  - type: input
+    id: computer
+    attributes: {label: Rechner / Computer, placeholder: "C64 PAL, C128DCR im C64-Modus"}
+    validations: {required: true}
+  - type: input
+    id: drive
+    attributes: {label: Laufwerk / Drive, placeholder: "1541, 1541-II, 1571"}
+    validations: {required: true}
+  - type: input
+    id: roms
+    attributes: {label: "ROMs, Speeder, Module / ROMs, speeders, cartridges", placeholder: "Original, JiffyDOS 6.01"}
+    validations: {required: true}
+  - type: input
+    id: tracks
+    attributes: {label: "Gewählt / Selected (F1, F3, F5) und Spuren / tracks", placeholder: "F1, 21"}
+    validations: {required: true}
+  - type: textarea
+    id: result
+    attributes:
+      label: Ergebnis und Meldungen / Result and messages
+      description: Gern mit Foto des Bildschirms / A photo of the screen helps
+    validations: {required: true}
+  - type: textarea
+    id: peeks
+    attributes:
+      label: Werte nach dem Programmende / Values after leaving the program with STOP
+      description: |
+        PRINT PEEK(681)-4, PEEK(682)
+        PRINT PEEK(748), PEEK(749)+256*PEEK(750), PEEK(751)+256*PEEK(752)
+  - type: input
+    id: geos
+    attributes: {label: "Startet GEOS von der Kopie? / Does GEOS boot from the copy?"}
