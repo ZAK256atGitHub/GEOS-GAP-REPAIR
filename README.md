@@ -1,6 +1,8 @@
 # GEOS GAP REPAIR
 
-**Repairs copies of GEOS disks on a real C64, with a stock 1541 and the normal serial cable.** Version 0.96. [Deutsche Fassung](README.de.md)
+**English** | [Deutsch](README.de.md)
+
+**Repairs copies of GEOS disks on a real C64, with a stock 1541 and the normal serial cable.** Version 0.96.
 
 > **Made with AI:** The program and its documentation were created with the help of AI (Claude Opus 5.6 by Anthropic).
 
@@ -28,7 +30,7 @@ GEOS checks the gaps between the sectors of a disk track. Ordinary copy programs
 
 ## Quick start
 
-1. Get the program: build it (see below), or take it from the [releases](https://github.com/ZAK256atGitHub/GEOS-GAP-REPAIR/releases) once there is one.
+1. Download the program from the [releases](https://github.com/ZAK256atGitHub/GEOS-GAP-REPAIR/releases) (D64 or PRG), or build it (see below).
 2. `LOAD"GEOS GAP REPAIR",8` and `RUN`
 3. Press **F1** (track 21), **F3** (all tracks, about 15 minutes) or **F5** (choose tracks). The program tests the drive.
 4. **Take out the program disk and insert the copy**, then press **RETURN**. The screen goes dark for a moment while the C64 calibrates and writes. This is intended.
@@ -72,6 +74,6 @@ The tests run in VICE 3.9 on Linux, for example `python3 tests/vice_test.py -n 3
 
 ## License
 
-[MIT](LICENSE) for the project's own code and texts. GEOS, geoPublish, JiffyDOS and all ROMs belong to their owners and are not included. This project is not connected with them. It is meant for copies of disks you own.
+[MIT](LICENSE) for the project's own code and texts. GEOS, geoPublish, JiffyDOS and all ROMs belong to their owners and are not included, see [NOTICE.md](NOTICE.md). This project is not connected with them. It is meant for copies of disks you own.
 
 The program and its documentation were created with the help of AI: Claude Opus 5.6 by Anthropic.

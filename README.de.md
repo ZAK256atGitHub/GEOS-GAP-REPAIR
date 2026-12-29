@@ -1,6 +1,8 @@
 # GEOS GAP REPAIR
 
-**Repariert Kopien von GEOS-Disketten auf einem echten C64, mit normaler 1541 und normalem seriellem Kabel.** Version 0.96. [English version](README.md)
+[English](README.md) | **Deutsch**
+
+**Repariert Kopien von GEOS-Disketten auf einem echten C64, mit normaler 1541 und normalem seriellem Kabel.** Version 0.96.
 
 > **Mit KI erstellt:** Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
 
@@ -27,7 +29,7 @@ GEOS prüft die Lücken zwischen den Sektoren einer Diskettenspur. Normale Kopie
 
 ## Schnellstart
 
-1. Programm besorgen: selbst bauen (siehe unten) oder unter [Releases](https://github.com/ZAK256atGitHub/GEOS-GAP-REPAIR/releases) herunterladen, sobald es dort eines gibt.
+1. Programm unter [Releases](https://github.com/ZAK256atGitHub/GEOS-GAP-REPAIR/releases) herunterladen (D64 oder PRG) oder selbst bauen (siehe unten).
 2. `LOAD"GEOS GAP REPAIR",8` und `RUN`
 3. **F1** (Spur 21), **F3** (alle Spuren, etwa 15 Minuten) oder **F5** (Spuren wählen) drücken. Das Programm prüft das Laufwerk.
 4. **Programmdiskette herausnehmen, Kopie einlegen**, dann **RETURN**. Beim Abgleich und beim Schreiben wird der Bildschirm kurz dunkel, das ist Absicht.
@@ -65,6 +67,6 @@ Die Tests laufen in VICE 3.9 unter Linux, zum Beispiel `python3 tests/vice_test.
 
 ## Lizenz
 
-[MIT](LICENSE) für den eigenen Code und die eigenen Texte. GEOS, geoPublish, JiffyDOS und alle ROMs gehören ihren Rechteinhabern und sind nicht enthalten. Zu ihnen besteht keine Verbindung. Das Programm ist für Kopien eigener Disketten gedacht.
+[MIT](LICENSE) für den eigenen Code und die eigenen Texte. GEOS, geoPublish, JiffyDOS und alle ROMs gehören ihren Rechteinhabern und sind nicht enthalten, siehe [NOTICE.md](NOTICE.md). Zu ihnen besteht keine Verbindung. Das Programm ist für Kopien eigener Disketten gedacht.
 
 Programm und Dokumente sind mit KI-Hilfe entstanden: Claude Opus 5.6 von Anthropic.

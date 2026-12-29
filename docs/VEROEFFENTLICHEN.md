@@ -66,7 +66,7 @@ Der Befehl prüft, fragt nach, legt den Stand von `develop` als einen Commit auf
 
 **Schlägt der Lauf fehl,** gibt es kein Release. Lag es nur an GitHub, den Lauf unter „Actions“ → „Release“ → „Run workflow“ mit dem Tag neu starten. Ohne Tag gestartet, ist es ein Probebau ohne Release.
 
-**Pre-release:** Alle Releases sind so gekennzeichnet, bis das Programm auf echter Hardware bestätigt ist. Danach `--prerelease` in `release.yml` entfernen. Die Automatik gilt ab dem Tag nach `v0.96`.
+**Pre-release:** Alle Releases sind so gekennzeichnet, bis das Programm auf echter Hardware bestätigt ist. Danach `--prerelease` in `release.yml` entfernen.
 
 ## Tests des Werkzeugs
 
