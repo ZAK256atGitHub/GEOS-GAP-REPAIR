@@ -1,6 +1,8 @@
 # GEOS GAP REPAIR: Handbuch
 
-Für Version V0.95
+> Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
+
+Für Version V0.96
 
 GEOS GAP REPAIR repariert Kopien von GEOS-Disketten. Es schreibt Spuren einer 1541-Diskette so neu, dass auch die Lücken zwischen den Sektoren wieder stimmen. Genau diese Lücken prüft der Kopierschutz von GEOS, und genau sie gehen beim normalen Kopieren verloren.
 
@@ -41,7 +43,7 @@ Du brauchst keinen Umbau und kein Spezialkabel.
 
 > **Nimm nie das Original.** Das Programm überschreibt die gewählten Spuren auf der Diskette, die im Laufwerk liegt. Arbeite immer mit einer Kopie.
 
-**Diese Version ist auf echter Hardware noch nicht bestätigt.** Dort gelaufen ist bisher ein früherer Prototyp (V0.04) auf einem C64 mit 1541. V0.95 ist nur im Emulator VICE getestet. Nimm deshalb Kopien, die du notfalls neu machen kannst.
+**Diese Version ist auf echter Hardware noch nicht bestätigt.** Dort gelaufen ist bisher ein früherer Prototyp (V0.04) auf einem C64 mit 1541. V0.96 ist nur im Emulator VICE getestet. Nimm deshalb Kopien, die du notfalls neu machen kannst.
 
 **Das brauchst du:**
 
@@ -86,10 +88,12 @@ Schalte während der Arbeit nichts aus und nimm die Diskette nicht heraus.
 
 F1, F3 und F5 arbeiten genau gleich. Sie unterscheiden sich nur darin, welche Spuren an die Reihe kommen.
 
+Unten im Menü blinkt der Hinweis, dass das Programm mit KI-Hilfe erstellt wurde. Er ist keine Fehlermeldung.
+
 Nach der Wahl folgt bei allen dreien derselbe Bildschirm:
 
 ```
-GEOS GAP REPAIR V0.95
+GEOS GAP REPAIR V0.96
 
 Laufwerk 8 wird geprueft ...         ok
 
@@ -108,7 +112,7 @@ Für die Prüfung muss noch keine Diskette eingelegt sein. Bis du RETURN drücks
 Mit F5 siehst du alle 35 Spuren als Karte. Die Spurnummer liest du von oben nach unten: `2` über `1` ist Spur 21.
 
 ```
-GEOS GAP REPAIR V0.95   Spuren waehlen
+GEOS GAP REPAIR V0.96   Spuren waehlen
 ┌Spuren───────────┬───────┬──────┬─────┐
 │Zone1            │Zone2  │Zone3 │Zone4│
 │         11111111│1122222│222223│33333│
@@ -130,7 +134,7 @@ Unter der Karte stehen die Werte der Spur, auf der du gerade stehst, und die ges
 ## 5. Der Bildschirm während der Arbeit
 
 ```
-GEOS GAP REPAIR V0.95   1 Spur
+GEOS GAP REPAIR V0.96   1 Spur
 ┌Spuren───────────┬───────┬──────┬─────┐
 │Zone1            │Zone2  │Zone3 │Zone4│
 │         11111111│1122222│222223│33333│

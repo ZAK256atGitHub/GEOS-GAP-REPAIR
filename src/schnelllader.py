@@ -7,6 +7,7 @@ Empfaenger mindestens 13 Takte, bis er wieder hinsieht, damit die Leitung sicher
 Ablauf: Der C64 schickt die Spur, dann je Sektor einen Auftrag (siehe lreq: Nummer, nur vergleichen oder Ende). Die Floppy liest ihn
 mit dem Lesejob ihres DOS (prueft Header und Pruefsumme) und schickt das Ergebnis des Jobs und drei Summen ueber den
 Inhalt (24 Bit). Beim Lesen folgen die 256 Byte, beim Vergleichen genuegen die Summen."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 import build
 from asm6502 import Asm
 

@@ -1,5 +1,7 @@
 # Testdaten
 
+> Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
+
 ## Was im Repo liegt
 
 Nichts außer dieser Beschreibung. Die meisten Tests erzeugen ihre Disketten selbst: `make_d64()` in [vice_test.py](../tests/vice_test.py) füllt alle 683 Sektoren mit Zufallsdaten. Der Startwert (`--seed`) steht in der Ausgabe, damit lässt sich jeder Lauf genau wiederholen.

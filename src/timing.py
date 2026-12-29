@@ -1,4 +1,5 @@
 """Taktmodell: ein Taktplan je Zone (26, 28, 30 oder 32 Takte pro Byte)."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 import functools, itertools
 RATIO = 1e6 / 985248          # Laufwerkstakte je Takt des PAL-C64
 ROWS = 16

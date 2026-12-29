@@ -6,7 +6,7 @@ Dieses Dokument hält den ganzen Weg fest: die Ausgangsfrage, jede Fassung, die 
 
 - Gemessen wurde im Emulator VICE 3.9, wenn nichts anderes dabeisteht. Echte Hardware ist immer ausdrücklich genannt.
 - „Verdacht“ heißt: passt zu den Beobachtungen, ist aber nicht bewiesen.
-- Programmiert und getestet wurde zusammen mit Claude, einer KI von Anthropic. Aufgabe, Vorgaben, Bedienung und die Tests auf echter Hardware kommen vom Entwickler (ZAK256) und seinen Testern.
+- **Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).** Programmiert und getestet wurde zusammen mit der KI. Aufgabe, Vorgaben, Bedienung und die Tests auf echter Hardware kommen vom Entwickler (ZAK256) und seinen Testern.
 - Die Quelltexte der alten Fassungen liegen in einem privaten Archiv, nicht in diesem Repo. Die Prüfsummen unten gehören zu den Programmen im Archiv.
 
 ## Inhalt
@@ -100,8 +100,11 @@ Der Code, der im Laufwerk schreibt, ist seit V0.04 inhaltlich derselbe. Alles Sp
 | Version | Datum | Änderung |
 |---|---|---|
 | V0.95 | 29.12. | V0.24 mit neuem Namen, neuer Warnzeile und eigenem Projektordner. Der Laufwerkscode ist in allen vier Zonen bytegleich zu V0.24 |
+| V0.96 | 29.12. | Blinkender Hinweis auf die KI-Hilfe im Menü. Der Laufwerkscode ist bytegleich zu V0.95 |
 
 Der 6502-Code steht in Python, weil die Taktpläne berechnet werden. Für die Veröffentlichung kam am 29.12. der Ordner `asm/` dazu: dasselbe Programm als erzeugter Quelltext für 64tass. Das PRG blieb dabei bytegleich, die Nummer deshalb V0.95.
+
+V0.96 bekam auf Wunsch des Entwicklers einen blinkenden Hinweis im Menü, dass das Programm mit KI-Hilfe entstanden ist. Derselbe Hinweis steht seitdem in allen Dokumenten und Quelltexten.
 
 ## 4. Probleme und Lösungen beim Schreiben
 
@@ -264,7 +267,7 @@ Aus dem Umgang damit wurden drei Regeln: Jeder Test muss zeigen, dass er auch du
 | Prototyp V0.04 (27.12.) | C64 mit 1541 | läuft in allen vier Zonen |
 | Prototyp V0.07 (28.12.) | 1541 mit MeGALoDOS | Abgleich in allen neun Lagen schlecht, nichts geschrieben |
 
-Alles ab V0.05 ist sonst nur in VICE getestet, auch V0.95.
+Alles ab V0.05 ist sonst nur in VICE getestet, auch V0.96.
 
 ### Ungeklärt: C128DCR
 

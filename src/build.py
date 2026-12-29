@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """GEOS GAP REPAIR bauen: jede Spur (1-35) in einem Durchgang schreiben. Ergebnis in dist/, mit --d64 auch als Diskette,
 mit --asm zusaetzlich als lesbarer Assembler-Quelltext in asm/ (listing.py)."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 import functools, random, subprocess, sys
 from pathlib import Path
 import timing
@@ -438,7 +439,8 @@ def c64_program(start_shift=0, link_shift=0.0, geos=True, ppm=0):
     a.ldx('#', 0); a.stx('zp', 0xC6)
     a.label('keynext')                         # ebenso, aber schon getippte Tasten gelten noch
     a.sta('abs', STAGE); a.sta('zp', tmp)
-    a.label('k1'); a.ldx('zp', tmp); a.cpx('#', S_RANGE); a.bne('k0'); a.jsr('abs', 'blink')
+    a.label('k1'); a.ldx('zp', tmp); a.cpx('#', S_MENU); a.bne('k6'); a.jsr('abs', 'kiblink')
+    a.label('k6'); a.cpx('#', S_RANGE); a.bne('k0'); a.jsr('abs', 'blink')
     a.label('k0'); a.jsr('abs', 0xFFE1); a.beq('k2'); a.jsr('abs', 0xFFE4); a.beq('k1')
     a.cmp('#', 3); a.beq('k2')
     a.cmp('#', RETURN); a.beq('k3')

@@ -1,5 +1,7 @@
 # Veröffentlichen
 
+> Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
+
 Das Werkzeug `tools/publish` bringt geprüfte Stände auf GitHub. Es stammt aus dem Schwesterprojekt CMD PartitionScout.
 
 - **`develop`** ist der lokale Arbeitsbranch und wird nie gesendet.

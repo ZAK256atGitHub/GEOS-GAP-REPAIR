@@ -1,7 +1,8 @@
 """Alle Bildschirmtexte von GEOS GAP REPAIR und die Versionsnummer. Zweiter Zeichensatz, Farben wie {gelb},
 hoechstens 40 Zeichen je Zeile (wird beim Bauen geprueft). Nach einer Aenderung build.py ausfuehren."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 
-VERSION = 'V0.95'
+VERSION = 'V0.96'
 
 TEXTE = dict(
     t_clr='{clr}',
@@ -16,7 +17,9 @@ TEXTE = dict(
            ' {gelb}F3{normal}  alle 35 Spuren\n\n'
            ' {gelb}F5{normal}  Spuren selbst auswählen\n\n'
            ' {gelb}F7{normal}  Versuche bei Fehlern: ',
-    t_menu2='\n\n STOP = Ende\n',
+    t_menu2='\n\n STOP = Ende\n\n\n'
+            '{gelb}       Das Programm wurde mit KI-\n'          # Zeile 20 und 21 (ROW_KI), blinkt: kiblink
+            '   Hilfe (Claude Opus 5.6) erstellt!{normal}',
     # --- Spuren selbst waehlen: t_frame, t_wtitel, t_karte, t_wahl; die Werte schreibt bedienung.py ab Spalte 14
     t_wtitel='Spuren wählen',
     t_wahl='│ - nicht gewählt    {gelb}X{normal} wird bearbeitet│\n'     # liegt im Programm selbst, siehe IM_PROGRAMM

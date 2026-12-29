@@ -1,8 +1,9 @@
 ; Laufwerk, Zone 2: Abgleich
 ;
-; GEOS GAP REPAIR V0.95
+; GEOS GAP REPAIR V0.96
 ; AUTOMATISCH ERZEUGT mit "python3 src/build.py --asm", nicht von Hand aendern. Quelle ist src/.
 ; GENERATED FILE, do not edit. The source is in src/.
+; Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 ; Hinter jedem Befehl: Adresse, Takte, Kommentar.
 ;
 ; Spuren 18-24, 19 Sektoren, 28 Takte je Byte

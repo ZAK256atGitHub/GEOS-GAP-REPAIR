@@ -123,6 +123,47 @@ def wahl(auswahl, cursor, foto=None):
     return ok
 
 
+def menue(foto=None):
+    """Menue: Hinweis auf die KI in Zeile 20 und 21, mittig; die Farbe wechselt zwischen gelb und Hintergrund, nach STOP bleibt er gelb"""
+    prg, _ = build.c64_program(); port = vt.free_port(); end = time.monotonic() + 60
+    with tempfile.TemporaryDirectory() as tmp:
+        p = subprocess.Popen(['xvfb-run', '-a', *vt.emulator(), '-warp', '-binarymonitor', '-binarymonitoraddress', f'ip4://127.0.0.1:{port}',
+                              *(['-exitscreenshot', str(foto)] if foto else [])], cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        try:
+            m = vt.Monitor(port); m.sock.settimeout(20); m.resume(); time.sleep(1.5); vt.prepare(m)
+            m.mem_set(0x801, prg); m.mem_set(0x2D, (0x801 + len(prg)).to_bytes(2, 'little') * 3); m.resume(); m.feed('RUN\r'); m.resume()
+
+            def farbe():
+                return {c & 15 for c in m.mem_get(0xD800 + 20 * 40, 0xD800 + 22 * 40 - 1)}
+            while m.mem_get(build.STAGE, build.STAGE)[0] != build.S_MENU:
+                assert time.monotonic() < end, vt.screen(m)
+                m.resume(); time.sleep(.05)
+            m.resume(); time.sleep(.2); text, roh, phasen, ende = vt.screen(m), m.mem_get(0x400, 0x7E7), set(), time.monotonic() + 5
+            while not {7, 6} <= phasen and time.monotonic() < ende:
+                f = farbe(); phasen |= f if len(f) == 1 else set(); m.resume(); time.sleep(.01)
+            while foto and farbe() != {7}:
+                m.resume(); time.sleep(.003)
+            if foto:
+                m.quit(); p.wait(20); return {}
+            m.feed('\x03'); m.resume(); aus = ''
+            while 'Abgebrochen.\nready.' not in aus:
+                assert time.monotonic() < end, aus
+                time.sleep(.05); aus = vt.screen(m); roh2 = m.mem_get(0x400, 0x7E7); farben_ram = [c & 15 for c in m.mem_get(0xD800, 0xDBE7)]; m.resume()
+            m.quit(); p.wait(20)
+        finally:
+            if p.poll() is None:
+                os.killpg(p.pid, signal.SIGTERM)
+    zeilen, ki = text.split('\n'), ['       Das Programm wurde mit KI-', '   Hilfe (Claude Opus 5.6) erstellt!']
+    zeile = lambda b, r: b[r * 40:r * 40 + 40]
+    rest = [r for r in range(25) if zeile(roh2, r) in (zeile(roh, 20), zeile(roh, 21))]
+    ok = {'Titel': zeilen[0] == f'GEOS GAP REPAIR {VERSION} by ZAK256', 'KI': zeilen[-3:] == [' STOP = Ende', *ki],
+          'KI Zeile 20 und 21': [[x for x in range(40) if zeile(roh, r)[x] != 32][::len(z.strip().replace(' ', '')) - 1] for r, z in zip((20, 21), ki)] == [[7, 32], [3, 35]],
+          'blinkt': phasen == {6, 7}, 'nach STOP sichtbar': len(rest) == 2 and all(farben_ram[r * 40 + 10] == 7 for r in rest)}
+    if not all(ok.values()):
+        print(text, aus, phasen, sep='\n')
+    return ok
+
+
 def main():
     prg, info = build.c64_program(); lab = info['c64_labels']; port = vt.free_port(); end = time.monotonic() + 100
     with tempfile.TemporaryDirectory() as tmp:
@@ -175,6 +216,7 @@ def main():
         z = text.split('\n'); i = next(i for i, x in enumerate(z) if x.startswith('┌')) - 1
         ok[name] = all(len(z[i + r]) == 40 and z[i + r][0] in c and z[i + r][39] in '│┤┘' for r, c in rows.items())
     ok |= {'F1 ' + k: v for k, v in solo().items()}
+    ok |= {'Menue ' + k: v for k, v in menue().items()}
     faelle = ((), 21), ((14,), 21), ((9, 14, 21, 35), 9), (range(1, 36), 35), ((3,), 28)
     with ThreadPoolExecutor(3) as ex:
         for (auswahl, cursor), r in zip(faelle, ex.map(lambda f: wahl(*f), faelle)):

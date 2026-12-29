@@ -1,6 +1,8 @@
 # GEOS GAP REPAIR
 
-**Repairs copies of GEOS disks on a real C64, with a stock 1541 and the normal serial cable.** Version 0.95. [Deutsche Fassung](README.de.md)
+**Repairs copies of GEOS disks on a real C64, with a stock 1541 and the normal serial cable.** Version 0.96. [Deutsche Fassung](README.de.md)
+
+> **Made with AI:** The program and its documentation were created with the help of AI (Claude Opus 5.6 by Anthropic).
 
 ![The program while repairing track 21](docs/bilder/lauf.png)
 
@@ -16,7 +18,7 @@ GEOS checks the gaps between the sectors of a disk track. Ordinary copy programs
 
 > **Never use the original disk. The program overwrites the selected tracks of the disk in the drive.** Work on a copy that you can make again.
 
-**State of testing:** V0.95 has been tested only in the emulator VICE. On real hardware, the prototype V0.04 is confirmed (C64 with 1541, all four speed zones). Two devices did not work with earlier versions, and the cause is unknown: a C128DCR with JiffyDOS and a 1541 with MeGALoDOS. Reports from real hardware are very welcome, please use the issue template "Hardware-Testbericht" (English is fine).
+**State of testing:** V0.96 has been tested only in the emulator VICE. On real hardware, the prototype V0.04 is confirmed (C64 with 1541, all four speed zones). Two devices did not work with earlier versions, and the cause is unknown: a C128DCR with JiffyDOS and a 1541 with MeGALoDOS. Reports from real hardware are very welcome, please use the issue template "Hardware-Testbericht" (English is fine).
 
 | You need | |
 |---|---|
@@ -72,4 +74,4 @@ The tests run in VICE 3.9 on Linux, for example `python3 tests/vice_test.py -n 3
 
 [MIT](LICENSE) for the project's own code and texts. GEOS, geoPublish, JiffyDOS and all ROMs belong to their owners and are not included. This project is not connected with them. It is meant for copies of disks you own.
 
-The program and its documentation were developed with the help of Claude, an AI by Anthropic.
+The program and its documentation were created with the help of AI: Claude Opus 5.6 by Anthropic.

@@ -1,6 +1,8 @@
 # GEOS GAP REPAIR: Technik
 
-Stand: V0.95, 29.12.2026. Die Zahlen stammen aus dem Quelltext und einem Bau dieser Version, Messwerte aus VICE 3.9, wenn nichts anderes dabeisteht. Bei Widersprüchen gilt der Quelltext. Marken und Konstanten stehen so da, wie sie im Quelltext heißen.
+> Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
+
+Stand: V0.96, 29.12.2026. Die Zahlen stammen aus dem Quelltext und einem Bau dieser Version, Messwerte aus VICE 3.9, wenn nichts anderes dabeisteht. Bei Widersprüchen gilt der Quelltext. Marken und Konstanten stehen so da, wie sie im Quelltext heißen.
 
 Wie das Programm entstanden ist, mit allen Problemen und Lösungen: [ENTWICKLUNG.md](ENTWICKLUNG.md). Versionen bis V0.24 meinen den Prototyp GAP PROTO 17, aus dem V0.95 hervorgegangen ist. Bilder zum Ablauf: [animation.html](animation.html). Einfache Erklärung für Benutzer: [HANDBUCH.md](HANDBUCH.md).
 
@@ -324,6 +326,8 @@ Bei einem Fehler wird neu geschrieben, bis `VERS` Versuche verbraucht sind (1–
 
 **STOP** wirkt nach der laufenden Spur (`STOPREQ`).
 
+**Menü:** In Zeile 20 und 21 (`ROW_KI`) blinkt der Hinweis auf die KI. `kiblink` läuft in der Warteschleife `keynext` und wechselt nach der Uhr `$A2` nur die Farbe zwischen Gelb und der Hintergrundfarbe aus `$D021`. Nach STOP stellt `ki1` Gelb ein.
+
 **`STAGE` (`$02A7`)** sagt den Tests, worauf das Programm wartet: 3 `S_CHECK` (Prüfung läuft), 4 `S_MENU`, 5 `S_RANGE` (Spurwahl), 6 `S_BATCH` (Frage nach der Kopie), 7 `S_END`, 8 `S_HALT` (Fehler).
 
 **Texte:** Regeln wie in `../GEOS GAP REPAIR/texte.py`. Texte in `IM_PROGRAMM` (`t_eclk`, `t_enoans`, `t_karte`, `t_frame2`, `t_wahl`, `t_tab`) liegen im Programm, alle anderen unter dem KERNAL. Volle Zeilen mit 40 Zeichen bekommen kein Zeilenende, danach muss `unlink` laufen, sonst hält das KERNAL sie für verbunden.
@@ -333,8 +337,8 @@ Bei einem Fehler wird neu geschrieben, bis `VERS` Versuche verbraucht sind (1–
 | Adresse | Inhalt |
 |---|---|
 | `$0801` | BASIC-Zeile `10 SYS 2061` |
-| `$080D–$3E2E` | Programm |
-| `$3E2F–$40BF` | **frei, 657 Byte** |
+| `$080D–$3E41` | Programm |
+| `$3E42–$40BF` | **frei, 638 Byte** |
 | `$40C0` (`ZPACK`) | Laufwerkscode der gewählten Zone. `setzone` kopiert 5 Seiten, also bis in `RAW` hinein |
 | `$4500–$59FF` (`RAW` = `MODULE`) | erst Modul für Taktmessung und Abgleich (voll), dann Sektordaten |
 | `$5A00` (`GCRBUF`) | 325 GCR-Byte eines Sektors |
@@ -344,7 +348,7 @@ Bei einem Fehler wird neu geschrieben, bis `VERS` Versuche verbraucht sind (1–
 | `$8700` (`TABLES`) | Sendetabellen bis vor `$D000`, `$CC00`, `$C200` oder `$C400`; oberer Teil unter dem BASIC-ROM |
 | `$D000–$DFFF` (`PACKS`) | Laufwerkscode aller Zonen, RAM unter I/O, 4.082 von 4.096 Byte belegt |
 | `$E000–$F4FF` (`MODCOPY`) | Kopie des Abgleichmoduls, RAM unter dem KERNAL |
-| `$F500–$FFF9` (`TEXTS`) | Texte, 1.790 Byte belegt, **1.020 Byte frei** |
+| `$F500–$FFF9` (`TEXTS`) | Texte, 1.865 Byte belegt, **945 Byte frei** |
 | `$FFFA–$FFFF` | Vektoren auf ein `RTI`, für einen NMI bei ausgeblendetem KERNAL |
 
 Die PRG-Datei lädt nach `$0801–$74FF`. Beim ersten Start verschiebt `main` Modul und Texte nach `$E000` und den Laufwerkscode nach `$D000` (Marke `moved`), ein zweites `RUN` tut das nicht noch einmal.
@@ -442,7 +446,7 @@ Die erste Zeile zeigt Grund und beide Takte in kHz (gut: `0 1000 1000`), die zwe
 
 ```bash
 python3 src/build.py             # erzeugt dist/geos-gap-repair.prg
-python3 src/build.py --d64       # dazu dist/geos-gap-repair-v0.95.d64 (braucht c1541 aus VICE)
+python3 src/build.py --d64       # dazu dist/geos-gap-repair-v0.96.d64 (braucht c1541 aus VICE)
 python3 src/build.py --asm       # dazu der Quelltext für 64tass in asm/
 ```
 
@@ -463,7 +467,7 @@ Alle Tests liegen in `tests/`. Außer `asm_test.py` laufen sie in VICE und arbei
 | `takt_test.py` | Taktmessung; `--case good,fast,hang1,nodrive,empty,latefast,latehang,retry,hang2,link,ntsc`, `--tracks`, `--shot` |
 | `lader_test.py` | Schnelllader; `--tracks`, `--disks`, `--dos`, `--ntsc`, `--fault`, `--slow`, `--slow64`, `--stall`, `--stall64` |
 | `batch_test.py` | Lauf über mehrere Spuren; `--von`, `--bis`, `--list`, `--case good\|unreadable\|always\|once\|readonly\|stop\|nodisk\|keys\|giveup\|ntsc` |
-| `anzeige_test.py` | seltene Anzeigen, Rahmen, F1 und F5 Zeichen für Zeichen gleich |
+| `anzeige_test.py` | Menü mit KI-Hinweis, seltene Anzeigen, Rahmen, F1 und F5 Zeichen für Zeichen gleich |
 | `dialog_test.py source\|nodisk\|stop\|retry` | Bedienung |
 | `asm_test.py` | ohne VICE: `asm/` passt zu `src/`, 64tass macht daraus dasselbe PRG; `--tass PROGRAMM`. Fehlt 64tass, endet der Test mit Code 77 (übersprungen) |
 | `original_test.py publish\|boot` | echter Kopierschutz von geoPublish und GEOS 2.0, Disketten aus `testdata/lokal/`; `--batch`. Fehlt die Diskette, endet der Test mit Code 77 (übersprungen) |
@@ -529,7 +533,7 @@ Alle Tests liegen in `tests/`. Außer `asm_test.py` laufen sie in VICE und arbei
 
 ## 21. Neue Version anlegen
 
-1. `VERSION` in `src/texte.py` erhöhen (nächste: V0.96).
+1. `VERSION` in `src/texte.py` erhöhen (nächste: V0.97).
 2. Mit `--d64` bauen und testen. Die Disketten-ID folgt der Versionsnummer.
 3. `python3 src/build.py --asm` ausführen und mit `asm_test.py` prüfen. Das gilt nach jeder Änderung in `src/`, auch an Kommentaren.
 4. `animation.html` nachziehen: Versionsnummer, bei Änderungen am Timing auch Taktdaten, Zeiten (`ZONES`) und Abgleichwerte (`CAL`).

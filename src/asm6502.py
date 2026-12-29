@@ -1,5 +1,6 @@
 """Tiny 6502 assembler: a.lda('#', 5), a.sta('abs', 0x1800), a.bne('label').
 For the readable output (listing.py) it also notes what was assembled and from which source line; this never changes the code."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 import sys
 
 IMP = dict(nop=0xEA, clv=0xB8, sei=0x78, cli=0x58, clc=0x18, sec=0x38, dex=0xCA, dey=0x88, inx=0xE8,

@@ -2,6 +2,7 @@
 
 Quelle bleibt der Python-Code. asm6502.Asm merkt sich beim Bauen jeden Befehl und seine Zeile im Python-Code, daraus entstehen
 hier Marken, Operanden und die Kommentare. tests/asm_test.py prueft, dass 64tass daraus genau dasselbe PRG macht."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 import io, tokenize
 from functools import lru_cache
 from pathlib import Path
@@ -24,7 +25,7 @@ CELLS = {getattr(build, n): n for n in ('STAGE', 'SPUR', 'LAGE', 'GUTE', 'CURS',
 KNOWN = {
     0xFFBA: 'SETLFS', 0xFFBD: 'SETNAM', 0xFFC0: 'OPEN', 0xFFC3: 'CLOSE', 0xFFC6: 'CHKIN', 0xFFC9: 'CHKOUT', 0xFFCC: 'CLRCHN',
     0xFFCF: 'CHRIN', 0xFFD2: 'CHROUT', 0xFFE1: 'STOP', 0xFFE4: 'GETIN', 0xFFE7: 'CLALL', 0xFFF0: 'PLOT', 0xBDCD: 'BASIC: Zahl ausgeben',
-    0xD011: 'VIC: Bildschirm', 0xD015: 'VIC: Sprites', 0xDD00: 'CIA 2: serielle Leitungen', 0xDD02: 'CIA 2: Richtung Port A',
+    0xD011: 'VIC: Bildschirm', 0xD015: 'VIC: Sprites', 0xD021: 'VIC: Hintergrundfarbe', 0xDD00: 'CIA 2: serielle Leitungen', 0xDD02: 'CIA 2: Richtung Port A',
     0xDD04: 'CIA 2: Timer A', 0xDD05: 'CIA 2: Timer A', 0xDD06: 'CIA 2: Timer B', 0xDD07: 'CIA 2: Timer B',
     0xDD0E: 'CIA 2: Steuerung A', 0xDD0F: 'CIA 2: Steuerung B', 0x1800: 'VIA 1: serielle Leitungen', 0x1C00: 'VIA 2: Laufwerk',
     0x1C01: 'VIA 2: Schreib-/Lesekopf', 0x1C03: 'VIA 2: Richtung Port A', 0x1C0C: 'VIA 2: Lesen/Schreiben'}
@@ -212,7 +213,8 @@ class Writer:
 
 def head(title, *text):
     return [f'; {title}', ';', f'; GEOS GAP REPAIR {VERSION}', '; AUTOMATISCH ERZEUGT mit "python3 src/build.py --asm", nicht von Hand aendern. Quelle ist src/.',
-            '; GENERATED FILE, do not edit. The source is in src/.', '; Hinter jedem Befehl: Adresse, Takte, Kommentar.',
+            '; GENERATED FILE, do not edit. The source is in src/.', '; Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI',
+            '; Hinter jedem Befehl: Adresse, Takte, Kommentar.',
             *([';'] if text else []), *(('; ' + t).rstrip() for t in text), '']
 
 

@@ -8,9 +8,12 @@ body:
       value: |
         Auch Erfolge sind wichtig. Bitte keine Disketten-Images oder ROMs anhängen.
         Success reports matter, too. Please do not attach disk images or ROMs.
+
+        Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
+        The program and its documentation were created with the help of AI (Claude Opus 5.6 by Anthropic).
   - type: input
     id: version
-    attributes: {label: Version, placeholder: V0.95}
+    attributes: {label: Version, placeholder: V0.96}
     validations: {required: true}
   - type: input
     id: computer

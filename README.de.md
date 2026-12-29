@@ -1,6 +1,8 @@
 # GEOS GAP REPAIR
 
-**Repariert Kopien von GEOS-Disketten auf einem echten C64, mit normaler 1541 und normalem seriellem Kabel.** Version 0.95. [English version](README.md)
+**Repariert Kopien von GEOS-Disketten auf einem echten C64, mit normaler 1541 und normalem seriellem Kabel.** Version 0.96. [English version](README.md)
+
+> **Mit KI erstellt:** Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
 
 ![Das Programm bei der Reparatur von Spur 21](docs/bilder/lauf.png)
 
@@ -15,7 +17,7 @@ GEOS prüft die Lücken zwischen den Sektoren einer Diskettenspur. Normale Kopie
 
 > **Nimm nie das Original. Das Programm überschreibt die gewählten Spuren der eingelegten Diskette.** Arbeite mit einer Kopie, die du neu machen kannst.
 
-**Teststand:** V0.95 ist nur im Emulator VICE getestet. Auf echter Hardware bestätigt ist der Prototyp V0.04 (C64 mit 1541, alle vier Zonen). Auf zwei Geräten liefen frühere Versionen nicht, die Ursache ist offen: ein C128DCR mit JiffyDOS und eine 1541 mit MeGALoDOS. Berichte von echter Hardware sind sehr willkommen, dafür gibt es die Issue-Vorlage „Hardware-Testbericht“.
+**Teststand:** V0.96 ist nur im Emulator VICE getestet. Auf echter Hardware bestätigt ist der Prototyp V0.04 (C64 mit 1541, alle vier Zonen). Auf zwei Geräten liefen frühere Versionen nicht, die Ursache ist offen: ein C128DCR mit JiffyDOS und eine 1541 mit MeGALoDOS. Berichte von echter Hardware sind sehr willkommen, dafür gibt es die Issue-Vorlage „Hardware-Testbericht“.
 
 | Du brauchst | |
 |---|---|
@@ -65,4 +67,4 @@ Die Tests laufen in VICE 3.9 unter Linux, zum Beispiel `python3 tests/vice_test.
 
 [MIT](LICENSE) für den eigenen Code und die eigenen Texte. GEOS, geoPublish, JiffyDOS und alle ROMs gehören ihren Rechteinhabern und sind nicht enthalten. Zu ihnen besteht keine Verbindung. Das Programm ist für Kopien eigener Disketten gedacht.
 
-Programm und Dokumente sind mit Hilfe von Claude entstanden, einer KI von Anthropic.
+Programm und Dokumente sind mit KI-Hilfe entstanden: Claude Opus 5.6 von Anthropic.

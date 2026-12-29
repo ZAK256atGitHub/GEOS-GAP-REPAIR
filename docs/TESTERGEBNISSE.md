@@ -1,6 +1,8 @@
 # Testergebnisse
 
-Alle Messreihen, von der ersten Fassung bis V0.95. Wo nichts anderes steht, lief alles in **VICE 3.9 mit PAL**. VICE beweist nicht, dass es auf echten Geräten geht: Dort weichen Quarze, Drehzahl und Köpfe voneinander ab.
+> Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
+
+Alle Messreihen, von der ersten Fassung bis V0.96. Wo nichts anderes steht, lief alles in **VICE 3.9 mit PAL**. VICE beweist nicht, dass es auf echten Geräten geht: Dort weichen Quarze, Drehzahl und Köpfe voneinander ab.
 
 Was die Tests im Einzelnen prüfen und wie man sie aufruft, steht in [TECHNIK.md, Abschnitt 18](TECHNIK.md#18-tests). Disketten und ROMs dafür: [testdata/README.md](../testdata/README.md).
 
@@ -13,9 +15,25 @@ Was die Tests im Einzelnen prüfen und wie man sie aufruft, steht in [TECHNIK.md
 | V0.91 | MeGALoDOS-Floppy | **läuft nicht**, DOS unbekannt |
 | Prototyp V0.04 | C64 mit 1541 | läuft in allen vier Zonen, gemeldet am 27.12.2026 |
 | Prototyp V0.07 | 1541 mit MeGALoDOS | **bricht im Abgleich ab**, nichts geschrieben, gemeldet am 28.12.2026 |
-| V0.95 | – | noch nicht getestet |
+| V0.95, V0.96 | – | noch nicht getestet |
 
 Die ungeklärten Fälle stehen in [OFFENE_PUNKTE.md](OFFENE_PUNKTE.md#ungeklärte-geräte).
+
+## V0.96 (29.12.2026)
+
+Neu ist nur der blinkende Hinweis auf die KI im Menü. Der Laufwerkscode aller vier Zonen ist bytegleich zu V0.95, Taktpläne und Sender sind unverändert, der C64-Code dahinter liegt 19 Byte weiter hinten.
+
+| Test | Umfang | Ergebnis |
+|---|---|---|
+| `anzeige_test.py` | wie bei V0.95, dazu das Menü: Hinweis in Zeile 20 und 21, blinkt, bleibt nach STOP sichtbar | bestanden |
+| `dialog_test.py` | `source`, `nodisk`, `stop`, `retry` | bestanden |
+| `batch_test.py` | 10 Fälle, dazu Spur 14, 18, 21, 33 | bestanden |
+| `takt_test.py` | 11 Fälle | bestanden |
+| `vice_test.py -n 2` | Spur 14, 21, 28, 33 | bestanden |
+| `g64_test.py` | Spur 14, 21, 28, 33 | bestanden |
+| `asm_test.py` | 64tass 1.60 | PRG bytegleich |
+
+Die volle Matrix und die Tests mit echtem Kopierschutz wurden nicht wiederholt, sie gelten für V0.95.
 
 ## V0.95 (29.12.2026)
 

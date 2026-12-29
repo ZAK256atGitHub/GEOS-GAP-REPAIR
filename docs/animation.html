@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GEOS GAP REPAIR V0.95: So entsteht eine Spur</title>
+<title>GEOS GAP REPAIR V0.96: So entsteht eine Spur</title>
 <style>
   :root { --bg:#e6e0d3; --ink:#2b2620; --mute:#6a6054; --panel:#f5f1e8; --line:#c4baa8; --go:#3b3fa8; }
   * { box-sizing: border-box; }
@@ -44,7 +44,8 @@
 </head>
 <body>
 <main>
-  <h1>GEOS GAP REPAIR V0.95: So entsteht eine Spur</h1>
+  <h1>GEOS GAP REPAIR V0.96: So entsteht eine Spur</h1>
+  <p class="sub"><strong>Mit KI erstellt:</strong> Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).</p>
   <p class="sub">Von der Spurwahl bis zur geprüften Spur, mit den echten Werten für jede der 35 Spuren. Unter „Geräte“ kannst du C64 und Laufwerk auseinanderlaufen lassen und sehen, wie Taktmessung und Abgleich reagieren. Zeig auf einen Speicherbereich oder ein Bauteil, dann steht dort, wofür es da ist.</p>
   <div class="controls top">
     <label for="track">Spur</label>
@@ -168,7 +169,7 @@ function scene(S) {
   const rawE = 0x4500+SECTORS*256, preE = 0x5C00+SECTORS*64, senE = 0x6A00+Z.send;
   box(20,20,360,536,C.c64,C.line,12); txt('C64',40,46,C.ink,19,'left',false,true); txt('RAM $0000–$FFFF',362,42,C.mute,13,'right'); txt('eine Zeile = 4 KB',362,62,C.mute,12,'right');
   for (let r = 0; r < 16; r++) { rect(CR.x,CR.y+r*CR.rh,CR.w,CR.rh-2,C.cell); txt(hex(r*4096,4),CR.x-8,CR.y+r*CR.rh+8,C.mute,11,'right',true); }
-  area(CR,0x801,0x3E2F,C.code,1); area(CR,0x40C0,0x4500,C.code,.6); area(CR,0xD000,0xDFF2,C.code,.6); area(CR,0xE000,0xF500,C.code,.6); area(CR,0xF500,0xFFFA,C.code,.35); area(CR,0x4500,rawE,C.raw,.18); if (S.mod) area(CR,0x4500,0x5A00,C.code,1,0,S.mod); area(CR,0x5A00,0x5B45,C.gcr,.3); area(CR,0x5C00,preE,C.buf,.2); area(CR,0x6180,0x6990,C.gen,.12); area(CR,0x6A00,senE,C.gen,.2); area(CR,TAB,tabEnd(),C.live,.15);
+  area(CR,0x801,0x3E42,C.code,1); area(CR,0x40C0,0x4500,C.code,.6); area(CR,0xD000,0xDFF2,C.code,.6); area(CR,0xE000,0xF500,C.code,.6); area(CR,0xF500,0xFFFA,C.code,.35); area(CR,0x4500,rawE,C.raw,.18); if (S.mod) area(CR,0x4500,0x5A00,C.code,1,0,S.mod); area(CR,0x5A00,0x5B45,C.gcr,.3); area(CR,0x5C00,preE,C.buf,.2); area(CR,0x6180,0x6990,C.gen,.12); area(CR,0x6A00,senE,C.gen,.2); area(CR,TAB,tabEnd(),C.live,.15);
   if (S.gen) { area(CR,0x6180,0x6990,C.gen,.6,0,S.gen); area(CR,0x6A00,senE,C.gen,1,0,S.gen); }
   if (S.raw) area(CR,0x4500,rawE,C.raw,1,0,S.raw);
   for (const [k,c] of [['rawset',C.raw],['cmpset',C.ok]]) if (S[k]) { const part = (n,f) => area(CR,0x4500+n*256,0x4600+n*256,c,1,0,f); S[k][0].forEach(n => part(n,1)); part(S[k][1],S[k][2]); }
@@ -181,7 +182,7 @@ function scene(S) {
   lab('Programm',0x1080,true); lab(S.mod ? 'Abgleich' : 'Sektordaten',0x4640,S.mod > .3 || S.raw > .2 || S.cmp > .2); lab('Laufwerkscode aller Zonen',0xD100,true); lab('Sicherung Abgleich',0xE100,true); lab('Texte',0xF580,true); lab('Vorpuffer',0x5C40,S.pre > .9 && !(S.preSent > .1)); lab('Sender',0x7080,S.gen > .4); lab('Sendetabellen',0xA080,S.tab > .5);
   if (S.cMark != null) { const [x,y] = cAddr(S.cMark); rect(x-2,y-8,4,17,'#fff'); }
   areaHit(CR,0xE000,0xF500,'Sicherung des Abgleichs $E000–$F4FF','Liegt im RAM unter dem KERNAL. Vor jedem Abgleich kommt sie nach $4500, weil dort später die Sektordaten stehen.'); if (S.mod) areaHit(CR,0x4500,0x5A00,'Abgleich $4500–$59FF','Messprogramm, der Code für die Taktmessung, vier Laufwerkscodes für den Abgleich, Sollwerte und zwei Testsektoren mit Zufallsdaten. Das Lesen überschreibt sie später.');
-  areaHit(CR,0x801,0x3E2F,'Programm $0801–$3E2E','Menü, Batch-Lauf, Schnelllader, GCR-Wandlung und Sender-Generator.'); areaHit(CR,0x40C0,0x4500,'Laufwerkscode dieser Zone $40C0','Von hier geht der Schreibcode der gewählten Zone in die 1541.'); areaHit(CR,0xD000,0xDFF2,'Laufwerkscode aller Zonen $D000','Für jede der vier Zonen ein eigener Schreibcode mit eigenem Taktplan. Liegt im RAM unter den Ein-/Ausgabe-Bausteinen.'); areaHit(CR,0xF500,0xFFFA,'Bildschirmtexte ab $F500','Liegen im RAM unter dem KERNAL.');
+  areaHit(CR,0x801,0x3E42,'Programm $0801–$3E41','Menü, Batch-Lauf, Schnelllader, GCR-Wandlung und Sender-Generator.'); areaHit(CR,0x40C0,0x4500,'Laufwerkscode dieser Zone $40C0','Von hier geht der Schreibcode der gewählten Zone in die 1541.'); areaHit(CR,0xD000,0xDFF2,'Laufwerkscode aller Zonen $D000','Für jede der vier Zonen ein eigener Schreibcode mit eigenem Taktplan. Liegt im RAM unter den Ein-/Ausgabe-Bausteinen.'); areaHit(CR,0xF500,0xFFFA,'Bildschirmtexte ab $F500','Liegen im RAM unter dem KERNAL.');
   areaHit(CR,0x4500,rawE,`Sektordaten ${hex(0x4500,4)}–${hex(rawE-1,4)}`,`Die ${SECTORS} Sektoren von Spur ${T}, zusammen ${nf(SECTORS*256)} Byte. Sie bleiben bis zum Schluss erhalten, auch für einen neuen Versuch.`);
   areaHit(CR,0x5A00,0x5B45,'GCR-Arbeitspuffer $5A00','Hier entsteht jeweils ein Sektor im GCR-Format, 325 Byte.');
   areaHit(CR,0x5C00,preE,`Vorpuffer ${hex(0x5C00,4)}–${hex(preE-1,4)}`,`Jedes fünfte GCR-Byte: 64 pro Sektor, zusammen ${nf(SECTORS*64)}. Sie gehen ins RAM der 1541, bevor die Sektoren geschrieben werden.`);
@@ -312,7 +313,7 @@ function fastRead(p,cmp) {
 const STEPS = [
   { t:'1 Menü', h:() => 'Auswählen, was repariert werden soll', d:12, x:() => 'Das Menü fragt nach der Aufgabe: F1 repariert nur Spur 21, das ist die Spur mit dem Kopierschutz von GEOS 2.0. F3 bearbeitet alle 35 Spuren nacheinander auf derselben Diskette, das dauert etwa 15 Minuten. Mit F5 wählst du einzelne Spuren aus: Die Auswahlzeile ist gelb hinterlegt, das Feld unter dem Cursor blinkt. Die Cursortasten wandern über die Zeile, die Leertaste wechselt zwischen - und X. F7 stellt die Zahl der Versuche bei Fehlern ein. Danach prüft das Programm das Laufwerk, noch ohne Diskette: Antwortet es, und läuft es mit 1 MHz? Diese Messung zeigt Schritt 3. Erst dann fragt es nach der Kopie: einlegen, RETURN, und alles läuft bis zum Ende durch. Beim Lauf über alle Spuren wiederholen sich die Schritte 4 bis 10 je Spur, die Schritte 2 und 3 nur beim Wechsel der Zone. Die 1541 teilt die Diskette in vier Zonen: Außen passen mehr Sektoren auf eine Spur, dafür bleibt weniger Zeit pro Byte. Weil jede Zone ein anderes Tempo hat, braucht jede einen eigenen Taktplan. Oben kannst du die Spur für die ganze Animation umstellen.', f:p => {
     const cur = T === 21 ? 21 : Math.round(lerp(1,T,clamp(p*1.4))), w0 = Math.min(Math.max(cur-13,0),10), part = a => a.slice(w0,w0+25).join(''), ci = ZONES.findIndex(z => cur <= z.last), done = cur === T;
-    scene({zones:true,cur,zi:ci,screen:T === 21 ? ['GEOS GAP REPAIR V0.95','','F1 GEOS (Spur 21)','F3 alle 35 Spuren','F5 selbst waehlen','F7 Versuche: 3'] : ['Spuren waehlen','',part([...Array(35).keys()].map(k => (k+1)%10)),part([...Array(35).keys()].map(k => k+1 === cur ? (done ? 'X' : '_') : '-')),'',`Leertaste  Spur ${cur} ${done ? 'abwaehlen' : 'auswaehlen'}`,`RETURN     ${done ? 'weiter mit 1 Spur' : 'erst auswaehlen'}`],note:T === 21 ? 'F1 = GEOS-Systemdiskette, Spur 21' : done ? `Leertaste: Spur ${T} ausgewählt` : 'F5 gedrückt, Cursor nach rechts'});
+    scene({zones:true,cur,zi:ci,screen:T === 21 ? ['GEOS GAP REPAIR V0.96','','F1 GEOS (Spur 21)','F3 alle 35 Spuren','F5 selbst waehlen','F7 Versuche: 3'] : ['Spuren waehlen','',part([...Array(35).keys()].map(k => (k+1)%10)),part([...Array(35).keys()].map(k => k+1 === cur ? (done ? 'X' : '_') : '-')),'',`Leertaste  Spur ${cur} ${done ? 'abwaehlen' : 'auswaehlen'}`,`RETURN     ${done ? 'weiter mit 1 Spur' : 'erst auswaehlen'}`],note:T === 21 ? 'F1 = GEOS-Systemdiskette, Spur 21' : done ? `Leertaste: Spur ${T} ausgewählt` : 'F5 gedrückt, Cursor nach rechts'});
     ZONES.forEach((z,i) => { const x = 40+i*282, on = i === ci; box(x,578,270,164,on ? '#33303f' : C.cell,on ? ZCOL[i] : C.line,8); txt(`Spur ${z.first}–${z.last}`,x+16,600,ZCOL[i],16,'left',false,true);
       [['Sektoren',z.sectors],['Zeit pro Byte',`${z.slot} Takte`],['Reserve Übertragung',RES[i][0]],['Reserve Schreibzeit',RES[i][1]]].forEach(([a,b],k) => { txt(a,x+16,630+k*27,C.mute,13); txt(b,x+254,630+k*27,C.ink,14,'right',false,true); }); });
     return [['Gewählte Spur',`${cur} (Zone ${ci+1} von 4)`],['Sektoren',`${ZONES[ci].sectors} mit je 256 Byte`],['Zeit pro GCR-Byte',`${ZONES[ci].slot} Takte = ${ZONES[ci].slot} µs`],['Bekannte GEOS-Spuren','21 (GEOS 2.0), 14 (geoPublish)']]; } },

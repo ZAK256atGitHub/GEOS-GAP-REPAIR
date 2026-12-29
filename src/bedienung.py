@@ -3,6 +3,7 @@
 Die eigentliche Arbeit machen die Unterprogramme in build.py: calib (Sender bauen und Abgleich), rdtrk
 (lesen und vergleichen), encode (GCR) und dowrite (schreiben und pruefen). Aufbau des Bildschirms im Lauf:
 Rahmen aus t_frame2. Zeile 1-7 Spurkarte mit den Zonen, 8-13 Abgleich und Zone, 14 Spur, 15-19 die fuenf Schritte, 21 Hilfe und Restzeit, 22-24 Fehler und Frage."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 from build import (CURS, DIRTY, E_CAL, E_DATA, E_DISK, E_SOURCE, E_STOP, E_TIMEOUT, E_GEOS, F1, F3, F5, F7, CALZ, GOODT, GUTE,
                    LAGE, MODCOPY, MODPAGES, MODULE, OK, PACKS, RAW, RDERR, RESULT, RETURN, SHIFTS, SPUR, STAGE, STATUS, STOPREQ,
                    S_BATCH, S_END, S_HALT, S_MENU, S_RANGE, TRACK, TRY, VERS, SEL, SPACE, RIGHT, LEFT, ZONES, DUR, T0, LFAIL, WHY)
@@ -11,6 +12,7 @@ W_CLOCK = 2                                    # abgleich.W_CLOCK; 1 = keine Ant
 
 R_OPEN, R_GOOD, R_SKIP, R_BAD = range(4)       # Ergebnis je Spur
 R_OFF = 5                                      # nicht gewaehlt (4 = laeuft, nur in der Karte)
+ROW_KI = 20                                    # Menue: zwei Zeilen Hinweis auf die KI, siehe kiblink
 ROW_W = 9                                      # Spurwahl: erste Zeile mit Werten (Auswahl), +6 Leertaste, +7 RETURN
 CH = [0x2E, 0x2B, 0x2D, 0x58, 0x2A, 0x20]      # Karte: offen, gut, unlesbar, Fehler, laeuft, nicht gewaehlt
 CH_W = [0xD8, 0, 0, 0, 0xD8, 0xAD]             # ebenso bei der Spurwahl: X oder -, invers
@@ -204,7 +206,7 @@ def add(a, say):
     say('t_clr')
     a.label('me1'); say('t_menu'); num(VERS); say('t_menu2')
     a.lda('#', S_MENU); a.jsr('abs', 'key'); a.bcc('me2')
-    say('t_stop'); a.lda('#', E_STOP); a.sta('zp', STATUS); a.rts()
+    a.jsr('abs', 'ki1'); say('t_stop'); a.lda('#', E_STOP); a.sta('zp', STATUS); a.rts()
     a.label('me2')
     a.cmp('#', F1); a.bne('me3'); a.lda('#', R_OFF); a.ldx('#', 34)
     a.label('me7'); a.sta('absx', RESULT); a.dex(); a.bpl('me7'); lda0(RESULT + TRACK - 1, R_OPEN); a.jmp('abs', 'batch')
@@ -252,6 +254,13 @@ def add(a, say):
     a.label('blink')
     a.ldx('abs', CURS); a.ldy('absx', 'mcol'); a.lda('zp', 0xA2); a.and_('#', 0x10); a.asl(); a.asl(); a.asl(); a.sta('abs', 'wzone')
     a.lda('absy', 0x0400 + ROW_MAP * 40); a.ora('#', 0x80); a.eor('abs', 'wzone'); a.sta('absy', 0x0400 + ROW_MAP * 40); a.rts()
+
+    # ebenso im Menue: Hinweis auf die KI blinkt, etwa einmal pro Sekunde. Nur die Farbe wechselt; ki1 = sichtbar
+    a.label('kiblink'); a.lda('zp', 0xA2); a.and_('#', 0x20); a.bne('ki1')
+    a.lda('abs', 0xD021); a.jmp('abs', 'ki2')
+    a.label('ki1'); a.lda('#', 7)
+    a.label('ki2'); a.ldx('#', 39)
+    a.label('ki3'); a.sta('absx', 0xD800 + ROW_KI * 40); a.sta('absx', 0xD828 + ROW_KI * 40); a.dex(); a.bpl('ki3'); a.rts()
 
     # Meldung zum Grund WHY; Carry = zu wenige gute Lagen. 0 = Laufwerk 8 fehlt ganz
     a.label('whymsg')

@@ -1,8 +1,9 @@
 ; C64: Hauptprogramm
 ;
-; GEOS GAP REPAIR V0.95
+; GEOS GAP REPAIR V0.96
 ; AUTOMATISCH ERZEUGT mit "python3 src/build.py --asm", nicht von Hand aendern. Quelle ist src/.
 ; GENERATED FILE, do not edit. The source is in src/.
+; Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 ; Hinter jedem Befehl: Adresse, Takte, Kommentar.
 ;
 ; Uebersetzen mit 64tass: 64tass -C -o geos-gap-repair.prg geos-gap-repair.asm
@@ -80,1975 +81,1992 @@ key         ldx #$00                        ; 087d  2    A = STAGE. Wartet auf R
 keynext     sta $02a7                       ; 0881  4    ebenso, aber schon getippte Tasten gelten noch
             sta $0d                         ; 0884  3
 k1          ldx $0d                         ; 0886  3
-            cpx #$05                        ; 0888  2
-            bne k0                          ; 088a  2/3
-            jsr blink                       ; 088c  6
-k0          jsr $ffe1                       ; 088f  6    STOP
-            beq k2                          ; 0892  2/3
-            jsr $ffe4                       ; 0894  6    GETIN
-            beq k1                          ; 0897  2/3
-            cmp #$03                        ; 0899  2
-            beq k2                          ; 089b  2/3
-            cmp #$0d                        ; 089d  2
-            beq k3                          ; 089f  2/3
-            ldx $0d                         ; 08a1  3
-            cpx #$04                        ; 08a3  2
-            beq k4                          ; 08a5  2/3
-            cpx #$05                        ; 08a7  2
-            bne k1                          ; 08a9  2/3
-            cmp #$20                        ; 08ab  2
-            beq k3                          ; 08ad  2/3
-            cmp #$1d                        ; 08af  2
-            beq k3                          ; 08b1  2/3
-            cmp #$9d                        ; 08b3  2
-            beq k3                          ; 08b5  2/3
-            bne k1                          ; 08b7  2/3
-k4          cmp #$85                        ; 08b9  2
-            bcc k1                          ; 08bb  2/3
-            cmp #$89                        ; 08bd  2
-            bcs k1                          ; 08bf  2/3
-k3          clc                             ; 08c1  2
-k5          tax                             ; 08c2  2
-            lda #$00                        ; 08c3  2
-            sta $02a7                       ; 08c5  4    STAGE
-            sta $02                         ; 08c8  3
-            txa                             ; 08ca  2
-            rts                             ; 08cb  6
-k2          sec                             ; 08cc  2
-            bcs k5                          ; 08cd  2/3
-open15      jsr $ffe7                       ; 08cf  6    CLALL
-            lda #$00                        ; 08d2  2
-            jsr $ffbd                       ; 08d4  6    SETNAM
-            lda #$0f                        ; 08d7  2
-            ldx #$08                        ; 08d9  2
-            ldy #$0f                        ; 08db  2
-            jsr $ffba                       ; 08dd  6    SETLFS
-            jmp $ffc0                       ; 08e0  3    OPEN
-send        sta $fb                         ; 08e3  3    blk length-prefixed commands from A/Y
-            sty $fc                         ; 08e5  3
-uc          ldx #$0f                        ; 08e7  2
-            jsr $ffc9                       ; 08e9  6    CHKOUT
-            bcs se                          ; 08ec  2/4
-            ldy #$00                        ; 08ee  2
-            lda ($fb),y                     ; 08f0  5/6
-            sta $03                         ; 08f2  3
-ub          iny                             ; 08f4  2
-            sty $0d                         ; 08f5  3
+            cpx #$04                        ; 0888  2
+            bne k6                          ; 088a  2/3
+            jsr kiblink                     ; 088c  6
+k6          cpx #$05                        ; 088f  2
+            bne k0                          ; 0891  2/3
+            jsr blink                       ; 0893  6
+k0          jsr $ffe1                       ; 0896  6    STOP
+            beq k2                          ; 0899  2/3
+            jsr $ffe4                       ; 089b  6    GETIN
+            beq k1                          ; 089e  2/3
+            cmp #$03                        ; 08a0  2
+            beq k2                          ; 08a2  2/3
+            cmp #$0d                        ; 08a4  2
+            beq k3                          ; 08a6  2/3
+            ldx $0d                         ; 08a8  3
+            cpx #$04                        ; 08aa  2
+            beq k4                          ; 08ac  2/3
+            cpx #$05                        ; 08ae  2
+            bne k1                          ; 08b0  2/3
+            cmp #$20                        ; 08b2  2
+            beq k3                          ; 08b4  2/3
+            cmp #$1d                        ; 08b6  2
+            beq k3                          ; 08b8  2/3
+            cmp #$9d                        ; 08ba  2
+            beq k3                          ; 08bc  2/3
+            bne k1                          ; 08be  2/3
+k4          cmp #$85                        ; 08c0  2
+            bcc k1                          ; 08c2  2/3
+            cmp #$89                        ; 08c4  2
+            bcs k1                          ; 08c6  2/3
+k3          clc                             ; 08c8  2
+k5          tax                             ; 08c9  2
+            lda #$00                        ; 08ca  2
+            sta $02a7                       ; 08cc  4    STAGE
+            sta $02                         ; 08cf  3
+            txa                             ; 08d1  2
+            rts                             ; 08d2  6
+k2          sec                             ; 08d3  2
+            bcs k5                          ; 08d4  2/3
+open15      jsr $ffe7                       ; 08d6  6    CLALL
+            lda #$00                        ; 08d9  2
+            jsr $ffbd                       ; 08db  6    SETNAM
+            lda #$0f                        ; 08de  2
+            ldx #$08                        ; 08e0  2
+            ldy #$0f                        ; 08e2  2
+            jsr $ffba                       ; 08e4  6    SETLFS
+            jmp $ffc0                       ; 08e7  3    OPEN
+send        sta $fb                         ; 08ea  3    blk length-prefixed commands from A/Y
+            sty $fc                         ; 08ec  3
+uc          ldx #$0f                        ; 08ee  2
+            jsr $ffc9                       ; 08f0  6    CHKOUT
+            bcs se                          ; 08f3  2/4
+            ldy #$00                        ; 08f5  2
             lda ($fb),y                     ; 08f7  5/6
-            jsr $ffd2                       ; 08f9  6    CHROUT
-            ldy $0d                         ; 08fc  3
-            dec $03                         ; 08fe  5
-            bne ub                          ; 0900  2/4
-            jsr $ffcc                       ; 0902  6    CLRCHN
-            ldy $0d                         ; 0905  3
-            iny                             ; 0907  2
-            tya                             ; 0908  2
-            clc                             ; 0909  2
-            adc $fb                         ; 090a  3
-            sta $fb                         ; 090c  3
-            bcc ud                          ; 090e  2/3
-            inc $fc                         ; 0910  5
-ud          dec $10                         ; 0912  5
-            bne uc                          ; 0914  2/4
-            clc                             ; 0916  2
-se          rts                             ; 0917  6
-mwsend      sta mwh+3                       ; 0918  4    Y mal 32 Byte ab (ptr) ins Laufwerk an Adresse X/A; Carry = Fehler
-            stx mwh+4                       ; 091b  4
-            sty $10                         ; 091e  3
-mw0         ldx #$0f                        ; 0920  2
-            jsr $ffc9                       ; 0922  6    CHKOUT
-            bcs mw9                         ; 0925  2/3
-            ldy #$00                        ; 0927  2
-mw1         lda mwh,y                       ; 0929  4/5
-            jsr $ffd2                       ; 092c  6    CHROUT
-            iny                             ; 092f  2
-            cpy #$06                        ; 0930  2
-            bne mw1                         ; 0932  2/3
-            ldy #$00                        ; 0934  2
-mw2         lda ($fb),y                     ; 0936  5/6
-            jsr $ffd2                       ; 0938  6    CHROUT
-            iny                             ; 093b  2
-            cpy #$20                        ; 093c  2
-            bne mw2                         ; 093e  2/3
-            jsr $ffcc                       ; 0940  6    CLRCHN
-            lda $90                         ; 0943  3
-            asl                             ; 0945  2
-            bcs mw9                         ; 0946  2/3
-            clc                             ; 0948  2
-            lda $fb                         ; 0949  3
-            adc #$20                        ; 094b  2
-            sta $fb                         ; 094d  3
-            bcc mw3                         ; 094f  2/3
-            inc $fc                         ; 0951  5
-mw3         clc                             ; 0953  2
-            lda mwh+3                       ; 0954  4
-            adc #$20                        ; 0957  2
-            sta mwh+3                       ; 0959  4
-            bcc mw4                         ; 095c  2/3
-            inc mwh+4                       ; 095e  6
-mw4         dec $10                         ; 0961  5
-            bne mw0                         ; 0963  2/3
-            clc                             ; 0965  2
-mw9         rts                             ; 0966  6
+            sta $03                         ; 08f9  3
+ub          iny                             ; 08fb  2
+            sty $0d                         ; 08fc  3
+            lda ($fb),y                     ; 08fe  5/6
+            jsr $ffd2                       ; 0900  6    CHROUT
+            ldy $0d                         ; 0903  3
+            dec $03                         ; 0905  5
+            bne ub                          ; 0907  2/4
+            jsr $ffcc                       ; 0909  6    CLRCHN
+            ldy $0d                         ; 090c  3
+            iny                             ; 090e  2
+            tya                             ; 090f  2
+            clc                             ; 0910  2
+            adc $fb                         ; 0911  3
+            sta $fb                         ; 0913  3
+            bcc ud                          ; 0915  2/3
+            inc $fc                         ; 0917  5
+ud          dec $10                         ; 0919  5
+            bne uc                          ; 091b  2/4
+            clc                             ; 091d  2
+se          rts                             ; 091e  6
+mwsend      sta mwh+3                       ; 091f  4    Y mal 32 Byte ab (ptr) ins Laufwerk an Adresse X/A; Carry = Fehler
+            stx mwh+4                       ; 0922  4
+            sty $10                         ; 0925  3
+mw0         ldx #$0f                        ; 0927  2
+            jsr $ffc9                       ; 0929  6    CHKOUT
+            bcs mw9                         ; 092c  2/3
+            ldy #$00                        ; 092e  2
+mw1         lda mwh,y                       ; 0930  4/5
+            jsr $ffd2                       ; 0933  6    CHROUT
+            iny                             ; 0936  2
+            cpy #$06                        ; 0937  2
+            bne mw1                         ; 0939  2/3
+            ldy #$00                        ; 093b  2
+mw2         lda ($fb),y                     ; 093d  5/6
+            jsr $ffd2                       ; 093f  6    CHROUT
+            iny                             ; 0942  2
+            cpy #$20                        ; 0943  2
+            bne mw2                         ; 0945  2/3
+            jsr $ffcc                       ; 0947  6    CLRCHN
+            lda $90                         ; 094a  3
+            asl                             ; 094c  2
+            bcs mw9                         ; 094d  2/3
+            clc                             ; 094f  2
+            lda $fb                         ; 0950  3
+            adc #$20                        ; 0952  2
+            sta $fb                         ; 0954  3
+            bcc mw3                         ; 0956  2/3
+            inc $fc                         ; 0958  5
+mw3         clc                             ; 095a  2
+            lda mwh+3                       ; 095b  4
+            adc #$20                        ; 095e  2
+            sta mwh+3                       ; 0960  4
+            bcc mw4                         ; 0963  2/3
+            inc mwh+4                       ; 0965  6
+mw4         dec $10                         ; 0968  5
+            bne mw0                         ; 096a  2/3
+            clc                             ; 096c  2
+mw9         rts                             ; 096d  6
 mwh         .byte $4d, $2d, $57, $00, $00, $20
-drvst       ldx #$0f                        ; 096d  2    drive status; carry set unless 00
-            jsr $ffc6                       ; 096f  6    CHKIN
-            bcs ds9                         ; 0972  2/3
-            lda #$00                        ; 0974  2
-            sta $0c                         ; 0976  3
-            sta $03                         ; 0978  3
-ds1         jsr $ffcf                       ; 097a  6    CHRIN
-            ldx $03                         ; 097d  3
-            cpx #$02                        ; 097f  2
-            bcs ds2                         ; 0981  2/3
-            eor #$30                        ; 0983  2
-            ora $0c                         ; 0985  3
-            sta $0c                         ; 0987  3
-            lda $90                         ; 0989  3    nothing readable: no drive
-            bne ds8                         ; 098b  2/3
-            inc $03                         ; 098d  5
-            bne ds1                         ; 098f  2/3
-ds2         lda $90                         ; 0991  3
-            beq ds1                         ; 0993  2/3
-            jsr $ffcc                       ; 0995  6    CLRCHN
-            lda $0c                         ; 0998  3
-            cmp #$01                        ; 099a  2
-            rts                             ; 099c  6
-ds8         jsr $ffcc                       ; 099d  6    CLRCHN
-            sec                             ; 09a0  2
-ds9         rts                             ; 09a1  6
+drvst       ldx #$0f                        ; 0974  2    drive status; carry set unless 00
+            jsr $ffc6                       ; 0976  6    CHKIN
+            bcs ds9                         ; 0979  2/3
+            lda #$00                        ; 097b  2
+            sta $0c                         ; 097d  3
+            sta $03                         ; 097f  3
+ds1         jsr $ffcf                       ; 0981  6    CHRIN
+            ldx $03                         ; 0984  3
+            cpx #$02                        ; 0986  2
+            bcs ds2                         ; 0988  2/3
+            eor #$30                        ; 098a  2
+            ora $0c                         ; 098c  3
+            sta $0c                         ; 098e  3
+            lda $90                         ; 0990  3    nothing readable: no drive
+            bne ds8                         ; 0992  2/3
+            inc $03                         ; 0994  5
+            bne ds1                         ; 0996  2/3
+ds2         lda $90                         ; 0998  3
+            beq ds1                         ; 099a  2/3
+            jsr $ffcc                       ; 099c  6    CLRCHN
+            lda $0c                         ; 099f  3
+            cmp #$01                        ; 09a1  2
+            rts                             ; 09a3  6
+ds8         jsr $ffcc                       ; 09a4  6    CLRCHN
+            sec                             ; 09a7  2
+ds9         rts                             ; 09a8  6
 ; Read track 21 with the normal DOS. grp = 0: store at RAW, else compare. Carry set = read
 ; error; bits = number of different bytes (saturated)
-rddos       lda $02a8                       ; 09a2  4    SPUR
-            ldx #$30                        ; 09a5  2
-rt0         cmp #$0a                        ; 09a7  2
-            bcc rt                          ; 09a9  2/3
-            sbc #$0a                        ; 09ab  2
-            inx                             ; 09ad  2
-            bne rt0                         ; 09ae  2/3
-rt          stx u1+8                        ; 09b0  4
-            ora #$30                        ; 09b3  2
-            sta u1+9                        ; 09b5  4
-            lda #$00                        ; 09b8  2
-            sta $08                         ; 09ba  3
-            sta $04                         ; 09bc  3
-            sta $07                         ; 09be  3
-            sta $90                         ; 09c0  3
-            lda #$45                        ; 09c2  2    nicht 0: Laufwerk oder Diskette fehlt
-            sta $09                         ; 09c4  3
-            sta $02b3                       ; 09c6  4    RDERR
-            jsr open15                      ; 09c9  6
-            bcs rde                         ; 09cc  2/4
-            lda #$02                        ; 09ce  2
-            sta $10                         ; 09d0  3
-            lda #<init                      ; 09d2  2
-            ldy #>init                      ; 09d4  2
-            jsr send                        ; 09d6  6
-            bcs rde                         ; 09d9  2/4
-            jsr drvst                       ; 09db  6
-            bcs rde                         ; 09de  2/4
-            lda #$00                        ; 09e0  2
-            sta $02b3                       ; 09e2  4    RDERR
-            lda #$01                        ; 09e5  2
-            ldx #<hash                      ; 09e7  2
-            ldy #>hash                      ; 09e9  2
-            jsr $ffbd                       ; 09eb  6    SETNAM
-            lda #$02                        ; 09ee  2
-            ldx #$08                        ; 09f0  2
-            ldy #$02                        ; 09f2  2
-            jsr $ffba                       ; 09f4  6    SETLFS
-            jsr $ffc0                       ; 09f7  6    OPEN
-            bcs rde                         ; 09fa  2/4
-ri1         lda $04                         ; 09fc  3
-            ldx #$30                        ; 09fe  2
-ri0         cmp #$0a                        ; 0a00  2
-            bcc ri2                         ; 0a02  2/3
-            sbc #$0a                        ; 0a04  2
-            inx                             ; 0a06  2
-            bne ri0                         ; 0a07  2/3
-ri2         stx u1+11                       ; 0a09  4
-            ora #$30                        ; 0a0c  2
-            sta u1+12                       ; 0a0e  4
-            lda #$01                        ; 0a11  2
-            sta $10                         ; 0a13  3
-            lda #<u1                        ; 0a15  2
-            ldy #>u1                        ; 0a17  2
-            jsr send                        ; 0a19  6
-            bcs rde                         ; 0a1c  2/3
-            jsr drvst                       ; 0a1e  6
-            bcs rde                         ; 0a21  2/3
-            lda #$01                        ; 0a23  2
-            sta $10                         ; 0a25  3
-            lda #<bp                        ; 0a27  2
-            ldy #>bp                        ; 0a29  2
-            jsr send                        ; 0a2b  6
-            ldx #$02                        ; 0a2e  2
-            jsr $ffc6                       ; 0a30  6    CHKIN
-            bcc rdok                        ; 0a33  2/3
-rde         jsr shut                        ; 0a35  6
-            sec                             ; 0a38  2
-            rts                             ; 0a39  6
-rdok        lda #$00                        ; 0a3a  2
-            sta $0d                         ; 0a3c  3
-ri3         jsr $ffcf                       ; 0a3e  6    CHRIN
-            ldy $0d                         ; 0a41  3
-            ldx $0e                         ; 0a43  3
-            bne ri4                         ; 0a45  2/3
-            sta ($08),y                     ; 0a47  6    Z still set from LDX
-            beq ri5                         ; 0a49  2/3
-ri4         cmp ($08),y                     ; 0a4b  5/6
-            beq ri5                         ; 0a4d  2/3
-            inc $07                         ; 0a4f  5
-            bne ri5                         ; 0a51  2/3
-            dec $07                         ; 0a53  5
-ri5         inc $0d                         ; 0a55  5
-            bne ri3                         ; 0a57  2/3
-            jsr $ffcc                       ; 0a59  6    CLRCHN
-            jsr dot                         ; 0a5c  6
-            inc $09                         ; 0a5f  5
-            inc $04                         ; 0a61  5
-            lda $04                         ; 0a63  3
-            cmp zsect                       ; 0a65  4
-            bne ri1                         ; 0a68  2/4
+rddos       lda $02a8                       ; 09a9  4    SPUR
+            ldx #$30                        ; 09ac  2
+rt0         cmp #$0a                        ; 09ae  2
+            bcc rt                          ; 09b0  2/3
+            sbc #$0a                        ; 09b2  2
+            inx                             ; 09b4  2
+            bne rt0                         ; 09b5  2/3
+rt          stx u1+8                        ; 09b7  4
+            ora #$30                        ; 09ba  2
+            sta u1+9                        ; 09bc  4
+            lda #$00                        ; 09bf  2
+            sta $08                         ; 09c1  3
+            sta $04                         ; 09c3  3
+            sta $07                         ; 09c5  3
+            sta $90                         ; 09c7  3
+            lda #$45                        ; 09c9  2    nicht 0: Laufwerk oder Diskette fehlt
+            sta $09                         ; 09cb  3
+            sta $02b3                       ; 09cd  4    RDERR
+            jsr open15                      ; 09d0  6
+            bcs rde                         ; 09d3  2/4
+            lda #$02                        ; 09d5  2
+            sta $10                         ; 09d7  3
+            lda #<init                      ; 09d9  2
+            ldy #>init                      ; 09db  2
+            jsr send                        ; 09dd  6
+            bcs rde                         ; 09e0  2/4
+            jsr drvst                       ; 09e2  6
+            bcs rde                         ; 09e5  2/4
+            lda #$00                        ; 09e7  2
+            sta $02b3                       ; 09e9  4    RDERR
+            lda #$01                        ; 09ec  2
+            ldx #<hash                      ; 09ee  2
+            ldy #>hash                      ; 09f0  2
+            jsr $ffbd                       ; 09f2  6    SETNAM
+            lda #$02                        ; 09f5  2
+            ldx #$08                        ; 09f7  2
+            ldy #$02                        ; 09f9  2
+            jsr $ffba                       ; 09fb  6    SETLFS
+            jsr $ffc0                       ; 09fe  6    OPEN
+            bcs rde                         ; 0a01  2/3
+ri1         lda $04                         ; 0a03  3
+            ldx #$30                        ; 0a05  2
+ri0         cmp #$0a                        ; 0a07  2
+            bcc ri2                         ; 0a09  2/3
+            sbc #$0a                        ; 0a0b  2
+            inx                             ; 0a0d  2
+            bne ri0                         ; 0a0e  2/3
+ri2         stx u1+11                       ; 0a10  4
+            ora #$30                        ; 0a13  2
+            sta u1+12                       ; 0a15  4
+            lda #$01                        ; 0a18  2
+            sta $10                         ; 0a1a  3
+            lda #<u1                        ; 0a1c  2
+            ldy #>u1                        ; 0a1e  2
+            jsr send                        ; 0a20  6
+            bcs rde                         ; 0a23  2/3
+            jsr drvst                       ; 0a25  6
+            bcs rde                         ; 0a28  2/3
+            lda #$01                        ; 0a2a  2
+            sta $10                         ; 0a2c  3
+            lda #<bp                        ; 0a2e  2
+            ldy #>bp                        ; 0a30  2
+            jsr send                        ; 0a32  6
+            ldx #$02                        ; 0a35  2
+            jsr $ffc6                       ; 0a37  6    CHKIN
+            bcc rdok                        ; 0a3a  2/3
+rde         jsr shut                        ; 0a3c  6
+            sec                             ; 0a3f  2
+            rts                             ; 0a40  6
+rdok        lda #$00                        ; 0a41  2
+            sta $0d                         ; 0a43  3
+ri3         jsr $ffcf                       ; 0a45  6    CHRIN
+            ldy $0d                         ; 0a48  3
+            ldx $0e                         ; 0a4a  3
+            bne ri4                         ; 0a4c  2/3
+            sta ($08),y                     ; 0a4e  6    Z still set from LDX
+            beq ri5                         ; 0a50  2/3
+ri4         cmp ($08),y                     ; 0a52  5/6
+            beq ri5                         ; 0a54  2/3
+            inc $07                         ; 0a56  5
+            bne ri5                         ; 0a58  2/3
+            dec $07                         ; 0a5a  5
+ri5         inc $0d                         ; 0a5c  5
+            bne ri3                         ; 0a5e  2/3
+            jsr $ffcc                       ; 0a60  6    CLRCHN
+            jsr dot                         ; 0a63  6
+            inc $09                         ; 0a66  5
+            inc $04                         ; 0a68  5
+            lda $04                         ; 0a6a  3
+            cmp zsect                       ; 0a6c  4
+            bne ri1                         ; 0a6f  2/3
 fill21
-ri6         lda $04                         ; 0a6a  3    auf 21 Stellen auffuellen
-            cmp #$15                        ; 0a6c  2
-            beq ri7                         ; 0a6e  2/3
-            lda #$20                        ; 0a70  2
-            jsr out                         ; 0a72  6
-            inc $04                         ; 0a75  5
-            bne ri6                         ; 0a77  2/3
-ri7         jsr shut                        ; 0a79  6
-            clc                             ; 0a7c  2
-            rts                             ; 0a7d  6
-rdtrk       lda $02ba                       ; 0a7e  4    LFAIL
-            cmp #$02                        ; 0a81  2
-            bcc rt1                         ; 0a83  2/3
-            jmp rddos                       ; 0a85  3
-rt1         jsr lfast                       ; 0a88  6
-            bcc rt9                         ; 0a8b  2/3
-            lda $02b3                       ; 0a8d  4    RDERR
-            bne rt8                         ; 0a90  2/3
-            lda $0f                         ; 0a92  3    schon gezeigte Punkte zuruecknehmen
-            beq rt3                         ; 0a94  2/3
-rt2         lda #$9d                        ; 0a96  2
-            jsr out                         ; 0a98  6
-            dec $0f                         ; 0a9b  5
-            bne rt2                         ; 0a9d  2/3
-rt3         jsr rddos                       ; 0a9f  6
-            bcs rt9                         ; 0aa2  2/3
-            inc $02ba                       ; 0aa4  6    das DOS kann es, der Schnelllader nicht
-            clc                             ; 0aa7  2
-            rts                             ; 0aa8  6
-rt8         sec                             ; 0aa9  2
-rt9         rts                             ; 0aaa  6
-lfast       tsx                             ; 0aab  2
-            stx $02bb                       ; 0aac  4    LSP
-            lda #$00                        ; 0aaf  2
-            sta $0f                         ; 0ab1  3
-            sta $07                         ; 0ab3  3
-            sta $04                         ; 0ab5  3
-            sta $08                         ; 0ab7  3
-            sta $90                         ; 0ab9  3
-            lda #$01                        ; 0abb  2
-            sta $02b3                       ; 0abd  4    RDERR
-            jsr open15                      ; 0ac0  6
-            bcs lbad                        ; 0ac3  2/3
-            lda #$02                        ; 0ac5  2
-            sta $10                         ; 0ac7  3
-            lda #<init                      ; 0ac9  2
-            ldy #>init                      ; 0acb  2
-            jsr send                        ; 0acd  6
-            bcs lbad                        ; 0ad0  2/3
-            jsr drvst                       ; 0ad2  6
-            bcs lbad                        ; 0ad5  2/3
-            lda #$00                        ; 0ad7  2
-            sta $02b3                       ; 0ad9  4    RDERR
-            lda #<lcode                     ; 0adc  2
-            sta $fb                         ; 0ade  3
-            lda #>lcode                     ; 0ae0  2
-            sta $fc                         ; 0ae2  3
-            lda #$00                        ; 0ae4  2
-            ldx #$04                        ; 0ae6  2
-            ldy #$0c                        ; 0ae8  2
-            jsr mwsend                      ; 0aea  6
-            bcs lbad                        ; 0aed  2/3
-            lda #$01                        ; 0aef  2
-            sta $10                         ; 0af1  3
-            lda #<lme                       ; 0af3  2
-            ldy #>lme                       ; 0af5  2
-            jsr send                        ; 0af7  6
-            bcc lgo                         ; 0afa  2/4
-lbad        jsr shut                        ; 0afc  6
-            sec                             ; 0aff  2
-            rts                             ; 0b00  6
-lgo         ldx #$04                        ; 0b01  2    das DOS gibt nach dem Befehl den Bus frei
-            jsr ldelay                      ; 0b03  6
-            ldx #$00                        ; 0b06  2
-            stx $03                         ; 0b08  3
-lr0         bit $dd00                       ; 0b0a  4    CIA 2: serielle Leitungen
-            bpl lr0x                        ; 0b0d  2/3
-            inx                             ; 0b0f  2
-            bne lr0                         ; 0b10  2/3
-            dec $03                         ; 0b12  5
-            bne lr0                         ; 0b14  2/3
-            jmp ldead                       ; 0b16  3
-lr0x        lda #$17                        ; 0b19  2
-            sta $dd00                       ; 0b1b  4    CIA 2: serielle Leitungen
-lr1         bit $dd00                       ; 0b1e  4    CIA 2: serielle Leitungen
-            bmi lr1x                        ; 0b21  2/3
-            inx                             ; 0b23  2
-            bne lr1                         ; 0b24  2/3
-            dec $03                         ; 0b26  5
-            bne lr1                         ; 0b28  2/3
-            jmp ldead                       ; 0b2a  3
-lr1x        lda #$07                        ; 0b2d  2
-            sta $dd00                       ; 0b2f  4    CIA 2: serielle Leitungen
-            lda $02a8                       ; 0b32  4    erstes Bit 1: die Floppy achtet vielleicht noch auf CLK
-            sec                             ; 0b35  2
-            rol                             ; 0b36  2
-            jsr ltx                         ; 0b37  6
-ls0         lda #$06                        ; 0b3a  2
-            sta $10                         ; 0b3c  3
-ls1         lda $04                         ; 0b3e  3
-            clc                             ; 0b40  2
-            adc #$45                        ; 0b41  2
-            sta $09                         ; 0b43  3
-            lda $04                         ; 0b45  3
-            ldx $0e                         ; 0b47  3
-            beq ls2                         ; 0b49  2/3
-            ora #$40                        ; 0b4b  2
-ls2         jsr lreq                        ; 0b4d  6    waehrend die Floppy liest
-            ldx $0e                         ; 0b50  3
-            beq ls3                         ; 0b52  2/3
-            jsr lsum                        ; 0b54  6
-ls3         jsr lstat                       ; 0b57  6
-            cmp #$01                        ; 0b5a  2
-            bne ls8                         ; 0b5c  2/3
-            jsr lrx                         ; 0b5e  6
-            sta $02bc                       ; 0b61  4    LSUMS
-            jsr lrx                         ; 0b64  6
-            sta $02bd                       ; 0b67  4
-            jsr lrx                         ; 0b6a  6
-            sta $02be                       ; 0b6d  4
-            lda $0e                         ; 0b70  3
-            bne ls5                         ; 0b72  2/3
-            sta $0c                         ; 0b74  3
-ls4         jsr lrx                         ; 0b76  6
-            ldy $0c                         ; 0b79  3
-            sta ($08),y                     ; 0b7b  6
-            inc $0c                         ; 0b7d  5
-            bne ls4                         ; 0b7f  2/3
-            jsr lsum                        ; 0b81  6
-ls5         lda $11                         ; 0b84  3
-            cmp $02bc                       ; 0b86  4    LSUMS
-            bne ls8                         ; 0b89  2/3
-            lda $12                         ; 0b8b  3
-            cmp $02bd                       ; 0b8d  4
+ri6         lda $04                         ; 0a71  3    auf 21 Stellen auffuellen
+            cmp #$15                        ; 0a73  2
+            beq ri7                         ; 0a75  2/3
+            lda #$20                        ; 0a77  2
+            jsr out                         ; 0a79  6
+            inc $04                         ; 0a7c  5
+            bne ri6                         ; 0a7e  2/3
+ri7         jsr shut                        ; 0a80  6
+            clc                             ; 0a83  2
+            rts                             ; 0a84  6
+rdtrk       lda $02ba                       ; 0a85  4    LFAIL
+            cmp #$02                        ; 0a88  2
+            bcc rt1                         ; 0a8a  2/3
+            jmp rddos                       ; 0a8c  3
+rt1         jsr lfast                       ; 0a8f  6
+            bcc rt9                         ; 0a92  2/3
+            lda $02b3                       ; 0a94  4    RDERR
+            bne rt8                         ; 0a97  2/3
+            lda $0f                         ; 0a99  3    schon gezeigte Punkte zuruecknehmen
+            beq rt3                         ; 0a9b  2/3
+rt2         lda #$9d                        ; 0a9d  2
+            jsr out                         ; 0a9f  6
+            dec $0f                         ; 0aa2  5
+            bne rt2                         ; 0aa4  2/3
+rt3         jsr rddos                       ; 0aa6  6
+            bcs rt9                         ; 0aa9  2/3
+            inc $02ba                       ; 0aab  6    das DOS kann es, der Schnelllader nicht
+            clc                             ; 0aae  2
+            rts                             ; 0aaf  6
+rt8         sec                             ; 0ab0  2
+rt9         rts                             ; 0ab1  6
+lfast       tsx                             ; 0ab2  2
+            stx $02bb                       ; 0ab3  4    LSP
+            lda #$00                        ; 0ab6  2
+            sta $0f                         ; 0ab8  3
+            sta $07                         ; 0aba  3
+            sta $04                         ; 0abc  3
+            sta $08                         ; 0abe  3
+            sta $90                         ; 0ac0  3
+            lda #$01                        ; 0ac2  2
+            sta $02b3                       ; 0ac4  4    RDERR
+            jsr open15                      ; 0ac7  6
+            bcs lbad                        ; 0aca  2/4
+            lda #$02                        ; 0acc  2
+            sta $10                         ; 0ace  3
+            lda #<init                      ; 0ad0  2
+            ldy #>init                      ; 0ad2  2
+            jsr send                        ; 0ad4  6
+            bcs lbad                        ; 0ad7  2/4
+            jsr drvst                       ; 0ad9  6
+            bcs lbad                        ; 0adc  2/4
+            lda #$00                        ; 0ade  2
+            sta $02b3                       ; 0ae0  4    RDERR
+            lda #<lcode                     ; 0ae3  2
+            sta $fb                         ; 0ae5  3
+            lda #>lcode                     ; 0ae7  2
+            sta $fc                         ; 0ae9  3
+            lda #$00                        ; 0aeb  2
+            ldx #$04                        ; 0aed  2
+            ldy #$0c                        ; 0aef  2
+            jsr mwsend                      ; 0af1  6
+            bcs lbad                        ; 0af4  2/4
+            lda #$01                        ; 0af6  2
+            sta $10                         ; 0af8  3
+            lda #<lme                       ; 0afa  2
+            ldy #>lme                       ; 0afc  2
+            jsr send                        ; 0afe  6
+            bcc lgo                         ; 0b01  2/3
+lbad        jsr shut                        ; 0b03  6
+            sec                             ; 0b06  2
+            rts                             ; 0b07  6
+lgo         ldx #$04                        ; 0b08  2    das DOS gibt nach dem Befehl den Bus frei
+            jsr ldelay                      ; 0b0a  6
+            ldx #$00                        ; 0b0d  2
+            stx $03                         ; 0b0f  3
+lr0         bit $dd00                       ; 0b11  4    CIA 2: serielle Leitungen
+            bpl lr0x                        ; 0b14  2/3
+            inx                             ; 0b16  2
+            bne lr0                         ; 0b17  2/3
+            dec $03                         ; 0b19  5
+            bne lr0                         ; 0b1b  2/3
+            jmp ldead                       ; 0b1d  3
+lr0x        lda #$17                        ; 0b20  2
+            sta $dd00                       ; 0b22  4    CIA 2: serielle Leitungen
+lr1         bit $dd00                       ; 0b25  4    CIA 2: serielle Leitungen
+            bmi lr1x                        ; 0b28  2/3
+            inx                             ; 0b2a  2
+            bne lr1                         ; 0b2b  2/3
+            dec $03                         ; 0b2d  5
+            bne lr1                         ; 0b2f  2/3
+            jmp ldead                       ; 0b31  3
+lr1x        lda #$07                        ; 0b34  2
+            sta $dd00                       ; 0b36  4    CIA 2: serielle Leitungen
+            lda $02a8                       ; 0b39  4    erstes Bit 1: die Floppy achtet vielleicht noch auf CLK
+            sec                             ; 0b3c  2
+            rol                             ; 0b3d  2
+            jsr ltx                         ; 0b3e  6
+ls0         lda #$06                        ; 0b41  2
+            sta $10                         ; 0b43  3
+ls1         lda $04                         ; 0b45  3
+            clc                             ; 0b47  2
+            adc #$45                        ; 0b48  2
+            sta $09                         ; 0b4a  3
+            lda $04                         ; 0b4c  3
+            ldx $0e                         ; 0b4e  3
+            beq ls2                         ; 0b50  2/3
+            ora #$40                        ; 0b52  2
+ls2         jsr lreq                        ; 0b54  6    waehrend die Floppy liest
+            ldx $0e                         ; 0b57  3
+            beq ls3                         ; 0b59  2/3
+            jsr lsum                        ; 0b5b  6
+ls3         jsr lstat                       ; 0b5e  6
+            cmp #$01                        ; 0b61  2
+            bne ls8                         ; 0b63  2/3
+            jsr lrx                         ; 0b65  6
+            sta $02bc                       ; 0b68  4    LSUMS
+            jsr lrx                         ; 0b6b  6
+            sta $02bd                       ; 0b6e  4
+            jsr lrx                         ; 0b71  6
+            sta $02be                       ; 0b74  4
+            lda $0e                         ; 0b77  3
+            bne ls5                         ; 0b79  2/3
+            sta $0c                         ; 0b7b  3
+ls4         jsr lrx                         ; 0b7d  6
+            ldy $0c                         ; 0b80  3
+            sta ($08),y                     ; 0b82  6
+            inc $0c                         ; 0b84  5
+            bne ls4                         ; 0b86  2/3
+            jsr lsum                        ; 0b88  6
+ls5         lda $11                         ; 0b8b  3
+            cmp $02bc                       ; 0b8d  4    LSUMS
             bne ls8                         ; 0b90  2/3
-            lda $13                         ; 0b92  3
-            cmp $02be                       ; 0b94  4
+            lda $12                         ; 0b92  3
+            cmp $02bd                       ; 0b94  4
             bne ls8                         ; 0b97  2/3
-ls6         jsr dot                         ; 0b99  6
-            inc $0f                         ; 0b9c  5
-            ldx zidx                        ; 0b9e  4
-            lda $0e                         ; 0ba1  3
-            beq lt0                         ; 0ba3  2/3
-            inx                             ; 0ba5  2
-            inx                             ; 0ba6  2
-            inx                             ; 0ba7  2
-            inx                             ; 0ba8  2
-lt0         lda $04                         ; 0ba9  3
-            clc                             ; 0bab  2
-            adc lstep,x                     ; 0bac  4/5
-            cmp zsect                       ; 0baf  4
-            bcc lt1                         ; 0bb2  2/3
-            sbc zsect                       ; 0bb4  4
-lt1         sta $04                         ; 0bb7  3
-            lda $0f                         ; 0bb9  3
-            cmp zsect                       ; 0bbb  4
-            beq lt2                         ; 0bbe  2/3
-            jmp ls0                         ; 0bc0  3
-lt2         lda #$20                        ; 0bc3  2
-            jsr lreq                        ; 0bc5  6
-            jsr shut                        ; 0bc8  6
-            lda $0f                         ; 0bcb  3
-            sta $04                         ; 0bcd  3
-            jmp fill21                      ; 0bcf  3
-ls8         dec $10                         ; 0bd2  5    diesen Sektor noch einmal
-            beq ls9                         ; 0bd4  2/3
-            jmp ls1                         ; 0bd6  3
-ls9         lda $0e                         ; 0bd9  3
-            beq lsa                         ; 0bdb  2/3
-            lda #$01                        ; 0bdd  2    beim Vergleichen: auch nach allen Versuchen anders
-            sta $07                         ; 0bdf  3
-lsa         lda #$20                        ; 0be1  2
-            jsr lreq                        ; 0be3  6
-            lda $07                         ; 0be6  3
-            beq lsb                         ; 0be8  2/3
-            jsr shut                        ; 0bea  6
-            clc                             ; 0bed  2
-            rts                             ; 0bee  6
-lsb         jmp lbad                        ; 0bef  3
-lsum        lda #$00                        ; 0bf2  2    Summen der Seite ab src nach S
-            sta $11                         ; 0bf4  3
-            sta $12                         ; 0bf6  3
-            sta $13                         ; 0bf8  3
-            ldy #$00                        ; 0bfa  2
-lsu         lda ($08),y                     ; 0bfc  5/6
-            clc                             ; 0bfe  2
-            adc $11                         ; 0bff  3
-            sta $11                         ; 0c01  3
-            clc                             ; 0c03  2
-            adc $12                         ; 0c04  3
-            sta $12                         ; 0c06  3
-            clc                             ; 0c08  2
-            adc $13                         ; 0c09  3
-            sta $13                         ; 0c0b  3
-            iny                             ; 0c0d  2
-            bne lsu                         ; 0c0e  2/4
-            rts                             ; 0c10  6
-ldead       lda #$07                        ; 0c11  2    die Floppy antwortet nicht: Leitungen frei, bis auch sie aufgegeben hat
-            sta $dd00                       ; 0c13  4    CIA 2: serielle Leitungen
-            cli                             ; 0c16  2
-            ldx $02bb                       ; 0c17  4    LSP
-            txs                             ; 0c1a  2
-            ldx #$78                        ; 0c1b  2
-            jsr ldelay                      ; 0c1d  6
-            jmp lbad                        ; 0c20  3
-ldelay      lda $a2                         ; 0c23  3    X mal 1/60 s
-ly          cmp $a2                         ; 0c25  3
-            beq ly                          ; 0c27  2/3
-            dex                             ; 0c29  2
-            bne ldelay                      ; 0c2a  2/3
-            rts                             ; 0c2c  6
+            lda $13                         ; 0b99  3
+            cmp $02be                       ; 0b9b  4
+            bne ls8                         ; 0b9e  2/3
+ls6         jsr dot                         ; 0ba0  6
+            inc $0f                         ; 0ba3  5
+            ldx zidx                        ; 0ba5  4
+            lda $0e                         ; 0ba8  3
+            beq lt0                         ; 0baa  2/3
+            inx                             ; 0bac  2
+            inx                             ; 0bad  2
+            inx                             ; 0bae  2
+            inx                             ; 0baf  2
+lt0         lda $04                         ; 0bb0  3
+            clc                             ; 0bb2  2
+            adc lstep,x                     ; 0bb3  4/5
+            cmp zsect                       ; 0bb6  4
+            bcc lt1                         ; 0bb9  2/3
+            sbc zsect                       ; 0bbb  4
+lt1         sta $04                         ; 0bbe  3
+            lda $0f                         ; 0bc0  3
+            cmp zsect                       ; 0bc2  4
+            beq lt2                         ; 0bc5  2/3
+            jmp ls0                         ; 0bc7  3
+lt2         lda #$20                        ; 0bca  2
+            jsr lreq                        ; 0bcc  6
+            jsr shut                        ; 0bcf  6
+            lda $0f                         ; 0bd2  3
+            sta $04                         ; 0bd4  3
+            jmp fill21                      ; 0bd6  3
+ls8         dec $10                         ; 0bd9  5    diesen Sektor noch einmal
+            beq ls9                         ; 0bdb  2/3
+            jmp ls1                         ; 0bdd  3
+ls9         lda $0e                         ; 0be0  3
+            beq lsa                         ; 0be2  2/3
+            lda #$01                        ; 0be4  2    beim Vergleichen: auch nach allen Versuchen anders
+            sta $07                         ; 0be6  3
+lsa         lda #$20                        ; 0be8  2
+            jsr lreq                        ; 0bea  6
+            lda $07                         ; 0bed  3
+            beq lsb                         ; 0bef  2/3
+            jsr shut                        ; 0bf1  6
+            clc                             ; 0bf4  2
+            rts                             ; 0bf5  6
+lsb         jmp lbad                        ; 0bf6  3
+lsum        lda #$00                        ; 0bf9  2    Summen der Seite ab src nach S
+            sta $11                         ; 0bfb  3
+            sta $12                         ; 0bfd  3
+            sta $13                         ; 0bff  3
+            ldy #$00                        ; 0c01  2
+lsu         lda ($08),y                     ; 0c03  5/6
+            clc                             ; 0c05  2
+            adc $11                         ; 0c06  3
+            sta $11                         ; 0c08  3
+            clc                             ; 0c0a  2
+            adc $12                         ; 0c0b  3
+            sta $12                         ; 0c0d  3
+            clc                             ; 0c0f  2
+            adc $13                         ; 0c10  3
+            sta $13                         ; 0c12  3
+            iny                             ; 0c14  2
+            bne lsu                         ; 0c15  2/3
+            rts                             ; 0c17  6
+ldead       lda #$07                        ; 0c18  2    die Floppy antwortet nicht: Leitungen frei, bis auch sie aufgegeben hat
+            sta $dd00                       ; 0c1a  4    CIA 2: serielle Leitungen
+            cli                             ; 0c1d  2
+            ldx $02bb                       ; 0c1e  4    LSP
+            txs                             ; 0c21  2
+            ldx #$78                        ; 0c22  2
+            jsr ldelay                      ; 0c24  6
+            jmp lbad                        ; 0c27  3
+ldelay      lda $a2                         ; 0c2a  3    X mal 1/60 s
+ly          cmp $a2                         ; 0c2c  3
+            beq ly                          ; 0c2e  2/3
+            dex                             ; 0c30  2
+            bne ldelay                      ; 0c31  2/3
+            rts                             ; 0c33  6
 ; Auftrag senden: Bit 1-5 Sektor, Bit 6 Ende, Bit 7 nur vergleichen. Bit 0 wiederholt das zuletzt empfangene Bit: Die Floppy
 ; wartet vielleicht noch auf das Loslassen der Quittung (Interrupt), und auf dieser Leitung darf der C64 dann nicht ziehen.
-lreq        asl $06                         ; 0c2d  5
-            rol                             ; 0c2f  2
-ltx         sta $06                         ; 0c30  3    Byte in A senden, Bit 0 zuerst
-            ldx #$00                        ; 0c32  2
-            stx $03                         ; 0c34  3
-            ldy #$08                        ; 0c36  2
-l0          lsr $06                         ; 0c38  5
-            bcs l1                          ; 0c3a  2/3
-            lda #$17                        ; 0c3c  2
-            sta $dd00                       ; 0c3e  4    CIA 2: serielle Leitungen
-lta         bit $dd00                       ; 0c41  4    CIA 2: serielle Leitungen
-            bpl ltax                        ; 0c44  2/3
-            inx                             ; 0c46  2
-            bne lta                         ; 0c47  2/3
-            dec $03                         ; 0c49  5
-            bne lta                         ; 0c4b  2/3
-            jmp ldead                       ; 0c4d  3
-ltax        lda #$07                        ; 0c50  2
-            sta $dd00                       ; 0c52  4    CIA 2: serielle Leitungen
-ltb         bit $dd00                       ; 0c55  4    CIA 2: serielle Leitungen
-            bmi ltbx                        ; 0c58  2/3
-            inx                             ; 0c5a  2
-            bne ltb                         ; 0c5b  2/3
-            dec $03                         ; 0c5d  5
-            bne ltb                         ; 0c5f  2/3
-            jmp ldead                       ; 0c61  3
-ltbx        jmp l2                          ; 0c64  3
-l1          lda #$27                        ; 0c67  2
-            sta $dd00                       ; 0c69  4    CIA 2: serielle Leitungen
-ltc         bit $dd00                       ; 0c6c  4    CIA 2: serielle Leitungen
-            bvc ltcx                        ; 0c6f  2/3
-            inx                             ; 0c71  2
-            bne ltc                         ; 0c72  2/3
-            dec $03                         ; 0c74  5
-            bne ltc                         ; 0c76  2/3
-            jmp ldead                       ; 0c78  3
-ltcx        lda #$07                        ; 0c7b  2
-            sta $dd00                       ; 0c7d  4    CIA 2: serielle Leitungen
-ltd         bit $dd00                       ; 0c80  4    CIA 2: serielle Leitungen
-            bvs ltdx                        ; 0c83  2/3
-            inx                             ; 0c85  2
-            bne ltd                         ; 0c86  2/3
-            dec $03                         ; 0c88  5
-            bne ltd                         ; 0c8a  2/3
-            jmp ldead                       ; 0c8c  3
+lreq        asl $06                         ; 0c34  5
+            rol                             ; 0c36  2
+ltx         sta $06                         ; 0c37  3    Byte in A senden, Bit 0 zuerst
+            ldx #$00                        ; 0c39  2
+            stx $03                         ; 0c3b  3
+            ldy #$08                        ; 0c3d  2
+l0          lsr $06                         ; 0c3f  5
+            bcs l1                          ; 0c41  2/3
+            lda #$17                        ; 0c43  2
+            sta $dd00                       ; 0c45  4    CIA 2: serielle Leitungen
+lta         bit $dd00                       ; 0c48  4    CIA 2: serielle Leitungen
+            bpl ltax                        ; 0c4b  2/3
+            inx                             ; 0c4d  2
+            bne lta                         ; 0c4e  2/3
+            dec $03                         ; 0c50  5
+            bne lta                         ; 0c52  2/3
+            jmp ldead                       ; 0c54  3
+ltax        lda #$07                        ; 0c57  2
+            sta $dd00                       ; 0c59  4    CIA 2: serielle Leitungen
+ltb         bit $dd00                       ; 0c5c  4    CIA 2: serielle Leitungen
+            bmi ltbx                        ; 0c5f  2/3
+            inx                             ; 0c61  2
+            bne ltb                         ; 0c62  2/3
+            dec $03                         ; 0c64  5
+            bne ltb                         ; 0c66  2/3
+            jmp ldead                       ; 0c68  3
+ltbx        jmp l2                          ; 0c6b  3
+l1          lda #$27                        ; 0c6e  2
+            sta $dd00                       ; 0c70  4    CIA 2: serielle Leitungen
+ltc         bit $dd00                       ; 0c73  4    CIA 2: serielle Leitungen
+            bvc ltcx                        ; 0c76  2/3
+            inx                             ; 0c78  2
+            bne ltc                         ; 0c79  2/3
+            dec $03                         ; 0c7b  5
+            bne ltc                         ; 0c7d  2/3
+            jmp ldead                       ; 0c7f  3
+ltcx        lda #$07                        ; 0c82  2
+            sta $dd00                       ; 0c84  4    CIA 2: serielle Leitungen
+ltd         bit $dd00                       ; 0c87  4    CIA 2: serielle Leitungen
+            bvs ltdx                        ; 0c8a  2/3
+            inx                             ; 0c8c  2
+            bne ltd                         ; 0c8d  2/3
+            dec $03                         ; 0c8f  5
+            bne ltd                         ; 0c91  2/3
+            jmp ldead                       ; 0c93  3
 ltdx
-l2          dey                             ; 0c8f  2
-            bne l0                          ; 0c90  2/3
-            rts                             ; 0c92  6
+l2          dey                             ; 0c96  2
+            bne l0                          ; 0c97  2/3
+            rts                             ; 0c99  6
 ; Ergebnis des Lesejobs: darf dauern, die Floppy sucht den Sektor eine Weile
-lstat       ldy #$04                        ; 0c93  2
-            ldx #$00                        ; 0c95  2
-            stx $03                         ; 0c97  3
-lw          lda $dd00                       ; 0c99  4    CIA 2: serielle Leitungen
-            and #$c0                        ; 0c9c  2
-            cmp #$c0                        ; 0c9e  2
-            bne lrx                         ; 0ca0  2/3
-            inx                             ; 0ca2  2
-            bne lw                          ; 0ca3  2/3
-            dec $03                         ; 0ca5  5
-            bne lw                          ; 0ca7  2/3
-            dey                             ; 0ca9  2
+lstat       ldy #$04                        ; 0c9a  2
+            ldx #$00                        ; 0c9c  2
+            stx $03                         ; 0c9e  3
+lw          lda $dd00                       ; 0ca0  4    CIA 2: serielle Leitungen
+            and #$c0                        ; 0ca3  2
+            cmp #$c0                        ; 0ca5  2
+            bne lrx                         ; 0ca7  2/3
+            inx                             ; 0ca9  2
             bne lw                          ; 0caa  2/3
-            jmp ldead                       ; 0cac  3
-lrx         ldx #$00                        ; 0caf  2    Byte empfangen, auch in acc
-            stx $03                         ; 0cb1  3
-            ldy #$08                        ; 0cb3  2
-m0          bit $dd00                       ; 0cb5  4    CIA 2: serielle Leitungen
-            bpl m1                          ; 0cb8  2/3
-            bvc m2                          ; 0cba  2/3
-            inx                             ; 0cbc  2
-            bne m0                          ; 0cbd  2/3
-            dec $03                         ; 0cbf  5
-            bne m0                          ; 0cc1  2/3
-            jmp ldead                       ; 0cc3  3
-m2          lda #$27                        ; 0cc6  2
-            sta $dd00                       ; 0cc8  4    CIA 2: serielle Leitungen
-mb          bit $dd00                       ; 0ccb  4    CIA 2: serielle Leitungen
-            bvs mbx                         ; 0cce  2/3
-            inx                             ; 0cd0  2
-            bne mb                          ; 0cd1  2/3
-            dec $03                         ; 0cd3  5
-            bne mb                          ; 0cd5  2/3
-            jmp ldead                       ; 0cd7  3
-mbx         clc                             ; 0cda  2
-            bcc m3                          ; 0cdb  2/3
-m1          lda #$17                        ; 0cdd  2
-            sta $dd00                       ; 0cdf  4    CIA 2: serielle Leitungen
-mc          bit $dd00                       ; 0ce2  4    CIA 2: serielle Leitungen
-            bmi mcx                         ; 0ce5  2/3
-            inx                             ; 0ce7  2
-            bne mc                          ; 0ce8  2/3
-            dec $03                         ; 0cea  5
-            bne mc                          ; 0cec  2/3
-            jmp ldead                       ; 0cee  3
-mcx         sec                             ; 0cf1  2
-m3          lda #$07                        ; 0cf2  2
-            sta $dd00                       ; 0cf4  4    CIA 2: serielle Leitungen
-            ror $06                         ; 0cf7  5
-            dey                             ; 0cf9  2    mindestens 13 Takte bis zum naechsten Blick auf die Leitungen
-            bne m0                          ; 0cfa  2/3
-            lda $06                         ; 0cfc  3
-            rts                             ; 0cfe  6
+            dec $03                         ; 0cac  5
+            bne lw                          ; 0cae  2/3
+            dey                             ; 0cb0  2
+            bne lw                          ; 0cb1  2/3
+            jmp ldead                       ; 0cb3  3
+lrx         ldx #$00                        ; 0cb6  2    Byte empfangen, auch in acc
+            stx $03                         ; 0cb8  3
+            ldy #$08                        ; 0cba  2
+m0          bit $dd00                       ; 0cbc  4    CIA 2: serielle Leitungen
+            bpl m1                          ; 0cbf  2/3
+            bvc m2                          ; 0cc1  2/3
+            inx                             ; 0cc3  2
+            bne m0                          ; 0cc4  2/3
+            dec $03                         ; 0cc6  5
+            bne m0                          ; 0cc8  2/3
+            jmp ldead                       ; 0cca  3
+m2          lda #$27                        ; 0ccd  2
+            sta $dd00                       ; 0ccf  4    CIA 2: serielle Leitungen
+mb          bit $dd00                       ; 0cd2  4    CIA 2: serielle Leitungen
+            bvs mbx                         ; 0cd5  2/3
+            inx                             ; 0cd7  2
+            bne mb                          ; 0cd8  2/3
+            dec $03                         ; 0cda  5
+            bne mb                          ; 0cdc  2/3
+            jmp ldead                       ; 0cde  3
+mbx         clc                             ; 0ce1  2
+            bcc m3                          ; 0ce2  2/3
+m1          lda #$17                        ; 0ce4  2
+            sta $dd00                       ; 0ce6  4    CIA 2: serielle Leitungen
+mc          bit $dd00                       ; 0ce9  4    CIA 2: serielle Leitungen
+            bmi mcx                         ; 0cec  2/3
+            inx                             ; 0cee  2
+            bne mc                          ; 0cef  2/3
+            dec $03                         ; 0cf1  5
+            bne mc                          ; 0cf3  2/3
+            jmp ldead                       ; 0cf5  3
+mcx         sec                             ; 0cf8  2
+m3          lda #$07                        ; 0cf9  2
+            sta $dd00                       ; 0cfb  4    CIA 2: serielle Leitungen
+            ror $06                         ; 0cfe  5
+            dey                             ; 0d00  2    mindestens 13 Takte bis zum naechsten Blick auf die Leitungen
+            bne m0                          ; 0d01  2/4
+            lda $06                         ; 0d03  3
+            rts                             ; 0d05  6
 lstep       .byte $0a, $08, $07, $08, $08, $08, $07, $07
 lme         .byte $05, $4d, $2d, $45, $00, $04
 lcode
             .include "floppy-schnelllader.asm"
             .fill 16, 0                     ; auf volle 32 Byte
-shut        jsr $ffcc                       ; 0e8d  6    CLRCHN
-            lda #$02                        ; 0e90  2
-            jsr $ffc3                       ; 0e92  6    CLOSE
-            lda #$0f                        ; 0e95  2
-            jsr $ffc3                       ; 0e97  6    CLOSE
-            jmp $ffe7                       ; 0e9a  3    CLALL
+shut        jsr $ffcc                       ; 0e94  6    CLRCHN
+            lda #$02                        ; 0e97  2
+            jsr $ffc3                       ; 0e99  6    CLOSE
+            lda #$0f                        ; 0e9c  2
+            jsr $ffc3                       ; 0e9e  6    CLOSE
+            jmp $ffe7                       ; 0ea1  3    CLALL
 
 ; --- Werte der Zone fuer die Spur in SPUR bereitstellen
-setzone     ldx #$00                        ; 0e9d  2
-            lda $02a8                       ; 0e9f  4    SPUR
-            cmp #$12                        ; 0ea2  2
-            bcc sz1                         ; 0ea4  2/3
-            inx                             ; 0ea6  2
-            cmp #$19                        ; 0ea7  2
-            bcc sz1                         ; 0ea9  2/3
-            inx                             ; 0eab  2
-            cmp #$1f                        ; 0eac  2
-            bcc sz1                         ; 0eae  2/3
-            inx                             ; 0eb0  2
-sz1         stx zidx                        ; 0eb1  4
-            lda zoff,x                      ; 0eb4  4/5
-            tay                             ; 0eb7  2
-            ldx #$00                        ; 0eb8  2
-sz2         lda ztab,y                      ; 0eba  4/5
-            sta zparm,x                     ; 0ebd  5
-            iny                             ; 0ec0  2
-            inx                             ; 0ec1  2
-            cpx #$12                        ; 0ec2  2
-            bne sz2                         ; 0ec4  2/3
-            lda #$05                        ; 0ec6  2
-            sta $03                         ; 0ec8  3
-            lda zcmd                        ; 0eca  4
-            sta $08                         ; 0ecd  3
-            ldx zcmd+1                      ; 0ecf  4
-            lda #$c0                        ; 0ed2  2
-            sta $fb                         ; 0ed4  3
-            lda #$40                        ; 0ed6  2
-            bne pg0                         ; 0ed8  2/3
-pages       ldy #$00                        ; 0eda  2    Seiten von X nach A kopieren, liest das RAM unter dem KERNAL
-            sty $fb                         ; 0edc  3
-            sty $08                         ; 0ede  3
-pg0         sta $fc                         ; 0ee0  3
-            stx $09                         ; 0ee2  3
-            sei                             ; 0ee4  2
-            lda #$34                        ; 0ee5  2
-            sta $01                         ; 0ee7  3
-            ldy #$00                        ; 0ee9  2    cnt = Zahl der Seiten
-            ldx $03                         ; 0eeb  3
-pg1         lda ($08),y                     ; 0eed  5/6
-            sta ($fb),y                     ; 0eef  6
-            iny                             ; 0ef1  2
-            bne pg1                         ; 0ef2  2/3
-            inc $09                         ; 0ef4  5
-            inc $fc                         ; 0ef6  5
-            dex                             ; 0ef8  2
+setzone     ldx #$00                        ; 0ea4  2
+            lda $02a8                       ; 0ea6  4    SPUR
+            cmp #$12                        ; 0ea9  2
+            bcc sz1                         ; 0eab  2/3
+            inx                             ; 0ead  2
+            cmp #$19                        ; 0eae  2
+            bcc sz1                         ; 0eb0  2/3
+            inx                             ; 0eb2  2
+            cmp #$1f                        ; 0eb3  2
+            bcc sz1                         ; 0eb5  2/3
+            inx                             ; 0eb7  2
+sz1         stx zidx                        ; 0eb8  4
+            lda zoff,x                      ; 0ebb  4/5
+            tay                             ; 0ebe  2
+            ldx #$00                        ; 0ebf  2
+sz2         lda ztab,y                      ; 0ec1  4/5
+            sta zparm,x                     ; 0ec4  5
+            iny                             ; 0ec7  2
+            inx                             ; 0ec8  2
+            cpx #$12                        ; 0ec9  2
+            bne sz2                         ; 0ecb  2/3
+            lda #$05                        ; 0ecd  2
+            sta $03                         ; 0ecf  3
+            lda zcmd                        ; 0ed1  4
+            sta $08                         ; 0ed4  3
+            ldx zcmd+1                      ; 0ed6  4
+            lda #$c0                        ; 0ed9  2
+            sta $fb                         ; 0edb  3
+            lda #$40                        ; 0edd  2
+            bne pg0                         ; 0edf  2/3
+pages       ldy #$00                        ; 0ee1  2    Seiten von X nach A kopieren, liest das RAM unter dem KERNAL
+            sty $fb                         ; 0ee3  3
+            sty $08                         ; 0ee5  3
+pg0         sta $fc                         ; 0ee7  3
+            stx $09                         ; 0ee9  3
+            sei                             ; 0eeb  2
+            lda #$34                        ; 0eec  2
+            sta $01                         ; 0eee  3
+            ldy #$00                        ; 0ef0  2    cnt = Zahl der Seiten
+            ldx $03                         ; 0ef2  3
+pg1         lda ($08),y                     ; 0ef4  5/6
+            sta ($fb),y                     ; 0ef6  6
+            iny                             ; 0ef8  2
             bne pg1                         ; 0ef9  2/3
-            lda #$37                        ; 0efb  2
-            sta $01                         ; 0efd  3
-            cli                             ; 0eff  2
-            rts                             ; 0f00  6
+            inc $09                         ; 0efb  5
+            inc $fc                         ; 0efd  5
+            dex                             ; 0eff  2
+            bne pg1                         ; 0f00  2/4
+            lda #$37                        ; 0f02  2
+            sta $01                         ; 0f04  3
+            cli                             ; 0f06  2
+            rts                             ; 0f07  6
 
 ; --- den Sender der Zone erzeugen. Unterwegs: ptr = Ziel, tp = Folge je Bitpaar, src = Tabelle der
 ; Folgen, gi = Befehle, bp = naechster Tabellenplatz, chk = naechste Seite fuer lange Zugriffe
 ; (deren Platz am Seitenanfang ist sonst frei), pp = PLO: Tabellenplatz je Bitpaar
-emit        ldy #$00                        ; 0f01  2
-            sta ($fb),y                     ; 0f03  6
-            inc $fb                         ; 0f05  5
-            bne em1                         ; 0f07  2/3
-            inc $fc                         ; 0f09  5
-em1         rts                             ; 0f0b  6
-getop       ldy #$00                        ; 0f0c  2
-            lda ($13),y                     ; 0f0e  5/6
-            inc $13                         ; 0f10  5
-            bne ge1                         ; 0f12  2/3
-            inc $14                         ; 0f14  5
-ge1         rts                             ; 0f16  6
-gen         lda #$36                        ; 0f17  2    RAM unter dem BASIC lesbar machen, bis alles gewandelt ist
-            sta $01                         ; 0f19  3
-            lda #$00                        ; 0f1b  2
-            sta $fb                         ; 0f1d  3
-            lda #$6a                        ; 0f1f  2
-            sta $fc                         ; 0f21  3
-            lda #$80                        ; 0f23  2
-            sta $11                         ; 0f25  3
-            lda #$61                        ; 0f27  2
-            sta $12                         ; 0f29  3
-            lda zseq                        ; 0f2b  4
-            sta $fd                         ; 0f2e  3
-            lda zseq+1                      ; 0f30  4
-            sta $fe                         ; 0f33  3
-            lda zfol                        ; 0f35  4
-            sta $08                         ; 0f38  3
-            lda zfol+1                      ; 0f3a  4
-            sta $09                         ; 0f3d  3
-            lda zsect                       ; 0f3f  4
-            sta $0a                         ; 0f42  3
-            lda #$87                        ; 0f44  2
-            sta $0b                         ; 0f46  3
-            sta $0c                         ; 0f48  3
-            lda zper                        ; 0f4a  4
-            sta $03                         ; 0f4d  3
-gp          ldy #$00                        ; 0f4f  2
-            lda ($fd),y                     ; 0f51  5/6
-            asl                             ; 0f53  2
-            tay                             ; 0f54  2
-            lda ($08),y                     ; 0f55  5/6
-            sta $13                         ; 0f57  3
-            iny                             ; 0f59  2
-            lda ($08),y                     ; 0f5a  5/6
-            sta $14                         ; 0f5c  3
-            inc $fd                         ; 0f5e  5
-            bne go1                         ; 0f60  2/3
-            inc $fe                         ; 0f62  5
-go1         jsr getop                       ; 0f64  6
-            cmp #$05                        ; 0f67  2
-            bcs gl                          ; 0f69  2/3
-            tax                             ; 0f6b  2
-            lda opc,x                       ; 0f6c  4/5
-            jsr emit                        ; 0f6f  6
-            cpx #$03                        ; 0f72  2
-            bcs gst                         ; 0f74  2/3
-            cpx #$01                        ; 0f76  2
-            bne go1                         ; 0f78  2/3
-            lda #$c0                        ; 0f7a  2
-            jsr emit                        ; 0f7c  6
-            jmp go1                         ; 0f7f  3
-gst         lda #$00                        ; 0f82  2
-            jsr emit                        ; 0f84  6
-            lda #$dd                        ; 0f87  2
-            jsr emit                        ; 0f89  6
-            clc                             ; 0f8c  2
-            lda $11                         ; 0f8d  3
-            adc #$02                        ; 0f8f  2
-            sta $11                         ; 0f91  3
-            bcc gs1                         ; 0f93  2/3
-            inc $12                         ; 0f95  5
-gs1         lda $fd                         ; 0f97  3
-            cmp zseqe                       ; 0f99  4
-            bne gp                          ; 0f9c  2/3
-            lda $fe                         ; 0f9e  3
-            cmp zseqe+1                     ; 0fa0  4
+emit        ldy #$00                        ; 0f08  2
+            sta ($fb),y                     ; 0f0a  6
+            inc $fb                         ; 0f0c  5
+            bne em1                         ; 0f0e  2/3
+            inc $fc                         ; 0f10  5
+em1         rts                             ; 0f12  6
+getop       ldy #$00                        ; 0f13  2
+            lda ($13),y                     ; 0f15  5/6
+            inc $13                         ; 0f17  5
+            bne ge1                         ; 0f19  2/3
+            inc $14                         ; 0f1b  5
+ge1         rts                             ; 0f1d  6
+gen         lda #$36                        ; 0f1e  2    RAM unter dem BASIC lesbar machen, bis alles gewandelt ist
+            sta $01                         ; 0f20  3
+            lda #$00                        ; 0f22  2
+            sta $fb                         ; 0f24  3
+            lda #$6a                        ; 0f26  2
+            sta $fc                         ; 0f28  3
+            lda #$80                        ; 0f2a  2
+            sta $11                         ; 0f2c  3
+            lda #$61                        ; 0f2e  2
+            sta $12                         ; 0f30  3
+            lda zseq                        ; 0f32  4
+            sta $fd                         ; 0f35  3
+            lda zseq+1                      ; 0f37  4
+            sta $fe                         ; 0f3a  3
+            lda zfol                        ; 0f3c  4
+            sta $08                         ; 0f3f  3
+            lda zfol+1                      ; 0f41  4
+            sta $09                         ; 0f44  3
+            lda zsect                       ; 0f46  4
+            sta $0a                         ; 0f49  3
+            lda #$87                        ; 0f4b  2
+            sta $0b                         ; 0f4d  3
+            sta $0c                         ; 0f4f  3
+            lda zper                        ; 0f51  4
+            sta $03                         ; 0f54  3
+gp          ldy #$00                        ; 0f56  2
+            lda ($fd),y                     ; 0f58  5/6
+            asl                             ; 0f5a  2
+            tay                             ; 0f5b  2
+            lda ($08),y                     ; 0f5c  5/6
+            sta $13                         ; 0f5e  3
+            iny                             ; 0f60  2
+            lda ($08),y                     ; 0f61  5/6
+            sta $14                         ; 0f63  3
+            inc $fd                         ; 0f65  5
+            bne go1                         ; 0f67  2/3
+            inc $fe                         ; 0f69  5
+go1         jsr getop                       ; 0f6b  6
+            cmp #$05                        ; 0f6e  2
+            bcs gl                          ; 0f70  2/3
+            tax                             ; 0f72  2
+            lda opc,x                       ; 0f73  4/5
+            jsr emit                        ; 0f76  6
+            cpx #$03                        ; 0f79  2
+            bcs gst                         ; 0f7b  2/3
+            cpx #$01                        ; 0f7d  2
+            bne go1                         ; 0f7f  2/3
+            lda #$c0                        ; 0f81  2
+            jsr emit                        ; 0f83  6
+            jmp go1                         ; 0f86  3
+gst         lda #$00                        ; 0f89  2
+            jsr emit                        ; 0f8b  6
+            lda #$dd                        ; 0f8e  2
+            jsr emit                        ; 0f90  6
+            clc                             ; 0f93  2
+            lda $11                         ; 0f94  3
+            adc #$02                        ; 0f96  2
+            sta $11                         ; 0f98  3
+            bcc gs1                         ; 0f9a  2/3
+            inc $12                         ; 0f9c  5
+gs1         lda $fd                         ; 0f9e  3
+            cmp zseqe                       ; 0fa0  4
             bne gp                          ; 0fa3  2/3
-            ldx #$00                        ; 0fa5  2
-gt          lda gtail,x                     ; 0fa7  4/5
-            jsr emit                        ; 0faa  6
-            inx                             ; 0fad  2
-            cpx #$0b                        ; 0fae  2
-            bne gt                          ; 0fb0  2/3
-            rts                             ; 0fb2  6
-gl          tax                             ; 0fb3  2
-            lda opc,x                       ; 0fb4  4/5
-            jsr emit                        ; 0fb7  6
-            cpx #$07                        ; 0fba  2
-            bcs gslow                       ; 0fbc  2/3
-            lda $0a                         ; 0fbe  3
-            sta $06                         ; 0fc0  3
-            lda $0b                         ; 0fc2  3
-            sta $07                         ; 0fc4  3
-            dec $03                         ; 0fc6  5
-            beq gpage                       ; 0fc8  2/3
-            clc                             ; 0fca  2
-            lda $0a                         ; 0fcb  3
-            adc zsect                       ; 0fcd  4
-            sta $0a                         ; 0fd0  3
-            jmp gplace                      ; 0fd2  3
-gpage       lda zper                        ; 0fd5  4
-            sta $03                         ; 0fd8  3
-            lda zsect                       ; 0fda  4
-            sta $0a                         ; 0fdd  3
-            inc $0b                         ; 0fdf  5
-            jmp gplace                      ; 0fe1  3
-gslow       lda #$00                        ; 0fe4  2
-            sta $06                         ; 0fe6  3
-            lda $0c                         ; 0fe8  3
-            sta $07                         ; 0fea  3
-            inc $0c                         ; 0fec  5
-gplace      sec                             ; 0fee  2    Operand = Platz - 1, denn Y = Sektor + 1
-            lda $06                         ; 0fef  3
-            sbc #$01                        ; 0ff1  2
-            sta $10                         ; 0ff3  3
-            lda $07                         ; 0ff5  3
-            sbc #$00                        ; 0ff7  2
-            sta $0e                         ; 0ff9  3
-            lda $10                         ; 0ffb  3
-            jsr emit                        ; 0ffd  6
-            lda $0e                         ; 1000  3
-            jsr emit                        ; 1002  6
-            sec                             ; 1005  2
-            lda $07                         ; 1006  3
-            sbc #$87                        ; 1008  2
-            sta $07                         ; 100a  3
-            jsr getop                       ; 100c  6
-            sta $0f                         ; 100f  3
-            and #$0f                        ; 1011  2
-            asl                             ; 1013  2
-            tay                             ; 1014  2
-            lda $06                         ; 1015  3
-            sta ($11),y                     ; 1017  6
-            iny                             ; 1019  2
-            lda $07                         ; 101a  3
-            sta ($11),y                     ; 101c  6
-            lda $0f                         ; 101e  3
-            lsr                             ; 1020  2
-            lsr                             ; 1021  2
-            lsr                             ; 1022  2
-            lsr                             ; 1023  2
-            cmp #$0f                        ; 1024  2
-            beq gq                          ; 1026  2/3
-            asl                             ; 1028  2
-            tay                             ; 1029  2
-            lda $06                         ; 102a  3
-            sta ($11),y                     ; 102c  6
-            iny                             ; 102e  2
-            lda $07                         ; 102f  3
-            ora #$80                        ; 1031  2
+            lda $fe                         ; 0fa5  3
+            cmp zseqe+1                     ; 0fa7  4
+            bne gp                          ; 0faa  2/3
+            ldx #$00                        ; 0fac  2
+gt          lda gtail,x                     ; 0fae  4/5
+            jsr emit                        ; 0fb1  6
+            inx                             ; 0fb4  2
+            cpx #$0b                        ; 0fb5  2
+            bne gt                          ; 0fb7  2/3
+            rts                             ; 0fb9  6
+gl          tax                             ; 0fba  2
+            lda opc,x                       ; 0fbb  4/5
+            jsr emit                        ; 0fbe  6
+            cpx #$07                        ; 0fc1  2
+            bcs gslow                       ; 0fc3  2/3
+            lda $0a                         ; 0fc5  3
+            sta $06                         ; 0fc7  3
+            lda $0b                         ; 0fc9  3
+            sta $07                         ; 0fcb  3
+            dec $03                         ; 0fcd  5
+            beq gpage                       ; 0fcf  2/3
+            clc                             ; 0fd1  2
+            lda $0a                         ; 0fd2  3
+            adc zsect                       ; 0fd4  4
+            sta $0a                         ; 0fd7  3
+            jmp gplace                      ; 0fd9  3
+gpage       lda zper                        ; 0fdc  4
+            sta $03                         ; 0fdf  3
+            lda zsect                       ; 0fe1  4
+            sta $0a                         ; 0fe4  3
+            inc $0b                         ; 0fe6  5
+            jmp gplace                      ; 0fe8  3
+gslow       lda #$00                        ; 0feb  2
+            sta $06                         ; 0fed  3
+            lda $0c                         ; 0fef  3
+            sta $07                         ; 0ff1  3
+            inc $0c                         ; 0ff3  5
+gplace      sec                             ; 0ff5  2    Operand = Platz - 1, denn Y = Sektor + 1
+            lda $06                         ; 0ff6  3
+            sbc #$01                        ; 0ff8  2
+            sta $10                         ; 0ffa  3
+            lda $07                         ; 0ffc  3
+            sbc #$00                        ; 0ffe  2
+            sta $0e                         ; 1000  3
+            lda $10                         ; 1002  3
+            jsr emit                        ; 1004  6
+            lda $0e                         ; 1007  3
+            jsr emit                        ; 1009  6
+            sec                             ; 100c  2
+            lda $07                         ; 100d  3
+            sbc #$87                        ; 100f  2
+            sta $07                         ; 1011  3
+            jsr getop                       ; 1013  6
+            sta $0f                         ; 1016  3
+            and #$0f                        ; 1018  2
+            asl                             ; 101a  2
+            tay                             ; 101b  2
+            lda $06                         ; 101c  3
+            sta ($11),y                     ; 101e  6
+            iny                             ; 1020  2
+            lda $07                         ; 1021  3
+            sta ($11),y                     ; 1023  6
+            lda $0f                         ; 1025  3
+            lsr                             ; 1027  2
+            lsr                             ; 1028  2
+            lsr                             ; 1029  2
+            lsr                             ; 102a  2
+            cmp #$0f                        ; 102b  2
+            beq gq                          ; 102d  2/3
+            asl                             ; 102f  2
+            tay                             ; 1030  2
+            lda $06                         ; 1031  3
             sta ($11),y                     ; 1033  6
-gq          jmp go1                         ; 1035  3
+            iny                             ; 1035  2
+            lda $07                         ; 1036  3
+            ora #$80                        ; 1038  2
+            sta ($11),y                     ; 103a  6
+gq          jmp go1                         ; 103c  3
 opc         .byte $ea, $4b, $4a, $8d, $8e, $b9, $be, $b9, $be
 gtail       .byte $ea, $ea, $ea, $a9, $07, $8d, $00, $dd, $4c
             .word back
-at          clc                             ; 104c  2
-            jmp $fff0                       ; 104d  3    PLOT
-out         jmp $ffd2                       ; 1050  3    CHROUT
-num         lda #$00                        ; 1053  2    Zahl in X
-            jmp $bdcd                       ; 1055  3    BASIC: Zahl ausgeben
-blanks      lda #$20                        ; 1058  2
-bk          jsr out                         ; 105a  6
-            dey                             ; 105d  2
-            bne bk                          ; 105e  2/3
-            rts                             ; 1060  6
+at          clc                             ; 1053  2
+            jmp $fff0                       ; 1054  3    PLOT
+out         jmp $ffd2                       ; 1057  3    CHROUT
+num         lda #$00                        ; 105a  2    Zahl in X
+            jmp $bdcd                       ; 105c  3    BASIC: Zahl ausgeben
+blanks      lda #$20                        ; 105f  2
+bk          jsr out                         ; 1061  6
+            dey                             ; 1064  2
+            bne bk                          ; 1065  2/3
+            rts                             ; 1067  6
 ; Punkt je Sektor, dabei auch STOP abfragen
-dot         lda $d3                         ; 1061  3
-            cmp #$24                        ; 1063  2
-            bcs poll                        ; 1065  2/3
-            lda #$2e                        ; 1067  2
-            jsr out                         ; 1069  6
-poll        jsr $ffe4                       ; 106c  6    GETIN
-            cmp #$03                        ; 106f  2
-            bne po9                         ; 1071  2/3
-            lda $02b5                       ; 1073  4    STOPREQ
-            bne po9                         ; 1076  2/3
-            inc $02b5                       ; 1078  6    STOPREQ
-            sec                             ; 107b  2
-            jsr $fff0                       ; 107c  6    PLOT
-            txa                             ; 107f  2
-            pha                             ; 1080  3
-            tya                             ; 1081  2
-            pha                             ; 1082  3
-            ldx #$15                        ; 1083  2
-            ldy #$00                        ; 1085  2
-            jsr at                          ; 1087  6
-            lda #<t_stopping                ; 108a  2
-            ldy #>t_stopping                ; 108c  2
-            jsr print                       ; 108e  6
-            pla                             ; 1091  4
-            tay                             ; 1092  2
-            pla                             ; 1093  4
-            tax                             ; 1094  2
-            jsr at                          ; 1095  6
-po9         rts                             ; 1098  6
+dot         lda $d3                         ; 1068  3
+            cmp #$24                        ; 106a  2
+            bcs poll                        ; 106c  2/3
+            lda #$2e                        ; 106e  2
+            jsr out                         ; 1070  6
+poll        jsr $ffe4                       ; 1073  6    GETIN
+            cmp #$03                        ; 1076  2
+            bne po9                         ; 1078  2/3
+            lda $02b5                       ; 107a  4    STOPREQ
+            bne po9                         ; 107d  2/3
+            inc $02b5                       ; 107f  6    STOPREQ
+            sec                             ; 1082  2
+            jsr $fff0                       ; 1083  6    PLOT
+            txa                             ; 1086  2
+            pha                             ; 1087  3
+            tya                             ; 1088  2
+            pha                             ; 1089  3
+            ldx #$15                        ; 108a  2
+            ldy #$00                        ; 108c  2
+            jsr at                          ; 108e  6
+            lda #<t_stopping                ; 1091  2
+            ldy #>t_stopping                ; 1093  2
+            jsr print                       ; 1095  6
+            pla                             ; 1098  4
+            tay                             ; 1099  2
+            pla                             ; 109a  4
+            tax                             ; 109b  2
+            jsr at                          ; 109c  6
+po9         rts                             ; 109f  6
 
 ; --- ok in Spalte 37 der laufenden Zeile
-done        sec                             ; 1099  2
-            jsr $fff0                       ; 109a  6    PLOT
-            ldy #$25                        ; 109d  2
-            jsr at                          ; 109f  6
-            lda #<t_done                    ; 10a2  2
-            ldy #>t_done                    ; 10a4  2
-            jsr print                       ; 10a6  6
-            rts                             ; 10a9  6
+done        sec                             ; 10a0  2
+            jsr $fff0                       ; 10a1  6    PLOT
+            ldy #$25                        ; 10a4  2
+            jsr at                          ; 10a6  6
+            lda #<t_done                    ; 10a9  2
+            ldy #>t_done                    ; 10ab  2
+            jsr print                       ; 10ad  6
+            rts                             ; 10b0  6
 
 ; --- Zeilen loeschen, der Rahmen bleibt stehen: clrcal Abgleich und Lagen, clrstep Schritte und Fehler, clrw nur ab Schreiben
-clrcal      lda #$20                        ; 10aa  2
-            ldx #$16                        ; 10ac  2
-wi4268      sta $0575,x                     ; 10ae  5
-            dex                             ; 10b1  2
-            bne wi4268                      ; 10b2  2/3
-            ldx #$02                        ; 10b4  2
-wi4276      sta $058c,x                     ; 10b6  5
-            dex                             ; 10b9  2
-            bne wi4276                      ; 10ba  2/3
-            ldx #$26                        ; 10bc  2
-wi4284      sta $05b8,x                     ; 10be  5
-            sta $05e0,x                     ; 10c1  5
-            sta $0608,x                     ; 10c4  5
-            dex                             ; 10c7  2
-            bne wi4284                      ; 10c8  2/3
-            rts                             ; 10ca  6
-clrstep     lda #$20                        ; 10cb  2
-            ldx #$16                        ; 10cd  2
-wi4301      sta $0665,x                     ; 10cf  5
-            sta $068d,x                     ; 10d2  5
-            dex                             ; 10d5  2
-            bne wi4301                      ; 10d6  2/3
-            ldx #$02                        ; 10d8  2
-wi4312      sta $067c,x                     ; 10da  5
-            sta $06a4,x                     ; 10dd  5
-            dex                             ; 10e0  2
-            bne wi4312                      ; 10e1  2/3
-clrw        lda #$20                        ; 10e3  2
-            ldx #$16                        ; 10e5  2
-wi4325      sta $06b5,x                     ; 10e7  5
-            sta $06dd,x                     ; 10ea  5
-            sta $0705,x                     ; 10ed  5
-            dex                             ; 10f0  2
-            bne wi4325                      ; 10f1  2/3
-            ldx #$02                        ; 10f3  2
-wi4339      sta $06cc,x                     ; 10f5  5
-            sta $06f4,x                     ; 10f8  5
-            sta $071c,x                     ; 10fb  5
-            dex                             ; 10fe  2
-            bne wi4339                      ; 10ff  2/4
-            ldx #$78                        ; 1101  2
-wi4353      sta $076f,x                     ; 1103  5
-            dex                             ; 1106  2
-            bne wi4353                      ; 1107  2/3
-            rts                             ; 1109  6
+clrcal      lda #$20                        ; 10b1  2
+            ldx #$16                        ; 10b3  2
+wi4275      sta $0575,x                     ; 10b5  5
+            dex                             ; 10b8  2
+            bne wi4275                      ; 10b9  2/3
+            ldx #$02                        ; 10bb  2
+wi4283      sta $058c,x                     ; 10bd  5
+            dex                             ; 10c0  2
+            bne wi4283                      ; 10c1  2/3
+            ldx #$26                        ; 10c3  2
+wi4291      sta $05b8,x                     ; 10c5  5
+            sta $05e0,x                     ; 10c8  5
+            sta $0608,x                     ; 10cb  5
+            dex                             ; 10ce  2
+            bne wi4291                      ; 10cf  2/3
+            rts                             ; 10d1  6
+clrstep     lda #$20                        ; 10d2  2
+            ldx #$16                        ; 10d4  2
+wi4308      sta $0665,x                     ; 10d6  5
+            sta $068d,x                     ; 10d9  5
+            dex                             ; 10dc  2
+            bne wi4308                      ; 10dd  2/3
+            ldx #$02                        ; 10df  2
+wi4319      sta $067c,x                     ; 10e1  5
+            sta $06a4,x                     ; 10e4  5
+            dex                             ; 10e7  2
+            bne wi4319                      ; 10e8  2/3
+clrw        lda #$20                        ; 10ea  2
+            ldx #$16                        ; 10ec  2
+wi4332      sta $06b5,x                     ; 10ee  5
+            sta $06dd,x                     ; 10f1  5
+            sta $0705,x                     ; 10f4  5
+            dex                             ; 10f7  2
+            bne wi4332                      ; 10f8  2/3
+            ldx #$02                        ; 10fa  2
+wi4346      sta $06cc,x                     ; 10fc  5
+            sta $06f4,x                     ; 10ff  5
+            sta $071c,x                     ; 1102  5
+            dex                             ; 1105  2
+            bne wi4346                      ; 1106  2/4
+            ldx #$78                        ; 1108  2
+wi4360      sta $076f,x                     ; 110a  5
+            dex                             ; 110d  2
+            bne wi4360                      ; 110e  2/3
+            rts                             ; 1110  6
 ; Volle Zeilen gelten dem KERNAL als verbunden, das hier trennt sie wieder
-unlink      ldx #$18                        ; 110a  2
-ul          lda @w $d9,x                    ; 110c  4/5
-            ora #$80                        ; 110f  2
-            sta @w $d9,x                    ; 1111  5
-            dex                             ; 1114  2
-            bpl ul                          ; 1115  2/3
-            rts                             ; 1117  6
+unlink      ldx #$18                        ; 1111  2
+ul          lda @w $d9,x                    ; 1113  4/5
+            ora #$80                        ; 1116  2
+            sta @w $d9,x                    ; 1118  5
+            dex                             ; 111b  2
+            bpl ul                          ; 111c  2/3
+            rts                             ; 111e  6
 
 ; --- Schritt A (0-4) beginnt: Spur und Versuch zeigen, dann zur Zeile des Schritts
-step        sta stepno                      ; 1118  4
-            jsr spurline                    ; 111b  6
-            clc                             ; 111e  2
-            lda stepno                      ; 111f  4
-            adc #$0f                        ; 1122  2
-            tax                             ; 1124  2
-            ldy #$0e                        ; 1125  2
-            jsr at                          ; 1127  6
-            jmp poll                        ; 112a  3
+step        sta stepno                      ; 111f  4
+            jsr spurline                    ; 1122  6
+            clc                             ; 1125  2
+            lda stepno                      ; 1126  4
+            adc #$0f                        ; 1129  2
+            tax                             ; 112b  2
+            ldy #$0e                        ; 112c  2
+            jsr at                          ; 112e  6
+            jmp poll                        ; 1131  3
 stepno      .byte $00
-spurline    ldx #$0e                        ; 112e  2
-            ldy #$01                        ; 1130  2
-            jsr at                          ; 1132  6
-            lda #<t_spur                    ; 1135  2
-            ldy #>t_spur                    ; 1137  2
-            jsr print                       ; 1139  6
-            ldx $02a8                       ; 113c  4    SPUR
-            jsr num                         ; 113f  6
-            lda #<t_gap                     ; 1142  2
-            ldy #>t_gap                     ; 1144  2
-            jsr print                       ; 1146  6
-            ldx #$0e                        ; 1149  2
-            ldy #$0e                        ; 114b  2
-            jsr at                          ; 114d  6
-            lda $02ae                       ; 1150  4    TRY
-            cmp #$02                        ; 1153  2
-            bcc st2                         ; 1155  2/3
-            lda #<t_try                     ; 1157  2
-            ldy #>t_try                     ; 1159  2
-            jsr print                       ; 115b  6
-            ldx $02ae                       ; 115e  4    TRY
-            jsr num                         ; 1161  6
-            lda #<t_of1                     ; 1164  2
-            ldy #>t_of1                     ; 1166  2
-            jsr print                       ; 1168  6
-            ldx $02ad                       ; 116b  4    VERS
-            jsr num                         ; 116e  6
-            rts                             ; 1171  6
-st2         lda #<t_line15                  ; 1172  2
-            ldy #>t_line15                  ; 1174  2
-            jsr print                       ; 1176  6
-            rts                             ; 1179  6
+spurline    ldx #$0e                        ; 1135  2
+            ldy #$01                        ; 1137  2
+            jsr at                          ; 1139  6
+            lda #<t_spur                    ; 113c  2
+            ldy #>t_spur                    ; 113e  2
+            jsr print                       ; 1140  6
+            ldx $02a8                       ; 1143  4    SPUR
+            jsr num                         ; 1146  6
+            lda #<t_gap                     ; 1149  2
+            ldy #>t_gap                     ; 114b  2
+            jsr print                       ; 114d  6
+            ldx #$0e                        ; 1150  2
+            ldy #$0e                        ; 1152  2
+            jsr at                          ; 1154  6
+            lda $02ae                       ; 1157  4    TRY
+            cmp #$02                        ; 115a  2
+            bcc st2                         ; 115c  2/3
+            lda #<t_try                     ; 115e  2
+            ldy #>t_try                     ; 1160  2
+            jsr print                       ; 1162  6
+            ldx $02ae                       ; 1165  4    TRY
+            jsr num                         ; 1168  6
+            lda #<t_of1                     ; 116b  2
+            ldy #>t_of1                     ; 116d  2
+            jsr print                       ; 116f  6
+            ldx $02ad                       ; 1172  4    VERS
+            jsr num                         ; 1175  6
+            rts                             ; 1178  6
+st2         lda #<t_line15                  ; 1179  2
+            ldy #>t_line15                  ; 117b  2
+            jsr print                       ; 117d  6
+            rts                             ; 1180  6
 
 ; --- Kopf im Batch-Lauf: Abgleich der Zone, Lagen, Sektoren und Takte
-thead       jsr calhead                     ; 117a  6
-            lda $02aa                       ; 117d  4    GUTE
-            cmp #$03                        ; 1180  2
-            bcs th2                         ; 1182  2/3
-            lda #<t_weak2                   ; 1184  2
-            ldy #>t_weak2                   ; 1186  2
-            jsr print                       ; 1188  6
-            jmp th3                         ; 118b  3
-th2         lda #<t_good2                   ; 118e  2
-            ldy #>t_good2                   ; 1190  2
-            jsr print                       ; 1192  6
-th3         lda $02a9                       ; 1195  4    LAGE
-            cmp #$04                        ; 1198  2
-            beq th4                         ; 119a  2/3
-            lda #$20                        ; 119c  2
-            jsr out                         ; 119e  6
-th4         jsr lagnum                      ; 11a1  6
-            jsr done                        ; 11a4  6
-            jsr cells2                      ; 11a7  6
+thead       jsr calhead                     ; 1181  6
+            lda $02aa                       ; 1184  4    GUTE
+            cmp #$03                        ; 1187  2
+            bcs th2                         ; 1189  2/3
+            lda #<t_weak2                   ; 118b  2
+            ldy #>t_weak2                   ; 118d  2
+            jsr print                       ; 118f  6
+            jmp th3                         ; 1192  3
+th2         lda #<t_good2                   ; 1195  2
+            ldy #>t_good2                   ; 1197  2
+            jsr print                       ; 1199  6
+th3         lda $02a9                       ; 119c  4    LAGE
+            cmp #$04                        ; 119f  2
+            beq th4                         ; 11a1  2/3
+            lda #$20                        ; 11a3  2
+            jsr out                         ; 11a5  6
+th4         jsr lagnum                      ; 11a8  6
+            jsr done                        ; 11ab  6
+            jsr cells2                      ; 11ae  6
 ; [ ] um die gewaehlte Lage, sie liegt nie ganz aussen (mindestens zwei gute Lagen, die innere zaehlt)
-            lda $02a9                       ; 11aa  4    LAGE
-            asl                             ; 11ad  2
-            asl                             ; 11ae  2
-            adc #$04                        ; 11af  2
-            tay                             ; 11b1  2
-            ldx #$0b                        ; 11b2  2
-            jsr at                          ; 11b4  6
-            lda #$05                        ; 11b7  2
-            jsr out                         ; 11b9  6
-            lda #$5b                        ; 11bc  2
-            jsr out                         ; 11be  6
-            jsr lagnum                      ; 11c1  6
-            lda #$5d                        ; 11c4  2
-            jsr out                         ; 11c6  6
-            lda #$9a                        ; 11c9  2
-            jsr out                         ; 11cb  6
-            ldx #$0d                        ; 11ce  2
-            ldy #$01                        ; 11d0  2
-            jsr at                          ; 11d2  6
-            ldx zsect                       ; 11d5  4
-            jsr num                         ; 11d8  6
-            lda #<t_sectors                 ; 11db  2
-            ldy #>t_sectors                 ; 11dd  2
-            jsr print                       ; 11df  6
-            ldy zidx                        ; 11e2  4
-            lda zslot,y                     ; 11e5  4/5
-            tax                             ; 11e8  2
-            jsr num                         ; 11e9  6
-            lda #<t_cycles                  ; 11ec  2
-            ldy #>t_cycles                  ; 11ee  2
-            jsr print                       ; 11f0  6
-            lda $02ba                       ; 11f3  4    LFAIL
-            cmp #$02                        ; 11f6  2
-            bcs th1                         ; 11f8  2/4
-            lda #<t_fast                    ; 11fa  2
-            ldy #>t_fast                    ; 11fc  2
-            jsr print                       ; 11fe  6
-            rts                             ; 1201  6
-th1         lda #<t_dos                     ; 1202  2
-            ldy #>t_dos                     ; 1204  2
-            jsr print                       ; 1206  6
-            rts                             ; 1209  6
+            lda $02a9                       ; 11b1  4    LAGE
+            asl                             ; 11b4  2
+            asl                             ; 11b5  2
+            adc #$04                        ; 11b6  2
+            tay                             ; 11b8  2
+            ldx #$0b                        ; 11b9  2
+            jsr at                          ; 11bb  6
+            lda #$05                        ; 11be  2
+            jsr out                         ; 11c0  6
+            lda #$5b                        ; 11c3  2
+            jsr out                         ; 11c5  6
+            jsr lagnum                      ; 11c8  6
+            lda #$5d                        ; 11cb  2
+            jsr out                         ; 11cd  6
+            lda #$9a                        ; 11d0  2
+            jsr out                         ; 11d2  6
+            ldx #$0d                        ; 11d5  2
+            ldy #$01                        ; 11d7  2
+            jsr at                          ; 11d9  6
+            ldx zsect                       ; 11dc  4
+            jsr num                         ; 11df  6
+            lda #<t_sectors                 ; 11e2  2
+            ldy #>t_sectors                 ; 11e4  2
+            jsr print                       ; 11e6  6
+            ldy zidx                        ; 11e9  4
+            lda zslot,y                     ; 11ec  4/5
+            tax                             ; 11ef  2
+            jsr num                         ; 11f0  6
+            lda #<t_cycles                  ; 11f3  2
+            ldy #>t_cycles                  ; 11f5  2
+            jsr print                       ; 11f7  6
+            lda $02ba                       ; 11fa  4    LFAIL
+            cmp #$02                        ; 11fd  2
+            bcs th1                         ; 11ff  2/3
+            lda #<t_fast                    ; 1201  2
+            ldy #>t_fast                    ; 1203  2
+            jsr print                       ; 1205  6
+            rts                             ; 1208  6
+th1         lda #<t_dos                     ; 1209  2
+            ldy #>t_dos                     ; 120b  2
+            jsr print                       ; 120d  6
+            rts                             ; 1210  6
 zslot       .byte $1a, $1c, $1e, $20
 ; gewaehlte Lage zweistellig: -1, " 0", +1
-lagnum      ldx $02a9                       ; 120e  4    LAGE
-            lda lsign,x                     ; 1211  4/5
-            jsr out                         ; 1214  6
-            ldx $02a9                       ; 1217  4    LAGE
-            lda ldig,x                      ; 121a  4/5
-            jmp out                         ; 121d  3
+lagnum      ldx $02a9                       ; 1215  4    LAGE
+            lda lsign,x                     ; 1218  4/5
+            jsr out                         ; 121b  6
+            ldx $02a9                       ; 121e  4    LAGE
+            lda ldig,x                      ; 1221  4/5
+            jmp out                         ; 1224  3
 lsign       .byte $2d, $2d, $2d, $2d, $20, $2b, $2b, $2b, $2b
 ldig        .byte $34, $33, $32, $31, $30, $31, $32, $33, $34
 ; Nummer der Zone, danach steht der Cursor beim Ergebnis des Abgleichs
-calhead     ldx #$08                        ; 1232  2
-            ldy #$01                        ; 1234  2
-            jsr at                          ; 1236  6
-            lda #<t_zone                    ; 1239  2
-            ldy #>t_zone                    ; 123b  2
-            jsr print                       ; 123d  6
-            ldx zidx                        ; 1240  4
-            inx                             ; 1243  2
-            jsr num                         ; 1244  6
-            lda #$9a                        ; 1247  2
-            jsr out                         ; 1249  6
-            ldx #$09                        ; 124c  2
-            ldy #$0e                        ; 124e  2
-            jmp at                          ; 1250  3
+calhead     ldx #$08                        ; 1239  2
+            ldy #$01                        ; 123b  2
+            jsr at                          ; 123d  6
+            lda #<t_zone                    ; 1240  2
+            ldy #>t_zone                    ; 1242  2
+            jsr print                       ; 1244  6
+            ldx zidx                        ; 1247  4
+            inx                             ; 124a  2
+            jsr num                         ; 124b  6
+            lda #$9a                        ; 124e  2
+            jsr out                         ; 1250  6
+            ldx #$09                        ; 1253  2
+            ldy #$0e                        ; 1255  2
+            jmp at                          ; 1257  3
 ; Batch-Lauf: Zeile der Lagen und darunter gut oder x
-cells2      ldx #$0b                        ; 1253  2
-            ldy #$01                        ; 1255  2
-            jsr at                          ; 1257  6
-            lda #<t_lage2                   ; 125a  2
-            ldy #>t_lage2                   ; 125c  2
-            jsr print                       ; 125e  6
-            ldx #$0c                        ; 1261  2
-            ldy #$01                        ; 1263  2
-            jsr at                          ; 1265  6
-            ldy #$02                        ; 1268  2
-            jmp cells                       ; 126a  3
+cells2      ldx #$0b                        ; 125a  2
+            ldy #$01                        ; 125c  2
+            jsr at                          ; 125e  6
+            lda #<t_lage2                   ; 1261  2
+            ldy #>t_lage2                   ; 1263  2
+            jsr print                       ; 1265  6
+            ldx #$0c                        ; 1268  2
+            ldy #$01                        ; 126a  2
+            jsr at                          ; 126c  6
+            ldy #$02                        ; 126f  2
+            jmp cells                       ; 1271  3
 ; Y Leerzeichen, dann je Lage gut oder x
-cells       jsr blanks                      ; 126d  6
-            lda #$00                        ; 1270  2
-            sta $03                         ; 1272  3
-la1         ldx $03                         ; 1274  3
-            lda $02e3,x                     ; 1276  4/5  GOODT
-            beq la2                         ; 1279  2/3
-            lda #<t_gut                     ; 127b  2
-            ldy #>t_gut                     ; 127d  2
-            jsr print                       ; 127f  6
-            jmp la3                         ; 1282  3
-la2         lda #<t_x                       ; 1285  2
-            ldy #>t_x                       ; 1287  2
-            jsr print                       ; 1289  6
-la3         inc $03                         ; 128c  5
-            lda $03                         ; 128e  3
-            cmp #$09                        ; 1290  2
-            bne la1                         ; 1292  2/3
-            rts                             ; 1294  6
+cells       jsr blanks                      ; 1274  6
+            lda #$00                        ; 1277  2
+            sta $03                         ; 1279  3
+la1         ldx $03                         ; 127b  3
+            lda $02e3,x                     ; 127d  4/5  GOODT
+            beq la2                         ; 1280  2/3
+            lda #<t_gut                     ; 1282  2
+            ldy #>t_gut                     ; 1284  2
+            jsr print                       ; 1286  6
+            jmp la3                         ; 1289  3
+la2         lda #<t_x                       ; 128c  2
+            ldy #>t_x                       ; 128e  2
+            jsr print                       ; 1290  6
+la3         inc $03                         ; 1293  5
+            lda $03                         ; 1295  3
+            cmp #$09                        ; 1297  2
+            bne la1                         ; 1299  2/3
+            rts                             ; 129b  6
 
 ; --- Ergebnis des Abgleichs je Zone merken: 9 Lagen, gewaehlte Lage, A = Zahl der guten (0 = gescheitert, $FF = nicht gemessen)
-calsave     pha                             ; 1295  3
-            ldy zidx                        ; 1296  4
-            ldx zres,y                      ; 1299  4/5
-            ldy #$00                        ; 129c  2
-cv1         lda $02e3,y                     ; 129e  4/5  GOODT
-            sta calres,x                    ; 12a1  5
-            inx                             ; 12a4  2
-            iny                             ; 12a5  2
-            cpy #$09                        ; 12a6  2
-            bne cv1                         ; 12a8  2/3
-            ldy zidx                        ; 12aa  4
-            ldx zres,y                      ; 12ad  4/5
-            lda $02a9                       ; 12b0  4    LAGE
-            sta reslage,x                   ; 12b3  5
-            pla                             ; 12b6  4
-            sta resgute,x                   ; 12b7  5
-            rts                             ; 12ba  6
+calsave     pha                             ; 129c  3
+            ldy zidx                        ; 129d  4
+            ldx zres,y                      ; 12a0  4/5
+            ldy #$00                        ; 12a3  2
+cv1         lda $02e3,y                     ; 12a5  4/5  GOODT
+            sta calres,x                    ; 12a8  5
+            inx                             ; 12ab  2
+            iny                             ; 12ac  2
+            cpy #$09                        ; 12ad  2
+            bne cv1                         ; 12af  2/3
+            ldy zidx                        ; 12b1  4
+            ldx zres,y                      ; 12b4  4/5
+            lda $02a9                       ; 12b7  4    LAGE
+            sta reslage,x                   ; 12ba  5
+            pla                             ; 12bd  4
+            sta resgute,x                   ; 12be  5
+            rts                             ; 12c1  6
 zres        .byte $00, $0b, $16, $21
 calres      .byte $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff
 reslage     .byte $ff
 resgute     .fill 34, $ff
 
 ; --- nach dem Lauf: Abgleich aller Zonen als Tabelle
-caltab      ldx #$08                        ; 12eb  2
-            ldy #$00                        ; 12ed  2
-            jsr at                          ; 12ef  6
-            lda #<t_tab                     ; 12f2  2
-            ldy #>t_tab                     ; 12f4  2
-            jsr print                       ; 12f6  6
-            jsr unlink                      ; 12f9  6
-            lda #$00                        ; 12fc  2
-            sta tzone                       ; 12fe  4
-tz1         ldy tzone                       ; 1301  4
-            ldx zres,y                      ; 1304  4/5
-            stx tpos                        ; 1307  4
-            lda resgute,x                   ; 130a  4/5
-            cmp #$ff                        ; 130d  2
-            bne tz2                         ; 130f  2/3
-            jmp tz9                         ; 1311  3
-tz2         clc                             ; 1314  2
-            tya                             ; 1315  2
-            adc #$0a                        ; 1316  2
-            tax                             ; 1318  2
-            ldy #$06                        ; 1319  2
-            jsr at                          ; 131b  6
-            lda #$00                        ; 131e  2
-            sta tlage                       ; 1320  4
-tl1         clc                             ; 1323  2
-            lda tpos                        ; 1324  4
-            adc tlage                       ; 1327  4
-            tay                             ; 132a  2
-            lda calres,y                    ; 132b  4/5
-            sta tgood                       ; 132e  4
-            ldx tpos                        ; 1331  4
-            lda reslage,x                   ; 1334  4/5
-            cmp tlage                       ; 1337  4
-            beq tl2                         ; 133a  2/3
-            lda #$20                        ; 133c  2
-            jsr out                         ; 133e  6
-            lda #$9a                        ; 1341  2
-            ldx tgood                       ; 1343  4
-            beq tl3                         ; 1346  2/3
-            lda #$99                        ; 1348  2
-            bne tl3                         ; 134a  2/3
-tl2         lda #$05                        ; 134c  2
-            jsr out                         ; 134e  6
-            lda #$5b                        ; 1351  2
-tl3         jsr out                         ; 1353  6
-            lda #$58                        ; 1356  2
-            ldx tgood                       ; 1358  4
-            beq tl4                         ; 135b  2/3
-            lda #$ba                        ; 135d  2
-tl4         jsr out                         ; 135f  6
-            ldx tpos                        ; 1362  4
-            lda reslage,x                   ; 1365  4/5
-            cmp tlage                       ; 1368  4
-            beq tl5                         ; 136b  2/3
-            lda #$20                        ; 136d  2
-            bne tl6                         ; 136f  2/3
-tl5         lda #$5d                        ; 1371  2
-tl6         jsr out                         ; 1373  6
-            inc tlage                       ; 1376  6
-            lda tlage                       ; 1379  4
-            cmp #$09                        ; 137c  2
-            bne tl1                         ; 137e  2/3
-            ldx tpos                        ; 1380  4
-            lda resgute,x                   ; 1383  4/5
-            beq tv0                         ; 1386  2/3
-            cmp #$03                        ; 1388  2
-            bcs tv3                         ; 138a  2/3
-            lda #<t_vknapp                  ; 138c  2
-            ldy #>t_vknapp                  ; 138e  2
-            jsr print                       ; 1390  6
-            jmp tz9                         ; 1393  3
-tv3         lda #<t_vgut                    ; 1396  2
-            ldy #>t_vgut                    ; 1398  2
-            jsr print                       ; 139a  6
-            jmp tz9                         ; 139d  3
-tv0         lda #<t_vfehler                 ; 13a0  2
-            ldy #>t_vfehler                 ; 13a2  2
-            jsr print                       ; 13a4  6
-tz9         inc tzone                       ; 13a7  6
-            lda tzone                       ; 13aa  4
-            cmp #$04                        ; 13ad  2
-            beq tz0                         ; 13af  2/3
-            jmp tz1                         ; 13b1  3
-tz0         rts                             ; 13b4  6
+caltab      ldx #$08                        ; 12f2  2
+            ldy #$00                        ; 12f4  2
+            jsr at                          ; 12f6  6
+            lda #<t_tab                     ; 12f9  2
+            ldy #>t_tab                     ; 12fb  2
+            jsr print                       ; 12fd  6
+            jsr unlink                      ; 1300  6
+            lda #$00                        ; 1303  2
+            sta tzone                       ; 1305  4
+tz1         ldy tzone                       ; 1308  4
+            ldx zres,y                      ; 130b  4/5
+            stx tpos                        ; 130e  4
+            lda resgute,x                   ; 1311  4/5
+            cmp #$ff                        ; 1314  2
+            bne tz2                         ; 1316  2/3
+            jmp tz9                         ; 1318  3
+tz2         clc                             ; 131b  2
+            tya                             ; 131c  2
+            adc #$0a                        ; 131d  2
+            tax                             ; 131f  2
+            ldy #$06                        ; 1320  2
+            jsr at                          ; 1322  6
+            lda #$00                        ; 1325  2
+            sta tlage                       ; 1327  4
+tl1         clc                             ; 132a  2
+            lda tpos                        ; 132b  4
+            adc tlage                       ; 132e  4
+            tay                             ; 1331  2
+            lda calres,y                    ; 1332  4/5
+            sta tgood                       ; 1335  4
+            ldx tpos                        ; 1338  4
+            lda reslage,x                   ; 133b  4/5
+            cmp tlage                       ; 133e  4
+            beq tl2                         ; 1341  2/3
+            lda #$20                        ; 1343  2
+            jsr out                         ; 1345  6
+            lda #$9a                        ; 1348  2
+            ldx tgood                       ; 134a  4
+            beq tl3                         ; 134d  2/3
+            lda #$99                        ; 134f  2
+            bne tl3                         ; 1351  2/3
+tl2         lda #$05                        ; 1353  2
+            jsr out                         ; 1355  6
+            lda #$5b                        ; 1358  2
+tl3         jsr out                         ; 135a  6
+            lda #$58                        ; 135d  2
+            ldx tgood                       ; 135f  4
+            beq tl4                         ; 1362  2/3
+            lda #$ba                        ; 1364  2
+tl4         jsr out                         ; 1366  6
+            ldx tpos                        ; 1369  4
+            lda reslage,x                   ; 136c  4/5
+            cmp tlage                       ; 136f  4
+            beq tl5                         ; 1372  2/3
+            lda #$20                        ; 1374  2
+            bne tl6                         ; 1376  2/3
+tl5         lda #$5d                        ; 1378  2
+tl6         jsr out                         ; 137a  6
+            inc tlage                       ; 137d  6
+            lda tlage                       ; 1380  4
+            cmp #$09                        ; 1383  2
+            bne tl1                         ; 1385  2/3
+            ldx tpos                        ; 1387  4
+            lda resgute,x                   ; 138a  4/5
+            beq tv0                         ; 138d  2/3
+            cmp #$03                        ; 138f  2
+            bcs tv3                         ; 1391  2/3
+            lda #<t_vknapp                  ; 1393  2
+            ldy #>t_vknapp                  ; 1395  2
+            jsr print                       ; 1397  6
+            jmp tz9                         ; 139a  3
+tv3         lda #<t_vgut                    ; 139d  2
+            ldy #>t_vgut                    ; 139f  2
+            jsr print                       ; 13a1  6
+            jmp tz9                         ; 13a4  3
+tv0         lda #<t_vfehler                 ; 13a7  2
+            ldy #>t_vfehler                 ; 13a9  2
+            jsr print                       ; 13ab  6
+tz9         inc tzone                       ; 13ae  6
+            lda tzone                       ; 13b1  4
+            cmp #$04                        ; 13b4  2
+            beq tz0                         ; 13b6  2/3
+            jmp tz1                         ; 13b8  3
+tz0         rts                             ; 13bb  6
 tzone       .byte $00
 tpos        .byte $00
 tlage       .byte $00
 tgood       .byte $00
-getmod      lda #$15                        ; 13b9  2
-            sta $03                         ; 13bb  3
-            lda #$45                        ; 13bd  2
-            ldx #$e0                        ; 13bf  2
-            jmp pages                       ; 13c1  3
+getmod      lda #$15                        ; 13c0  2
+            sta $03                         ; 13c2  3
+            lda #$45                        ; 13c4  2
+            ldx #$e0                        ; 13c6  2
+            jmp pages                       ; 13c8  3
 
 ; --- Sender bauen und abgleichen; A = 0 oder Fehler
-calib       lda #$ff                        ; 13c4  2
-            sta $02b2                       ; 13c6  4    CALZ
-            jsr getmod                      ; 13c9  6
-            jsr gen                         ; 13cc  6
-            lda #$02                        ; 13cf  2
-            sta nenc                        ; 13d1  4
-            lda #testraw                    ; 13d4  2
-            jsr encode                      ; 13d6  6
-            jsr $4500                       ; 13d9  6
-            bne ca9                         ; 13dc  2/3
-            ldx zidx                        ; 13de  4
-            stx $02b2                       ; 13e1  4    CALZ
-            lda #$00                        ; 13e4  2
-ca9         rts                             ; 13e6  6
+calib       lda #$ff                        ; 13cb  2
+            sta $02b2                       ; 13cd  4    CALZ
+            jsr getmod                      ; 13d0  6
+            jsr gen                         ; 13d3  6
+            lda #$02                        ; 13d6  2
+            sta nenc                        ; 13d8  4
+            lda #testraw                    ; 13db  2
+            jsr encode                      ; 13dd  6
+            jsr $4500                       ; 13e0  6
+            bne ca9                         ; 13e3  2/3
+            ldx zidx                        ; 13e5  4
+            stx $02b2                       ; 13e8  4    CALZ
+            lda #$00                        ; 13eb  2
+ca9         rts                             ; 13ed  6
 
 ; --- Spur lesen, so oft wie eingestellt; Carry = Fehler, RDERR = 1: schon das Laufwerk antwortet nicht
-doread      lda #$01                        ; 13e7  2
-            sta $02ae                       ; 13e9  4    TRY
-dr1         lda #$00                        ; 13ec  2
-            jsr step                        ; 13ee  6
-            lda #$00                        ; 13f1  2
-            sta $0e                         ; 13f3  3
-            jsr rdtrk                       ; 13f5  6
-            bcs dr2                         ; 13f8  2/3
-            jsr done                        ; 13fa  6
-            clc                             ; 13fd  2
-            rts                             ; 13fe  6
-dr2         lda #$0d                        ; 13ff  2
-            jsr out                         ; 1401  6
-            lda $02b3                       ; 1404  4    RDERR
-            bne dr3                         ; 1407  2/3
-            lda $02ae                       ; 1409  4    TRY
-            cmp $02ad                       ; 140c  4    VERS
-            bcs dr3                         ; 140f  2/3
-            inc $02ae                       ; 1411  6    TRY
-            jsr clrstep                     ; 1414  6
-            jmp dr1                         ; 1417  3
-dr3         sec                             ; 141a  2
-            rts                             ; 141b  6
-doenc       lda #$01                        ; 141c  2
-            sta $02ae                       ; 141e  4    TRY
-            lda #$01                        ; 1421  2
-            jsr step                        ; 1423  6
-            lda #<t_gcr                     ; 1426  2
-            ldy #>t_gcr                     ; 1428  2
-            jsr print                       ; 142a  6
-            lda zsect                       ; 142d  4
-            sta nenc                        ; 1430  4
-            lda #$45                        ; 1433  2
-            jsr encode                      ; 1435  6
-            jmp done                        ; 1438  3
+doread      lda #$01                        ; 13ee  2
+            sta $02ae                       ; 13f0  4    TRY
+dr1         lda #$00                        ; 13f3  2
+            jsr step                        ; 13f5  6
+            lda #$00                        ; 13f8  2
+            sta $0e                         ; 13fa  3
+            jsr rdtrk                       ; 13fc  6
+            bcs dr2                         ; 13ff  2/3
+            jsr done                        ; 1401  6
+            clc                             ; 1404  2
+            rts                             ; 1405  6
+dr2         lda #$0d                        ; 1406  2
+            jsr out                         ; 1408  6
+            lda $02b3                       ; 140b  4    RDERR
+            bne dr3                         ; 140e  2/3
+            lda $02ae                       ; 1410  4    TRY
+            cmp $02ad                       ; 1413  4    VERS
+            bcs dr3                         ; 1416  2/3
+            inc $02ae                       ; 1418  6    TRY
+            jsr clrstep                     ; 141b  6
+            jmp dr1                         ; 141e  3
+dr3         sec                             ; 1421  2
+            rts                             ; 1422  6
+doenc       lda #$01                        ; 1423  2
+            sta $02ae                       ; 1425  4    TRY
+            lda #$01                        ; 1428  2
+            jsr step                        ; 142a  6
+            lda #<t_gcr                     ; 142d  2
+            ldy #>t_gcr                     ; 142f  2
+            jsr print                       ; 1431  6
+            lda zsect                       ; 1434  4
+            sta nenc                        ; 1437  4
+            lda #$45                        ; 143a  2
+            jsr encode                      ; 143c  6
+            jmp done                        ; 143f  3
 
 ; --- schreiben und pruefen, bis es klappt oder die Versuche verbraucht sind; A = Ergebnis
-wloop       lda #$01                        ; 143b  2
-            sta $02ae                       ; 143d  4    TRY
-wl1         jsr dowrite                     ; 1440  6
-            cmp #$01                        ; 1443  2
-            beq wl9                         ; 1445  2/3
-            pha                             ; 1447  3
-            cmp #$03                        ; 1448  2
-            beq wl2                         ; 144a  2/3
-            sta $02b4                       ; 144c  4    DIRTY
-wl2         jsr errmsg                      ; 144f  6
-            jsr pause                       ; 1452  6
-            pla                             ; 1455  4
-            cmp #$03                        ; 1456  2
-            beq wl9                         ; 1458  2/3
-            ldx $02ae                       ; 145a  4    TRY
-            cpx $02ad                       ; 145d  4    VERS
-            bcs wl9                         ; 1460  2/3
-            inc $02ae                       ; 1462  6    TRY
-            jsr clrw                        ; 1465  6
-            jmp wl1                         ; 1468  3
-wl9         rts                             ; 146b  6
+wloop       lda #$01                        ; 1442  2
+            sta $02ae                       ; 1444  4    TRY
+wl1         jsr dowrite                     ; 1447  6
+            cmp #$01                        ; 144a  2
+            beq wl9                         ; 144c  2/3
+            pha                             ; 144e  3
+            cmp #$03                        ; 144f  2
+            beq wl2                         ; 1451  2/3
+            sta $02b4                       ; 1453  4    DIRTY
+wl2         jsr errmsg                      ; 1456  6
+            jsr pause                       ; 1459  6
+            pla                             ; 145c  4
+            cmp #$03                        ; 145d  2
+            beq wl9                         ; 145f  2/3
+            ldx $02ae                       ; 1461  4    TRY
+            cpx $02ad                       ; 1464  4    VERS
+            bcs wl9                         ; 1467  2/3
+            inc $02ae                       ; 1469  6    TRY
+            jsr clrw                        ; 146c  6
+            jmp wl1                         ; 146f  3
+wl9         rts                             ; 1472  6
 
 ; --- Meldung zum Fehler in A
-errmsg      pha                             ; 146c  3
-            ldx #$16                        ; 146d  2
-            ldy #$00                        ; 146f  2
-            jsr at                          ; 1471  6
-            pla                             ; 1474  4
-            cmp #$02                        ; 1475  2
-            bne er_2                        ; 1477  2/3
-            lda #<t_etimeout                ; 1479  2
-            ldy #>t_etimeout                ; 147b  2
-            jsr print                       ; 147d  6
-            rts                             ; 1480  6
-er_2        cmp #$03                        ; 1481  2
-            bne er_3                        ; 1483  2/3
-            lda #<t_edisk                   ; 1485  2
-            ldy #>t_edisk                   ; 1487  2
-            jsr print                       ; 1489  6
-            rts                             ; 148c  6
-er_3        cmp #$05                        ; 148d  2
-            bne er_5                        ; 148f  2/3
-            lda #<t_egeos                   ; 1491  2
-            ldy #>t_egeos                   ; 1493  2
-            jsr print                       ; 1495  6
-            rts                             ; 1498  6
-er_5        cmp #$04                        ; 1499  2
-            bne er_4                        ; 149b  2/3
-            lda #<t_esource                 ; 149d  2
-            ldy #>t_esource                 ; 149f  2
-            jsr print                       ; 14a1  6
-            rts                             ; 14a4  6
-er_4        cmp #$08                        ; 14a5  2
-            bne er_8                        ; 14a7  2/3
-            lda #<t_ecal                    ; 14a9  2
-            ldy #>t_ecal                    ; 14ab  2
-            jsr print                       ; 14ad  6
-            rts                             ; 14b0  6
-er_8        lda #<t_edata                   ; 14b1  2
-            ldy #>t_edata                   ; 14b3  2
-            jsr print                       ; 14b5  6
-            rts                             ; 14b8  6
+errmsg      pha                             ; 1473  3
+            ldx #$16                        ; 1474  2
+            ldy #$00                        ; 1476  2
+            jsr at                          ; 1478  6
+            pla                             ; 147b  4
+            cmp #$02                        ; 147c  2
+            bne er_2                        ; 147e  2/3
+            lda #<t_etimeout                ; 1480  2
+            ldy #>t_etimeout                ; 1482  2
+            jsr print                       ; 1484  6
+            rts                             ; 1487  6
+er_2        cmp #$03                        ; 1488  2
+            bne er_3                        ; 148a  2/3
+            lda #<t_edisk                   ; 148c  2
+            ldy #>t_edisk                   ; 148e  2
+            jsr print                       ; 1490  6
+            rts                             ; 1493  6
+er_3        cmp #$05                        ; 1494  2
+            bne er_5                        ; 1496  2/3
+            lda #<t_egeos                   ; 1498  2
+            ldy #>t_egeos                   ; 149a  2
+            jsr print                       ; 149c  6
+            rts                             ; 149f  6
+er_5        cmp #$04                        ; 14a0  2
+            bne er_4                        ; 14a2  2/3
+            lda #<t_esource                 ; 14a4  2
+            ldy #>t_esource                 ; 14a6  2
+            jsr print                       ; 14a8  6
+            rts                             ; 14ab  6
+er_4        cmp #$08                        ; 14ac  2
+            bne er_8                        ; 14ae  2/3
+            lda #<t_ecal                    ; 14b0  2
+            ldy #>t_ecal                    ; 14b2  2
+            jsr print                       ; 14b4  6
+            rts                             ; 14b7  6
+er_8        lda #<t_edata                   ; 14b8  2
+            ldy #>t_edata                   ; 14ba  2
+            jsr print                       ; 14bc  6
+            rts                             ; 14bf  6
 ; ================================================================ Menue
-main        lda moved                       ; 14b9  4    Abgleich und Texte sichern, RAW wird ueberschrieben
-            bne mv                          ; 14bc  2/3
-            inc moved                       ; 14be  6
-            lda #$20                        ; 14c1  2
-            sta $03                         ; 14c3  3
-            lda #$e0                        ; 14c5  2
-            ldx #$45                        ; 14c7  2
-            jsr pages                       ; 14c9  6
-            lda #$10                        ; 14cc  2
-            sta $03                         ; 14ce  3
-            lda #$d0                        ; 14d0  2
-            ldx #packsrc                    ; 14d2  2
-            jsr pages                       ; 14d4  6
-mv          lda #$03                        ; 14d7  2
-            sta $02ad                       ; 14d9  4    VERS
-            lda #$01                        ; 14dc  2
-            sta $02ab                       ; 14de  4    CURS
-            lda #$00                        ; 14e1  2
-            ldx #$22                        ; 14e3  2
-mv1         sta $0340,x                     ; 14e5  5    SEL
-            dex                             ; 14e8  2
-            bpl mv1                         ; 14e9  2/3
-menu        lda #$00                        ; 14eb  2
-            sta $02b5                       ; 14ed  4    STOPREQ
-            sta $02ba                       ; 14f0  4    LFAIL
-            lda #<t_clr                     ; 14f3  2
-            ldy #>t_clr                     ; 14f5  2
-            jsr print                       ; 14f7  6
-me1         lda #<t_menu                    ; 14fa  2
-            ldy #>t_menu                    ; 14fc  2
+main        lda moved                       ; 14c0  4    Abgleich und Texte sichern, RAW wird ueberschrieben
+            bne mv                          ; 14c3  2/3
+            inc moved                       ; 14c5  6
+            lda #$20                        ; 14c8  2
+            sta $03                         ; 14ca  3
+            lda #$e0                        ; 14cc  2
+            ldx #$45                        ; 14ce  2
+            jsr pages                       ; 14d0  6
+            lda #$10                        ; 14d3  2
+            sta $03                         ; 14d5  3
+            lda #$d0                        ; 14d7  2
+            ldx #packsrc                    ; 14d9  2
+            jsr pages                       ; 14db  6
+mv          lda #$03                        ; 14de  2
+            sta $02ad                       ; 14e0  4    VERS
+            lda #$01                        ; 14e3  2
+            sta $02ab                       ; 14e5  4    CURS
+            lda #$00                        ; 14e8  2
+            ldx #$22                        ; 14ea  2
+mv1         sta $0340,x                     ; 14ec  5    SEL
+            dex                             ; 14ef  2
+            bpl mv1                         ; 14f0  2/3
+menu        lda #$00                        ; 14f2  2
+            sta $02b5                       ; 14f4  4    STOPREQ
+            sta $02ba                       ; 14f7  4    LFAIL
+            lda #<t_clr                     ; 14fa  2
+            ldy #>t_clr                     ; 14fc  2
             jsr print                       ; 14fe  6
-            ldx $02ad                       ; 1501  4    VERS
-            jsr num                         ; 1504  6
-            lda #<t_menu2                   ; 1507  2
-            ldy #>t_menu2                   ; 1509  2
-            jsr print                       ; 150b  6
-            lda #$04                        ; 150e  2
-            jsr key                         ; 1510  6
-            bcc me2                         ; 1513  2/3
-            lda #<t_stop                    ; 1515  2
-            ldy #>t_stop                    ; 1517  2
-            jsr print                       ; 1519  6
-            lda #$07                        ; 151c  2
-            sta $02                         ; 151e  3
-            rts                             ; 1520  6
-me2         cmp #$85                        ; 1521  2
-            bne me3                         ; 1523  2/3
-            lda #$05                        ; 1525  2
-            ldx #$22                        ; 1527  2
-me7         sta $02c0,x                     ; 1529  5    RESULT
-            dex                             ; 152c  2
-            bpl me7                         ; 152d  2/3
-            lda #$00                        ; 152f  2
-            sta $02d4                       ; 1531  4
-            jmp batch                       ; 1534  3
-me3         cmp #$86                        ; 1537  2
-            bne me4                         ; 1539  2/3
-            lda #$00                        ; 153b  2
-            ldx #$22                        ; 153d  2
-me6         sta $02c0,x                     ; 153f  5    RESULT
-            dex                             ; 1542  2
-            bpl me6                         ; 1543  2/3
-            jmp batch                       ; 1545  3
-me4         cmp #$87                        ; 1548  2
-            beq range                       ; 154a  2/3
-            cmp #$88                        ; 154c  2
-            bne me1                         ; 154e  2/4
-            ldx $02ad                       ; 1550  4    VERS
-            inx                             ; 1553  2
-            cpx #$0a                        ; 1554  2
-            bne me5                         ; 1556  2/3
-            ldx #$01                        ; 1558  2
-me5         stx $02ad                       ; 155a  4    VERS
-            jmp me1                         ; 155d  3
+me1         lda #<t_menu                    ; 1501  2
+            ldy #>t_menu                    ; 1503  2
+            jsr print                       ; 1505  6
+            ldx $02ad                       ; 1508  4    VERS
+            jsr num                         ; 150b  6
+            lda #<t_menu2                   ; 150e  2
+            ldy #>t_menu2                   ; 1510  2
+            jsr print                       ; 1512  6
+            lda #$04                        ; 1515  2
+            jsr key                         ; 1517  6
+            bcc me2                         ; 151a  2/3
+            jsr ki1                         ; 151c  6
+            lda #<t_stop                    ; 151f  2
+            ldy #>t_stop                    ; 1521  2
+            jsr print                       ; 1523  6
+            lda #$07                        ; 1526  2
+            sta $02                         ; 1528  3
+            rts                             ; 152a  6
+me2         cmp #$85                        ; 152b  2
+            bne me3                         ; 152d  2/3
+            lda #$05                        ; 152f  2
+            ldx #$22                        ; 1531  2
+me7         sta $02c0,x                     ; 1533  5    RESULT
+            dex                             ; 1536  2
+            bpl me7                         ; 1537  2/3
+            lda #$00                        ; 1539  2
+            sta $02d4                       ; 153b  4
+            jmp batch                       ; 153e  3
+me3         cmp #$86                        ; 1541  2
+            bne me4                         ; 1543  2/3
+            lda #$00                        ; 1545  2
+            ldx #$22                        ; 1547  2
+me6         sta $02c0,x                     ; 1549  5    RESULT
+            dex                             ; 154c  2
+            bpl me6                         ; 154d  2/3
+            jmp batch                       ; 154f  3
+me4         cmp #$87                        ; 1552  2
+            beq range                       ; 1554  2/3
+            cmp #$88                        ; 1556  2
+            bne me1                         ; 1558  2/3
+            ldx $02ad                       ; 155a  4    VERS
+            inx                             ; 155d  2
+            cpx #$0a                        ; 155e  2
+            bne me5                         ; 1560  2/3
+            ldx #$01                        ; 1562  2
+me5         stx $02ad                       ; 1564  4    VERS
+            jmp me1                         ; 1567  3
 
 ; --- Spuren selbst waehlen: Karte wie im Lauf, Cursortasten wandern, die Leertaste schaltet um. Das Feld unter dem Cursor blinkt (blink)
-range       lda #<t_clr                     ; 1560  2
-            ldy #>t_clr                     ; 1562  2
-            jsr print                       ; 1564  6
-            lda #<t_frame                   ; 1567  2
-            ldy #>t_frame                   ; 1569  2
-            jsr print                       ; 156b  6
-            lda #<t_wtitel                  ; 156e  2
-            ldy #>t_wtitel                  ; 1570  2
-            jsr print                       ; 1572  6
-            lda #<t_karte                   ; 1575  2
-            ldy #>t_karte                   ; 1577  2
-            jsr print                       ; 1579  6
-            lda #<t_wahl                    ; 157c  2
-            ldy #>t_wahl                    ; 157e  2
-            jsr print                       ; 1580  6
-            jsr unlink                      ; 1583  6
-            lda #$00                        ; 1586  2
-            sta $c6                         ; 1588  3
-            lda #$06                        ; 158a  2
-            sta msel                        ; 158c  4
-            lda #$dc                        ; 158f  2
-            sta $02b8                       ; 1591  4    DUR
-            lda #$05                        ; 1594  2
-            sta $02b9                       ; 1596  4
-ra1         ldx #$23                        ; 1599  2
-ra2         ldy #$05                        ; 159b  2
-            lda $033f,x                     ; 159d  4/5
-            beq ra3                         ; 15a0  2/3
-            ldy #$00                        ; 15a2  2
-ra3         tya                             ; 15a4  2    die Auswahl wird gleich zur Aufgabenliste
-            sta $02bf,x                     ; 15a5  5
-            dex                             ; 15a8  2
-            bne ra2                         ; 15a9  2/3
-            lda $02ab                       ; 15ab  4    CURS
-            sta $02a8                       ; 15ae  4    SPUR
-            jsr map                         ; 15b1  6
-            lda #$20                        ; 15b4  2
-            ldx #$19                        ; 15b6  2
-wi5558      sta $0575,x                     ; 15b8  5
-            sta $05ed,x                     ; 15bb  5
-            sta $0665,x                     ; 15be  5
-            sta $068d,x                     ; 15c1  5
-            dex                             ; 15c4  2
-            bne wi5558                      ; 15c5  2/3
-            ldx #$08                        ; 15c7  2
-            ldy #$01                        ; 15c9  2
-            jsr at                          ; 15cb  6
-            lda #<t_spur                    ; 15ce  2
-            ldy #>t_spur                    ; 15d0  2
-            jsr print                       ; 15d2  6
-            ldx $02a8                       ; 15d5  4    SPUR
-            jsr num                         ; 15d8  6
-            lda #<t_gap                     ; 15db  2
-            ldy #>t_gap                     ; 15dd  2
-            jsr print                       ; 15df  6
-            ldx $02ab                       ; 15e2  4    CURS
-            lda mzone,x                     ; 15e5  4/5
-            sta wzone                       ; 15e8  4
-            ldx #$0a                        ; 15eb  2
-            ldy #$0e                        ; 15ed  2
-            jsr at                          ; 15ef  6
-            ldx wzone                       ; 15f2  4
-            jsr num                         ; 15f5  6
-            ldx #$0b                        ; 15f8  2
-            ldy #$0e                        ; 15fa  2
-            jsr at                          ; 15fc  6
-            ldy wzone                       ; 15ff  4
-            lda wsect-1,y                   ; 1602  4/5
-            tax                             ; 1605  2
-            jsr num                         ; 1606  6
-            lda #<t_wsect                   ; 1609  2
-            ldy #>t_wsect                   ; 160b  2
-            jsr print                       ; 160d  6
-            ldy wzone                       ; 1610  4
-            lda zslot-1,y                   ; 1613  4/5
-            tax                             ; 1616  2
-            jsr num                         ; 1617  6
-            lda #<t_wtakt                   ; 161a  2
-            ldy #>t_wtakt                   ; 161c  2
-            jsr print                       ; 161e  6
-            ldx #$0f                        ; 1621  2
-            ldy #$0e                        ; 1623  2
-            jsr at                          ; 1625  6
-            lda #<t_wspur                   ; 1628  2
-            ldy #>t_wspur                   ; 162a  2
-            jsr print                       ; 162c  6
-            ldx $02a8                       ; 162f  4    SPUR
-            jsr num                         ; 1632  6
-            ldx #$09                        ; 1635  2
-            ldy #$0e                        ; 1637  2
-            jsr at                          ; 1639  6
-            ldx $02ab                       ; 163c  4    CURS
-            lda $033f,x                     ; 163f  4/5
-            bne rw1                         ; 1642  2/3
-            lda #<t_wnein                   ; 1644  2
-            ldy #>t_wnein                   ; 1646  2
-            jsr print                       ; 1648  6
-            jsr wtaste                      ; 164b  6
-            lda #<t_wan                     ; 164e  2
-            ldy #>t_wan                     ; 1650  2
+range       lda #<t_clr                     ; 156a  2
+            ldy #>t_clr                     ; 156c  2
+            jsr print                       ; 156e  6
+            lda #<t_frame                   ; 1571  2
+            ldy #>t_frame                   ; 1573  2
+            jsr print                       ; 1575  6
+            lda #<t_wtitel                  ; 1578  2
+            ldy #>t_wtitel                  ; 157a  2
+            jsr print                       ; 157c  6
+            lda #<t_karte                   ; 157f  2
+            ldy #>t_karte                   ; 1581  2
+            jsr print                       ; 1583  6
+            lda #<t_wahl                    ; 1586  2
+            ldy #>t_wahl                    ; 1588  2
+            jsr print                       ; 158a  6
+            jsr unlink                      ; 158d  6
+            lda #$00                        ; 1590  2
+            sta $c6                         ; 1592  3
+            lda #$06                        ; 1594  2
+            sta msel                        ; 1596  4
+            lda #$dc                        ; 1599  2
+            sta $02b8                       ; 159b  4    DUR
+            lda #$05                        ; 159e  2
+            sta $02b9                       ; 15a0  4
+ra1         ldx #$23                        ; 15a3  2
+ra2         ldy #$05                        ; 15a5  2
+            lda $033f,x                     ; 15a7  4/5
+            beq ra3                         ; 15aa  2/3
+            ldy #$00                        ; 15ac  2
+ra3         tya                             ; 15ae  2    die Auswahl wird gleich zur Aufgabenliste
+            sta $02bf,x                     ; 15af  5
+            dex                             ; 15b2  2
+            bne ra2                         ; 15b3  2/3
+            lda $02ab                       ; 15b5  4    CURS
+            sta $02a8                       ; 15b8  4    SPUR
+            jsr map                         ; 15bb  6
+            lda #$20                        ; 15be  2
+            ldx #$19                        ; 15c0  2
+wi5568      sta $0575,x                     ; 15c2  5
+            sta $05ed,x                     ; 15c5  5
+            sta $0665,x                     ; 15c8  5
+            sta $068d,x                     ; 15cb  5
+            dex                             ; 15ce  2
+            bne wi5568                      ; 15cf  2/3
+            ldx #$08                        ; 15d1  2
+            ldy #$01                        ; 15d3  2
+            jsr at                          ; 15d5  6
+            lda #<t_spur                    ; 15d8  2
+            ldy #>t_spur                    ; 15da  2
+            jsr print                       ; 15dc  6
+            ldx $02a8                       ; 15df  4    SPUR
+            jsr num                         ; 15e2  6
+            lda #<t_gap                     ; 15e5  2
+            ldy #>t_gap                     ; 15e7  2
+            jsr print                       ; 15e9  6
+            ldx $02ab                       ; 15ec  4    CURS
+            lda mzone,x                     ; 15ef  4/5
+            sta wzone                       ; 15f2  4
+            ldx #$0a                        ; 15f5  2
+            ldy #$0e                        ; 15f7  2
+            jsr at                          ; 15f9  6
+            ldx wzone                       ; 15fc  4
+            jsr num                         ; 15ff  6
+            ldx #$0b                        ; 1602  2
+            ldy #$0e                        ; 1604  2
+            jsr at                          ; 1606  6
+            ldy wzone                       ; 1609  4
+            lda wsect-1,y                   ; 160c  4/5
+            tax                             ; 160f  2
+            jsr num                         ; 1610  6
+            lda #<t_wsect                   ; 1613  2
+            ldy #>t_wsect                   ; 1615  2
+            jsr print                       ; 1617  6
+            ldy wzone                       ; 161a  4
+            lda zslot-1,y                   ; 161d  4/5
+            tax                             ; 1620  2
+            jsr num                         ; 1621  6
+            lda #<t_wtakt                   ; 1624  2
+            ldy #>t_wtakt                   ; 1626  2
+            jsr print                       ; 1628  6
+            ldx #$0f                        ; 162b  2
+            ldy #$0e                        ; 162d  2
+            jsr at                          ; 162f  6
+            lda #<t_wspur                   ; 1632  2
+            ldy #>t_wspur                   ; 1634  2
+            jsr print                       ; 1636  6
+            ldx $02a8                       ; 1639  4    SPUR
+            jsr num                         ; 163c  6
+            ldx #$09                        ; 163f  2
+            ldy #$0e                        ; 1641  2
+            jsr at                          ; 1643  6
+            ldx $02ab                       ; 1646  4    CURS
+            lda $033f,x                     ; 1649  4/5
+            bne rw1                         ; 164c  2/3
+            lda #<t_wnein                   ; 164e  2
+            ldy #>t_wnein                   ; 1650  2
             jsr print                       ; 1652  6
-            jmp rw2                         ; 1655  3
-rw1         lda #<t_wja                     ; 1658  2
-            ldy #>t_wja                     ; 165a  2
+            jsr wtaste                      ; 1655  6
+            lda #<t_wan                     ; 1658  2
+            ldy #>t_wan                     ; 165a  2
             jsr print                       ; 165c  6
-            jsr wtaste                      ; 165f  6
-            lda #<t_waus                    ; 1662  2
-            ldy #>t_waus                    ; 1664  2
+            jmp rw2                         ; 165f  3
+rw1         lda #<t_wja                     ; 1662  2
+            ldy #>t_wja                     ; 1664  2
             jsr print                       ; 1666  6
-rw2         ldx #$0c                        ; 1669  2
-            ldy #$0e                        ; 166b  2
-            jsr at                          ; 166d  6
-            lda #$00                        ; 1670  2
-            jsr count                       ; 1672  6
-            jsr spuren                      ; 1675  6
-            lda anzahl                      ; 1678  4
-            bne rw3                         ; 167b  2/3
-            ldx #$10                        ; 167d  2
-            ldy #$0e                        ; 167f  2
-            jsr at                          ; 1681  6
-            lda #<t_wleer                   ; 1684  2
-            ldy #>t_wleer                   ; 1686  2
-            jsr print                       ; 1688  6
-            jmp ra5                         ; 168b  3
-rw3         lda #<t_ask2                    ; 168e  2
-            ldy #>t_ask2                    ; 1690  2
+            jsr wtaste                      ; 1669  6
+            lda #<t_waus                    ; 166c  2
+            ldy #>t_waus                    ; 166e  2
+            jsr print                       ; 1670  6
+rw2         ldx #$0c                        ; 1673  2
+            ldy #$0e                        ; 1675  2
+            jsr at                          ; 1677  6
+            lda #$00                        ; 167a  2
+            jsr count                       ; 167c  6
+            jsr spuren                      ; 167f  6
+            lda anzahl                      ; 1682  4
+            bne rw3                         ; 1685  2/3
+            ldx #$10                        ; 1687  2
+            ldy #$0e                        ; 1689  2
+            jsr at                          ; 168b  6
+            lda #<t_wleer                   ; 168e  2
+            ldy #>t_wleer                   ; 1690  2
             jsr print                       ; 1692  6
-            jsr minutes                     ; 1695  6
-            jsr num                         ; 1698  6
-            lda #<t_wmin                    ; 169b  2
-            ldy #>t_wmin                    ; 169d  2
-            jsr print                       ; 169f  6
-            ldx #$10                        ; 16a2  2
-            ldy #$0e                        ; 16a4  2
-            jsr at                          ; 16a6  6
-            lda #<t_wweiter                 ; 16a9  2
-            ldy #>t_wweiter                 ; 16ab  2
-            jsr print                       ; 16ad  6
-            ldx anzahl                      ; 16b0  4
-            jsr spuren                      ; 16b3  6
-ra5         lda #$05                        ; 16b6  2
-            jsr keynext                     ; 16b8  6
-            bcc ra6                         ; 16bb  2/3
-            jmp menu                        ; 16bd  3
-ra6         ldx $02ab                       ; 16c0  4    CURS
-            cmp #$0d                        ; 16c3  2
-            beq ra9                         ; 16c5  2/3
-            cmp #$20                        ; 16c7  2
-            bne ra7                         ; 16c9  2/3
-            lda $033f,x                     ; 16cb  4/5
-            eor #$01                        ; 16ce  2
-            sta $033f,x                     ; 16d0  5
-            jmp ra1                         ; 16d3  3
-ra7         cmp #$9d                        ; 16d6  2
-            beq ra8                         ; 16d8  2/3
-            inx                             ; 16da  2
-            cpx #$24                        ; 16db  2
-            bne rax                         ; 16dd  2/3
-            ldx #$01                        ; 16df  2
-            bne rax                         ; 16e1  2/3
-ra8         dex                             ; 16e3  2
-            bne rax                         ; 16e4  2/3
-            ldx #$23                        ; 16e6  2
-rax         stx $02ab                       ; 16e8  4    CURS
-            jmp ra1                         ; 16eb  3
-ra9         lda #$00                        ; 16ee  2    nichts gewaehlt: weiter warten
-            jsr count                       ; 16f0  6
-            beq ra5                         ; 16f3  2/3
-            jmp batch                       ; 16f5  3
+            jmp ra5                         ; 1695  3
+rw3         lda #<t_ask2                    ; 1698  2
+            ldy #>t_ask2                    ; 169a  2
+            jsr print                       ; 169c  6
+            jsr minutes                     ; 169f  6
+            jsr num                         ; 16a2  6
+            lda #<t_wmin                    ; 16a5  2
+            ldy #>t_wmin                    ; 16a7  2
+            jsr print                       ; 16a9  6
+            ldx #$10                        ; 16ac  2
+            ldy #$0e                        ; 16ae  2
+            jsr at                          ; 16b0  6
+            lda #<t_wweiter                 ; 16b3  2
+            ldy #>t_wweiter                 ; 16b5  2
+            jsr print                       ; 16b7  6
+            ldx anzahl                      ; 16ba  4
+            jsr spuren                      ; 16bd  6
+ra5         lda #$05                        ; 16c0  2
+            jsr keynext                     ; 16c2  6
+            bcc ra6                         ; 16c5  2/3
+            jmp menu                        ; 16c7  3
+ra6         ldx $02ab                       ; 16ca  4    CURS
+            cmp #$0d                        ; 16cd  2
+            beq ra9                         ; 16cf  2/3
+            cmp #$20                        ; 16d1  2
+            bne ra7                         ; 16d3  2/3
+            lda $033f,x                     ; 16d5  4/5
+            eor #$01                        ; 16d8  2
+            sta $033f,x                     ; 16da  5
+            jmp ra1                         ; 16dd  3
+ra7         cmp #$9d                        ; 16e0  2
+            beq ra8                         ; 16e2  2/3
+            inx                             ; 16e4  2
+            cpx #$24                        ; 16e5  2
+            bne rax                         ; 16e7  2/3
+            ldx #$01                        ; 16e9  2
+            bne rax                         ; 16eb  2/3
+ra8         dex                             ; 16ed  2
+            bne rax                         ; 16ee  2/3
+            ldx #$23                        ; 16f0  2
+rax         stx $02ab                       ; 16f2  4    CURS
+            jmp ra1                         ; 16f5  3
+ra9         lda #$00                        ; 16f8  2    nichts gewaehlt: weiter warten
+            jsr count                       ; 16fa  6
+            beq ra5                         ; 16fd  2/3
+            jmp batch                       ; 16ff  3
 ; hinter "Spur 21" in der Zeile der Leertaste
-wtaste      lda $02ab                       ; 16f8  4    CURS
-            cmp #$0a                        ; 16fb  2
-            ldy #$14                        ; 16fd  2
-            bcc wt1                         ; 16ff  2/3
-            iny                             ; 1701  2
-wt1         ldx #$0f                        ; 1702  2
-            jmp at                          ; 1704  3
+wtaste      lda $02ab                       ; 1702  4    CURS
+            cmp #$0a                        ; 1705  2
+            ldy #$14                        ; 1707  2
+            bcc wt1                         ; 1709  2/3
+            iny                             ; 170b  2
+wt1         ldx #$0f                        ; 170c  2
+            jmp at                          ; 170e  3
 wzone       .byte $00
 wsect       .byte $15, $13, $12, $11
 ; aus der Warteschleife keynext: Feld unter dem Cursor umschalten, etwa zweimal pro Sekunde
-blink       ldx $02ab                       ; 170c  4    CURS
-            ldy mcol,x                      ; 170f  4/5
-            lda $a2                         ; 1712  3
-            and #$10                        ; 1714  2
-            asl                             ; 1716  2
-            asl                             ; 1717  2
-            asl                             ; 1718  2
-            sta wzone                       ; 1719  4
-            lda $04c8,y                     ; 171c  4/5
-            ora #$80                        ; 171f  2
-            eor wzone                       ; 1721  4
-            sta $04c8,y                     ; 1724  5
-            rts                             ; 1727  6
-; Meldung zum Grund WHY; Carry = zu wenige gute Lagen. 0 = Laufwerk 8 fehlt ganz
-whymsg      lda $02ec                       ; 1728  4    WHY
-            cmp #$02                        ; 172b  2
-            beq wy1                         ; 172d  2/3
-            bcs wy2                         ; 172f  2/3
-            lda #<t_enoans                  ; 1731  2
-            ldy #>t_enoans                  ; 1733  2
-            jsr print                       ; 1735  6
-            clc                             ; 1738  2
-            rts                             ; 1739  6
-wy1         lda #<t_eclk                    ; 173a  2
-            ldy #>t_eclk                    ; 173c  2
-            jsr print                       ; 173e  6
-            clc                             ; 1741  2
-            rts                             ; 1742  6
-wy2         lda #<t_ecal                    ; 1743  2
-            ldy #>t_ecal                    ; 1745  2
-            jsr print                       ; 1747  6
-            sec                             ; 174a  2
+blink       ldx $02ab                       ; 1716  4    CURS
+            ldy mcol,x                      ; 1719  4/5
+            lda $a2                         ; 171c  3
+            and #$10                        ; 171e  2
+            asl                             ; 1720  2
+            asl                             ; 1721  2
+            asl                             ; 1722  2
+            sta wzone                       ; 1723  4
+            lda $04c8,y                     ; 1726  4/5
+            ora #$80                        ; 1729  2
+            eor wzone                       ; 172b  4
+            sta $04c8,y                     ; 172e  5
+            rts                             ; 1731  6
+; ebenso im Menue: Hinweis auf die KI blinkt, etwa einmal pro Sekunde. Nur die Farbe wechselt; ki1 = sichtbar
+kiblink     lda $a2                         ; 1732  3
+            and #$20                        ; 1734  2
+            bne ki1                         ; 1736  2/3
+            lda $d021                       ; 1738  4    VIC: Hintergrundfarbe
+            jmp ki2                         ; 173b  3
+ki1         lda #$07                        ; 173e  2
+ki2         ldx #$27                        ; 1740  2
+ki3         sta $db20,x                     ; 1742  5
+            sta $db48,x                     ; 1745  5
+            dex                             ; 1748  2
+            bpl ki3                         ; 1749  2/3
             rts                             ; 174b  6
+; Meldung zum Grund WHY; Carry = zu wenige gute Lagen. 0 = Laufwerk 8 fehlt ganz
+whymsg      lda $02ec                       ; 174c  4    WHY
+            cmp #$02                        ; 174f  2
+            beq wy1                         ; 1751  2/3
+            bcs wy2                         ; 1753  2/3
+            lda #<t_enoans                  ; 1755  2
+            ldy #>t_enoans                  ; 1757  2
+            jsr print                       ; 1759  6
+            clc                             ; 175c  2
+            rts                             ; 175d  6
+wy1         lda #<t_eclk                    ; 175e  2
+            ldy #>t_eclk                    ; 1760  2
+            jsr print                       ; 1762  6
+            clc                             ; 1765  2
+            rts                             ; 1766  6
+wy2         lda #<t_ecal                    ; 1767  2
+            ldy #>t_ecal                    ; 1769  2
+            jsr print                       ; 176b  6
+            sec                             ; 176e  2
+            rts                             ; 176f  6
 ; ================================================================ Batch-Lauf auf einer Diskette
-batch       lda #$00                        ; 174c  2
-            sta msel                        ; 174e  4
-            lda #$00                        ; 1751  2
-            sta $02b4                       ; 1753  4    DIRTY
-            lda #$ff                        ; 1756  2
-            sta $02b2                       ; 1758  4    CALZ
-            lda #$dc                        ; 175b  2
-            sta $02b8                       ; 175d  4    DUR
-            lda #$05                        ; 1760  2
-            sta $02b9                       ; 1762  4
-            lda #$01                        ; 1765  2
-            sta $02ae                       ; 1767  4    TRY
-            lda #$ff                        ; 176a  2    noch keine Zone gemessen
-            ldx #$2b                        ; 176c  2
-ba3         sta calres,x                    ; 176e  5
-            dex                             ; 1771  2
-            bpl ba3                         ; 1772  2/3
-            lda #$00                        ; 1774  2
-            jsr count                       ; 1776  6
-            stx chosen                      ; 1779  4
+batch       lda #$00                        ; 1770  2
+            sta msel                        ; 1772  4
+            lda #$00                        ; 1775  2
+            sta $02b4                       ; 1777  4    DIRTY
+            lda #$ff                        ; 177a  2
+            sta $02b2                       ; 177c  4    CALZ
+            lda #$dc                        ; 177f  2
+            sta $02b8                       ; 1781  4    DUR
+            lda #$05                        ; 1784  2
+            sta $02b9                       ; 1786  4
+            lda #$01                        ; 1789  2
+            sta $02ae                       ; 178b  4    TRY
+            lda #$ff                        ; 178e  2    noch keine Zone gemessen
+            ldx #$2b                        ; 1790  2
+ba3         sta calres,x                    ; 1792  5
+            dex                             ; 1795  2
+            bpl ba3                         ; 1796  2/3
+            lda #$00                        ; 1798  2
+            jsr count                       ; 179a  6
+            stx chosen                      ; 179d  4
 ; Laufwerkstest, noch ohne Diskette
-dt1         lda #<t_clr                     ; 177c  2
-            ldy #>t_clr                     ; 177e  2
-            jsr print                       ; 1780  6
-            lda #<t_head                    ; 1783  2
-            ldy #>t_head                    ; 1785  2
-            jsr print                       ; 1787  6
-            lda #<t_test                    ; 178a  2
-            ldy #>t_test                    ; 178c  2
-            jsr print                       ; 178e  6
-            jsr getmod                      ; 1791  6
-            jsr $4506                       ; 1794  6
-            beq dt2                         ; 1797  2/3
-            ldx #$04                        ; 1799  2
-            ldy #$00                        ; 179b  2
-            jsr at                          ; 179d  6
-            jsr $4503                       ; 17a0  6
-            ldx #$06                        ; 17a3  2
-            ldy #$00                        ; 17a5  2
-            jsr at                          ; 17a7  6
-            jsr whymsg                      ; 17aa  6
-            lda #<t_dhalt                   ; 17ad  2
-            ldy #>t_dhalt                   ; 17af  2
-            jsr print                       ; 17b1  6
-            lda #$08                        ; 17b4  2
-            jsr key                         ; 17b6  6
-            bcc dt1                         ; 17b9  2/3
-            jmp menu                        ; 17bb  3
-dt2         jsr done                        ; 17be  6
-            lda #<t_ask                     ; 17c1  2
-            ldy #>t_ask                     ; 17c3  2
-            jsr print                       ; 17c5  6
-            ldx chosen                      ; 17c8  4
-            jsr spuren                      ; 17cb  6
-            lda #<t_ask2                    ; 17ce  2
-            ldy #>t_ask2                    ; 17d0  2
-            jsr print                       ; 17d2  6
-            jsr minutes                     ; 17d5  6
-            jsr num                         ; 17d8  6
-            lda #<t_ask3                    ; 17db  2
-            ldy #>t_ask3                    ; 17dd  2
-            jsr print                       ; 17df  6
-            lda #$06                        ; 17e2  2
-            jsr key                         ; 17e4  6
-            bcc ba2                         ; 17e7  2/3
-            jmp menu                        ; 17e9  3
-ba2         lda #<t_clr                     ; 17ec  2
-            ldy #>t_clr                     ; 17ee  2
-            jsr print                       ; 17f0  6
-            lda #<t_frame                   ; 17f3  2
-            ldy #>t_frame                   ; 17f5  2
-            jsr print                       ; 17f7  6
-            ldx chosen                      ; 17fa  4
-            jsr spuren                      ; 17fd  6
-            lda #<t_karte                   ; 1800  2
-            ldy #>t_karte                   ; 1802  2
-            jsr print                       ; 1804  6
-            lda #<t_frame2                  ; 1807  2
-            ldy #>t_frame2                  ; 1809  2
-            jsr print                       ; 180b  6
-            jsr unlink                      ; 180e  6
-bl          lda $02b5                       ; 1811  4    STOPREQ
-            bne bl0                         ; 1814  2/3
-            jsr pick                        ; 1816  6
-            bcc bl1                         ; 1819  2/3
-bl0         jmp bend                        ; 181b  3
-bl1         lda $a2                         ; 181e  3
-            sta $02b6                       ; 1820  4    T0
-            lda $a1                         ; 1823  3
-            sta $02b7                       ; 1825  4
-            lda #$01                        ; 1828  2
-            sta $02ae                       ; 182a  4    TRY
-            lda #$00                        ; 182d  2
-            sta $02b4                       ; 182f  4    DIRTY
-            jsr map                         ; 1832  6
-            ldx #$15                        ; 1835  2
-            ldy #$00                        ; 1837  2
-            jsr at                          ; 1839  6
-            lda #<t_help                    ; 183c  2
-            ldy #>t_help                    ; 183e  2
-            jsr print                       ; 1840  6
-            jsr minutes                     ; 1843  6
-            jsr num                         ; 1846  6
-            lda #<t_minutes                 ; 1849  2
-            ldy #>t_minutes                 ; 184b  2
-            jsr print                       ; 184d  6
-            jsr clrstep                     ; 1850  6
-            jsr spurline                    ; 1853  6
-            jsr setzone                     ; 1856  6
-            lda $02b2                       ; 1859  4    CALZ
-            cmp zidx                        ; 185c  4
-            bne blm                         ; 185f  2/3
-            jmp bl3                         ; 1861  3
-blm         jsr clrcal                      ; 1864  6
-            jsr calhead                     ; 1867  6
-            lda #<t_calrun                  ; 186a  2
-            ldy #>t_calrun                  ; 186c  2
-            jsr print                       ; 186e  6
-            jsr calib                       ; 1871  6
-            bne bl6                         ; 1874  2/3
-calok       lda $02aa                       ; 1876  4    GUTE
-            jsr calsave                     ; 1879  6
-            jmp bl3                         ; 187c  3
-bl6         pha                             ; 187f  3
-            cmp #$08                        ; 1880  2
-            beq bl2                         ; 1882  2/3
-            pla                             ; 1884  4
-            jsr errmsg                      ; 1885  6
-            lda #$04                        ; 1888  2
-blh         jsr halt                        ; 188a  6
-            bcs bl0                         ; 188d  2/3
-            jmp bl                          ; 188f  3
-bl2         pla                             ; 1892  4
-            jsr clrcal                      ; 1893  6
-            jsr calhead                     ; 1896  6
-            ldx #$0d                        ; 1899  2    gemessener Takt des Laufwerks
-            ldy #$01                        ; 189b  2
-            jsr at                          ; 189d  6
-            jsr $4503                       ; 18a0  6
-            ldx #$16                        ; 18a3  2
-            ldy #$00                        ; 18a5  2
-            jsr at                          ; 18a7  6
-            jsr whymsg                      ; 18aa  6
-            bcc bl9                         ; 18ad  2/3
-            lda #$00                        ; 18af  2    nur hier sind die Lagen gemessen
-            jsr calsave                     ; 18b1  6
-            ldx #$09                        ; 18b4  2
-            ldy #$0e                        ; 18b6  2
-            jsr at                          ; 18b8  6
-            lda #<t_calbad                  ; 18bb  2
-            ldy #>t_calbad                  ; 18bd  2
-            jsr print                       ; 18bf  6
-            jsr cells2                      ; 18c2  6
-bl9         lda #$08                        ; 18c5  2
-            bne blh                         ; 18c7  2/3
-bl3         jsr thead                       ; 18c9  6
-            jsr doread                      ; 18cc  6
-            bcc bl5                         ; 18cf  2/3
-            lda $02b3                       ; 18d1  4    nur unlesbar: ueberspringen
-            beq bl4                         ; 18d4  2/3
-            lda #$04                        ; 18d6  2
-            jsr errmsg                      ; 18d8  6
-            lda #$04                        ; 18db  2
-            bne blh                         ; 18dd  2/3
-bl4         lda #$02                        ; 18df  2
-            bne bnext                       ; 18e1  2/3
-bl5         jsr doenc                       ; 18e3  6
-bw          jsr wloop                       ; 18e6  6
-            cmp #$01                        ; 18e9  2
-            bne bw1                         ; 18eb  2/4
-            lda #$01                        ; 18ed  2
-bnext       ldx $02a8                       ; 18ef  4    SPUR
-            sta $02bf,x                     ; 18f2  5
-            sec                             ; 18f5  2
-            lda $a2                         ; 18f6  3
-            sbc $02b6                       ; 18f8  4    T0
-            sta $02b8                       ; 18fb  4    DUR
-            lda $a1                         ; 18fe  3
-            sbc $02b7                       ; 1900  4
-            sta $02b9                       ; 1903  4
-            clc                             ; 1906  2
-            lda $02b8                       ; 1907  4    DUR
-            adc #$1c                        ; 190a  2
-            sta $02b8                       ; 190c  4    DUR
-            lda $02b9                       ; 190f  4
-            adc #$02                        ; 1912  2
-            sta $02b9                       ; 1914  4
-            jmp bl                          ; 1917  3
-bw1         pha                             ; 191a  3
-            lda $02b4                       ; 191b  4    DIRTY
-            beq bw2                         ; 191e  2/3
-            ldx $02a8                       ; 1920  4    SPUR
-            lda #$03                        ; 1923  2
-            sta $02bf,x                     ; 1925  5
-            jsr map                         ; 1928  6
-bw2         pla                             ; 192b  4
-            jsr halt                        ; 192c  6
-            bcs bend                        ; 192f  2/3
-            ldx $02a8                       ; 1931  4    SPUR
-            lda #$00                        ; 1934  2
-            sta $02bf,x                     ; 1936  5
-            jsr map                         ; 1939  6
-            jsr clrw                        ; 193c  6
-            jmp bw                          ; 193f  3
+dt1         lda #<t_clr                     ; 17a0  2
+            ldy #>t_clr                     ; 17a2  2
+            jsr print                       ; 17a4  6
+            lda #<t_head                    ; 17a7  2
+            ldy #>t_head                    ; 17a9  2
+            jsr print                       ; 17ab  6
+            lda #<t_test                    ; 17ae  2
+            ldy #>t_test                    ; 17b0  2
+            jsr print                       ; 17b2  6
+            jsr getmod                      ; 17b5  6
+            jsr $4506                       ; 17b8  6
+            beq dt2                         ; 17bb  2/3
+            ldx #$04                        ; 17bd  2
+            ldy #$00                        ; 17bf  2
+            jsr at                          ; 17c1  6
+            jsr $4503                       ; 17c4  6
+            ldx #$06                        ; 17c7  2
+            ldy #$00                        ; 17c9  2
+            jsr at                          ; 17cb  6
+            jsr whymsg                      ; 17ce  6
+            lda #<t_dhalt                   ; 17d1  2
+            ldy #>t_dhalt                   ; 17d3  2
+            jsr print                       ; 17d5  6
+            lda #$08                        ; 17d8  2
+            jsr key                         ; 17da  6
+            bcc dt1                         ; 17dd  2/3
+            jmp menu                        ; 17df  3
+dt2         jsr done                        ; 17e2  6
+            lda #<t_ask                     ; 17e5  2
+            ldy #>t_ask                     ; 17e7  2
+            jsr print                       ; 17e9  6
+            ldx chosen                      ; 17ec  4
+            jsr spuren                      ; 17ef  6
+            lda #<t_ask2                    ; 17f2  2
+            ldy #>t_ask2                    ; 17f4  2
+            jsr print                       ; 17f6  6
+            jsr minutes                     ; 17f9  6
+            jsr num                         ; 17fc  6
+            lda #<t_ask3                    ; 17ff  2
+            ldy #>t_ask3                    ; 1801  2
+            jsr print                       ; 1803  6
+            lda #$06                        ; 1806  2
+            jsr key                         ; 1808  6
+            bcc ba2                         ; 180b  2/3
+            jmp menu                        ; 180d  3
+ba2         lda #<t_clr                     ; 1810  2
+            ldy #>t_clr                     ; 1812  2
+            jsr print                       ; 1814  6
+            lda #<t_frame                   ; 1817  2
+            ldy #>t_frame                   ; 1819  2
+            jsr print                       ; 181b  6
+            ldx chosen                      ; 181e  4
+            jsr spuren                      ; 1821  6
+            lda #<t_karte                   ; 1824  2
+            ldy #>t_karte                   ; 1826  2
+            jsr print                       ; 1828  6
+            lda #<t_frame2                  ; 182b  2
+            ldy #>t_frame2                  ; 182d  2
+            jsr print                       ; 182f  6
+            jsr unlink                      ; 1832  6
+bl          lda $02b5                       ; 1835  4    STOPREQ
+            bne bl0                         ; 1838  2/3
+            jsr pick                        ; 183a  6
+            bcc bl1                         ; 183d  2/3
+bl0         jmp bend                        ; 183f  3
+bl1         lda $a2                         ; 1842  3
+            sta $02b6                       ; 1844  4    T0
+            lda $a1                         ; 1847  3
+            sta $02b7                       ; 1849  4
+            lda #$01                        ; 184c  2
+            sta $02ae                       ; 184e  4    TRY
+            lda #$00                        ; 1851  2
+            sta $02b4                       ; 1853  4    DIRTY
+            jsr map                         ; 1856  6
+            ldx #$15                        ; 1859  2
+            ldy #$00                        ; 185b  2
+            jsr at                          ; 185d  6
+            lda #<t_help                    ; 1860  2
+            ldy #>t_help                    ; 1862  2
+            jsr print                       ; 1864  6
+            jsr minutes                     ; 1867  6
+            jsr num                         ; 186a  6
+            lda #<t_minutes                 ; 186d  2
+            ldy #>t_minutes                 ; 186f  2
+            jsr print                       ; 1871  6
+            jsr clrstep                     ; 1874  6
+            jsr spurline                    ; 1877  6
+            jsr setzone                     ; 187a  6
+            lda $02b2                       ; 187d  4    CALZ
+            cmp zidx                        ; 1880  4
+            bne blm                         ; 1883  2/3
+            jmp bl3                         ; 1885  3
+blm         jsr clrcal                      ; 1888  6
+            jsr calhead                     ; 188b  6
+            lda #<t_calrun                  ; 188e  2
+            ldy #>t_calrun                  ; 1890  2
+            jsr print                       ; 1892  6
+            jsr calib                       ; 1895  6
+            bne bl6                         ; 1898  2/3
+calok       lda $02aa                       ; 189a  4    GUTE
+            jsr calsave                     ; 189d  6
+            jmp bl3                         ; 18a0  3
+bl6         pha                             ; 18a3  3
+            cmp #$08                        ; 18a4  2
+            beq bl2                         ; 18a6  2/3
+            pla                             ; 18a8  4
+            jsr errmsg                      ; 18a9  6
+            lda #$04                        ; 18ac  2
+blh         jsr halt                        ; 18ae  6
+            bcs bl0                         ; 18b1  2/3
+            jmp bl                          ; 18b3  3
+bl2         pla                             ; 18b6  4
+            jsr clrcal                      ; 18b7  6
+            jsr calhead                     ; 18ba  6
+            ldx #$0d                        ; 18bd  2    gemessener Takt des Laufwerks
+            ldy #$01                        ; 18bf  2
+            jsr at                          ; 18c1  6
+            jsr $4503                       ; 18c4  6
+            ldx #$16                        ; 18c7  2
+            ldy #$00                        ; 18c9  2
+            jsr at                          ; 18cb  6
+            jsr whymsg                      ; 18ce  6
+            bcc bl9                         ; 18d1  2/3
+            lda #$00                        ; 18d3  2    nur hier sind die Lagen gemessen
+            jsr calsave                     ; 18d5  6
+            ldx #$09                        ; 18d8  2
+            ldy #$0e                        ; 18da  2
+            jsr at                          ; 18dc  6
+            lda #<t_calbad                  ; 18df  2
+            ldy #>t_calbad                  ; 18e1  2
+            jsr print                       ; 18e3  6
+            jsr cells2                      ; 18e6  6
+bl9         lda #$08                        ; 18e9  2
+            bne blh                         ; 18eb  2/3
+bl3         jsr thead                       ; 18ed  6
+            jsr doread                      ; 18f0  6
+            bcc bl5                         ; 18f3  2/4
+            lda $02b3                       ; 18f5  4    nur unlesbar: ueberspringen
+            beq bl4                         ; 18f8  2/4
+            lda #$04                        ; 18fa  2
+            jsr errmsg                      ; 18fc  6
+            lda #$04                        ; 18ff  2
+            bne blh                         ; 1901  2/4
+bl4         lda #$02                        ; 1903  2
+            bne bnext                       ; 1905  2/3
+bl5         jsr doenc                       ; 1907  6
+bw          jsr wloop                       ; 190a  6
+            cmp #$01                        ; 190d  2
+            bne bw1                         ; 190f  2/3
+            lda #$01                        ; 1911  2
+bnext       ldx $02a8                       ; 1913  4    SPUR
+            sta $02bf,x                     ; 1916  5
+            sec                             ; 1919  2
+            lda $a2                         ; 191a  3
+            sbc $02b6                       ; 191c  4    T0
+            sta $02b8                       ; 191f  4    DUR
+            lda $a1                         ; 1922  3
+            sbc $02b7                       ; 1924  4
+            sta $02b9                       ; 1927  4
+            clc                             ; 192a  2
+            lda $02b8                       ; 192b  4    DUR
+            adc #$1c                        ; 192e  2
+            sta $02b8                       ; 1930  4    DUR
+            lda $02b9                       ; 1933  4
+            adc #$02                        ; 1936  2
+            sta $02b9                       ; 1938  4
+            jmp bl                          ; 193b  3
+bw1         pha                             ; 193e  3
+            lda $02b4                       ; 193f  4    DIRTY
+            beq bw2                         ; 1942  2/3
+            ldx $02a8                       ; 1944  4    SPUR
+            lda #$03                        ; 1947  2
+            sta $02bf,x                     ; 1949  5
+            jsr map                         ; 194c  6
+bw2         pla                             ; 194f  4
+            jsr halt                        ; 1950  6
+            bcs bend                        ; 1953  2/3
+            ldx $02a8                       ; 1955  4    SPUR
+            lda #$00                        ; 1958  2
+            sta $02bf,x                     ; 195a  5
+            jsr map                         ; 195d  6
+            jsr clrw                        ; 1960  6
+            jmp bw                          ; 1963  3
 
 ; --- anhalten: A = Fehler fuer STATUS; Carry = STOP
-halt        sta $02                         ; 1942  3
-            ldx #$18                        ; 1944  2
-            ldy #$00                        ; 1946  2
-            jsr at                          ; 1948  6
-            lda #<t_halt                    ; 194b  2
-            ldy #>t_halt                    ; 194d  2
-            jsr print                       ; 194f  6
-            lda #$08                        ; 1952  2
-            jmp key                         ; 1954  3
+halt        sta $02                         ; 1966  3
+            ldx #$18                        ; 1968  2
+            ldy #$00                        ; 196a  2
+            jsr at                          ; 196c  6
+            lda #<t_halt                    ; 196f  2
+            ldy #>t_halt                    ; 1971  2
+            jsr print                       ; 1973  6
+            lda #$08                        ; 1976  2
+            jmp key                         ; 1978  3
 
 ; --- Ende: Karte bleibt stehen, darunter die Zahlen
-bend        lda #$00                        ; 1957  2
-            sta $02a8                       ; 1959  4    SPUR
-            jsr map                         ; 195c  6
-            jsr caltab                      ; 195f  6
-            ldx #$0e                        ; 1962  2
-            ldy #$00                        ; 1964  2
-            jsr at                          ; 1966  6
-            lda #<t_close                   ; 1969  2
-            ldy #>t_close                   ; 196b  2
-            jsr print                       ; 196d  6
-            jsr unlink                      ; 1970  6
-            lda #$20                        ; 1973  2
-            ldx #$c8                        ; 1975  2
-wi6517      sta $0657,x                     ; 1977  5
-            sta $071f,x                     ; 197a  5
-            dex                             ; 197d  2
-            bne wi6517                      ; 197e  2/3
-            ldx #$0f                        ; 1980  2
-            ldy #$00                        ; 1982  2
-            jsr at                          ; 1984  6
-            lda #$00                        ; 1987  2
-            jsr count                       ; 1989  6
-            bne be1                         ; 198c  2/3
-            lda #<t_finished                ; 198e  2
-            ldy #>t_finished                ; 1990  2
-            jsr print                       ; 1992  6
-            jmp be2                         ; 1995  3
-be1         lda #<t_halted                  ; 1998  2
-            ldy #>t_halted                  ; 199a  2
-            jsr print                       ; 199c  6
-be2         lda #$01                        ; 199f  2
-            jsr count                       ; 19a1  6
-            jsr spuren                      ; 19a4  6
-            lda #<t_cgood                   ; 19a7  2
-            ldy #>t_cgood                   ; 19a9  2
-            jsr print                       ; 19ab  6
-            lda #$01                        ; 19ae  2
-            sta final                       ; 19b0  4
-            lda #$00                        ; 19b3  2
-            jsr count                       ; 19b5  6
-            beq be3                         ; 19b8  2/3
-            jsr spuren                      ; 19ba  6
-            lda #<t_copen                   ; 19bd  2
-            ldy #>t_copen                   ; 19bf  2
-            jsr print                       ; 19c1  6
-            lda #$07                        ; 19c4  2
-            sta final                       ; 19c6  4
-be3         lda #$02                        ; 19c9  2
-            jsr count                       ; 19cb  6
-            beq be4                         ; 19ce  2/3
-            lda #<t_cskip                   ; 19d0  2
-            ldy #>t_cskip                   ; 19d2  2
-            jsr print                       ; 19d4  6
-            lda #$02                        ; 19d7  2
-            jsr list                        ; 19d9  6
-            lda #$04                        ; 19dc  2
-            sta final                       ; 19de  4
-be4         lda #$03                        ; 19e1  2
-            jsr count                       ; 19e3  6
-            beq be5                         ; 19e6  2/4
-            lda #<t_cbad                    ; 19e8  2
-            ldy #>t_cbad                    ; 19ea  2
-            jsr print                       ; 19ec  6
-            lda #$03                        ; 19ef  2
-            jsr list                        ; 19f1  6
-            lda #<t_cbad2                   ; 19f4  2
-            ldy #>t_cbad2                   ; 19f6  2
+bend        lda #$00                        ; 197b  2
+            sta $02a8                       ; 197d  4    SPUR
+            jsr map                         ; 1980  6
+            jsr caltab                      ; 1983  6
+            ldx #$0e                        ; 1986  2
+            ldy #$00                        ; 1988  2
+            jsr at                          ; 198a  6
+            lda #<t_close                   ; 198d  2
+            ldy #>t_close                   ; 198f  2
+            jsr print                       ; 1991  6
+            jsr unlink                      ; 1994  6
+            lda #$20                        ; 1997  2
+            ldx #$c8                        ; 1999  2
+wi6553      sta $0657,x                     ; 199b  5
+            sta $071f,x                     ; 199e  5
+            dex                             ; 19a1  2
+            bne wi6553                      ; 19a2  2/3
+            ldx #$0f                        ; 19a4  2
+            ldy #$00                        ; 19a6  2
+            jsr at                          ; 19a8  6
+            lda #$00                        ; 19ab  2
+            jsr count                       ; 19ad  6
+            bne be1                         ; 19b0  2/3
+            lda #<t_finished                ; 19b2  2
+            ldy #>t_finished                ; 19b4  2
+            jsr print                       ; 19b6  6
+            jmp be2                         ; 19b9  3
+be1         lda #<t_halted                  ; 19bc  2
+            ldy #>t_halted                  ; 19be  2
+            jsr print                       ; 19c0  6
+be2         lda #$01                        ; 19c3  2
+            jsr count                       ; 19c5  6
+            jsr spuren                      ; 19c8  6
+            lda #<t_cgood                   ; 19cb  2
+            ldy #>t_cgood                   ; 19cd  2
+            jsr print                       ; 19cf  6
+            lda #$01                        ; 19d2  2
+            sta final                       ; 19d4  4
+            lda #$00                        ; 19d7  2
+            jsr count                       ; 19d9  6
+            beq be3                         ; 19dc  2/3
+            jsr spuren                      ; 19de  6
+            lda #<t_copen                   ; 19e1  2
+            ldy #>t_copen                   ; 19e3  2
+            jsr print                       ; 19e5  6
+            lda #$07                        ; 19e8  2
+            sta final                       ; 19ea  4
+be3         lda #$02                        ; 19ed  2
+            jsr count                       ; 19ef  6
+            beq be4                         ; 19f2  2/4
+            lda #<t_cskip                   ; 19f4  2
+            ldy #>t_cskip                   ; 19f6  2
             jsr print                       ; 19f8  6
-            lda #$06                        ; 19fb  2
-            sta final                       ; 19fd  4
-be5         lda final                       ; 1a00  4
-            sta $02                         ; 1a03  3
-            jmp ende                        ; 1a05  3
-ende        lda #<t_tomenu                  ; 1a08  2
-            ldy #>t_tomenu                  ; 1a0a  2
-            jsr print                       ; 1a0c  6
-            lda #$07                        ; 1a0f  2
-            jsr key                         ; 1a11  6
-            jmp menu                        ; 1a14  3
+            lda #$02                        ; 19fb  2
+            jsr list                        ; 19fd  6
+            lda #$04                        ; 1a00  2
+            sta final                       ; 1a02  4
+be4         lda #$03                        ; 1a05  2
+            jsr count                       ; 1a07  6
+            beq be5                         ; 1a0a  2/3
+            lda #<t_cbad                    ; 1a0c  2
+            ldy #>t_cbad                    ; 1a0e  2
+            jsr print                       ; 1a10  6
+            lda #$03                        ; 1a13  2
+            jsr list                        ; 1a15  6
+            lda #<t_cbad2                   ; 1a18  2
+            ldy #>t_cbad2                   ; 1a1a  2
+            jsr print                       ; 1a1c  6
+            lda #$06                        ; 1a1f  2
+            sta final                       ; 1a21  4
+be5         lda final                       ; 1a24  4
+            sta $02                         ; 1a27  3
+            jmp ende                        ; 1a29  3
+ende        lda #<t_tomenu                  ; 1a2c  2
+            ldy #>t_tomenu                  ; 1a2e  2
+            jsr print                       ; 1a30  6
+            lda #$07                        ; 1a33  2
+            jsr key                         ; 1a35  6
+            jmp menu                        ; 1a38  3
 final       .byte $00
 chosen      .byte $00
 
 ; --- X Spuren ausgeben: 1 Spur, sonst n Spuren
-spuren      stx anzahl                      ; 1a19  4
-            jsr num                         ; 1a1c  6
-            lda #<t_spur1                   ; 1a1f  2
-            ldy #>t_spur1                   ; 1a21  2
-            jsr print                       ; 1a23  6
-            lda anzahl                      ; 1a26  4
-            cmp #$01                        ; 1a29  2
-            beq sp9                         ; 1a2b  2/3
-            lda #<t_en                      ; 1a2d  2
-            ldy #>t_en                      ; 1a2f  2
-            jsr print                       ; 1a31  6
-sp9         rts                             ; 1a34  6
+spuren      stx anzahl                      ; 1a3d  4
+            jsr num                         ; 1a40  6
+            lda #<t_spur1                   ; 1a43  2
+            ldy #>t_spur1                   ; 1a45  2
+            jsr print                       ; 1a47  6
+            lda anzahl                      ; 1a4a  4
+            cmp #$01                        ; 1a4d  2
+            beq sp9                         ; 1a4f  2/3
+            lda #<t_en                      ; 1a51  2
+            ldy #>t_en                      ; 1a53  2
+            jsr print                       ; 1a55  6
+sp9         rts                             ; 1a58  6
 anzahl      .byte $00
 
 ; --- X und Z = Zahl der Spuren mit Ergebnis A
-count       sta $0d                         ; 1a36  3
-            lda #$00                        ; 1a38  2
-            sta $0f                         ; 1a3a  3
-            ldx #$23                        ; 1a3c  2
-co1         lda $02bf,x                     ; 1a3e  4/5
-            cmp $0d                         ; 1a41  3
-            bne co2                         ; 1a43  2/3
-            inc $0f                         ; 1a45  5
-co2         dex                             ; 1a47  2
-            bne co1                         ; 1a48  2/3
-            ldx $0f                         ; 1a4a  3
-            rts                             ; 1a4c  6
-list        sta lval                        ; 1a4d  4
-            lda #$01                        ; 1a50  2
-            sta $0f                         ; 1a52  3
-li1         ldx $0f                         ; 1a54  3
-            lda $02bf,x                     ; 1a56  4/5
-            cmp lval                        ; 1a59  4
-            bne li2                         ; 1a5c  2/3
-            lda #$20                        ; 1a5e  2
-            jsr out                         ; 1a60  6
-            ldx $0f                         ; 1a63  3
-            jsr num                         ; 1a65  6
-li2         inc $0f                         ; 1a68  5
-            lda #$23                        ; 1a6a  2
-            cmp $0f                         ; 1a6c  3
-            bcs li1                         ; 1a6e  2/3
-            lda #$0d                        ; 1a70  2
-            jmp out                         ; 1a72  3
+count       sta $0d                         ; 1a5a  3
+            lda #$00                        ; 1a5c  2
+            sta $0f                         ; 1a5e  3
+            ldx #$23                        ; 1a60  2
+co1         lda $02bf,x                     ; 1a62  4/5
+            cmp $0d                         ; 1a65  3
+            bne co2                         ; 1a67  2/3
+            inc $0f                         ; 1a69  5
+co2         dex                             ; 1a6b  2
+            bne co1                         ; 1a6c  2/3
+            ldx $0f                         ; 1a6e  3
+            rts                             ; 1a70  6
+list        sta lval                        ; 1a71  4
+            lda #$01                        ; 1a74  2
+            sta $0f                         ; 1a76  3
+li1         ldx $0f                         ; 1a78  3
+            lda $02bf,x                     ; 1a7a  4/5
+            cmp lval                        ; 1a7d  4
+            bne li2                         ; 1a80  2/3
+            lda #$20                        ; 1a82  2
+            jsr out                         ; 1a84  6
+            ldx $0f                         ; 1a87  3
+            jsr num                         ; 1a89  6
+li2         inc $0f                         ; 1a8c  5
+            lda #$23                        ; 1a8e  2
+            cmp $0f                         ; 1a90  3
+            bcs li1                         ; 1a92  2/3
+            lda #$0d                        ; 1a94  2
+            jmp out                         ; 1a96  3
 lval        .byte $00                       ; nicht im Zeropage-Bereich: die Zahlenausgabe des BASIC benutzt $0D
 
 ; --- naechste offene Spur der Reihe nach; Carry = keine mehr
-pick        ldx #$01                        ; 1a76  2
-pi1         lda $02bf,x                     ; 1a78  4/5
-            beq pi3                         ; 1a7b  2/3
-            inx                             ; 1a7d  2
-            cpx #$24                        ; 1a7e  2
-            bne pi1                         ; 1a80  2/3
-            sec                             ; 1a82  2
-            rts                             ; 1a83  6
-pi3         stx $02a8                       ; 1a84  4    SPUR
-            clc                             ; 1a87  2
-            rts                             ; 1a88  6
+pick        ldx #$01                        ; 1a9a  2
+pi1         lda $02bf,x                     ; 1a9c  4/5
+            beq pi3                         ; 1a9f  2/3
+            inx                             ; 1aa1  2
+            cpx #$24                        ; 1aa2  2
+            bne pi1                         ; 1aa4  2/3
+            sec                             ; 1aa6  2
+            rts                             ; 1aa7  6
+pi3         stx $02a8                       ; 1aa8  4    SPUR
+            clc                             ; 1aab  2
+            rts                             ; 1aac  6
 
 ; --- Karte direkt in den Bildschirm: je Spur ein Zeichen, die Spalte steht in mcol (Trennstriche zwischen den Zonen)
 ; Gelb: Nummer der laufenden Spur (zwei Zeilen darueber) und darueber die Beschriftung ihrer Zone; SPUR = 0: nichts
-map         ldx $02a8                       ; 1a89  4    SPUR
-            lda mzone,x                     ; 1a8c  4/5
-            sta mcur                        ; 1a8f  4
-            ldx #$23                        ; 1a92  2
-ma1         lda $02bf,x                     ; 1a94  4/5
-            tay                             ; 1a97  2
-            bne ma3                         ; 1a98  2/3
-            cpx $02a8                       ; 1a9a  4    SPUR
-            bne ma3                         ; 1a9d  2/3
-            ldy #$04                        ; 1a9f  2
-ma3         tya                             ; 1aa1  2
-            clc                             ; 1aa2  2
-            adc msel                        ; 1aa3  4
-            tay                             ; 1aa6  2
-            lda mch,y                       ; 1aa7  4/5
-            sta $0d                         ; 1aaa  3
-            lda mco,y                       ; 1aac  4/5
-            pha                             ; 1aaf  3
-            lda mcol,x                      ; 1ab0  4/5
-            tay                             ; 1ab3  2
-            pla                             ; 1ab4  4
-            sta $d8c8,y                     ; 1ab5  5
-            lda $0d                         ; 1ab8  3
-            sta $04c8,y                     ; 1aba  5
-            lda #$0e                        ; 1abd  2
-            cpx $02a8                       ; 1abf  4    SPUR
-            bne ma4                         ; 1ac2  2/3
-            lda #$07                        ; 1ac4  2
-ma4         sta $d878,y                     ; 1ac6  5
-            sta $d8a0,y                     ; 1ac9  5
-            lda mzone,x                     ; 1acc  4/5
-            cmp mcur                        ; 1acf  4
-            beq ma5                         ; 1ad2  2/3
-            lda #$0e                        ; 1ad4  2
-            bne ma6                         ; 1ad6  2/3
-ma5         lda #$07                        ; 1ad8  2
-ma6         sta $d850,y                     ; 1ada  5
-            dex                             ; 1add  2
-            beq ma7                         ; 1ade  2/3
-            jmp ma1                         ; 1ae0  3
-ma7         rts                             ; 1ae3  6
+map         ldx $02a8                       ; 1aad  4    SPUR
+            lda mzone,x                     ; 1ab0  4/5
+            sta mcur                        ; 1ab3  4
+            ldx #$23                        ; 1ab6  2
+ma1         lda $02bf,x                     ; 1ab8  4/5
+            tay                             ; 1abb  2
+            bne ma3                         ; 1abc  2/3
+            cpx $02a8                       ; 1abe  4    SPUR
+            bne ma3                         ; 1ac1  2/3
+            ldy #$04                        ; 1ac3  2
+ma3         tya                             ; 1ac5  2
+            clc                             ; 1ac6  2
+            adc msel                        ; 1ac7  4
+            tay                             ; 1aca  2
+            lda mch,y                       ; 1acb  4/5
+            sta $0d                         ; 1ace  3
+            lda mco,y                       ; 1ad0  4/5
+            pha                             ; 1ad3  3
+            lda mcol,x                      ; 1ad4  4/5
+            tay                             ; 1ad7  2
+            pla                             ; 1ad8  4
+            sta $d8c8,y                     ; 1ad9  5
+            lda $0d                         ; 1adc  3
+            sta $04c8,y                     ; 1ade  5
+            lda #$0e                        ; 1ae1  2
+            cpx $02a8                       ; 1ae3  4    SPUR
+            bne ma4                         ; 1ae6  2/3
+            lda #$07                        ; 1ae8  2
+ma4         sta $d878,y                     ; 1aea  5
+            sta $d8a0,y                     ; 1aed  5
+            lda mzone,x                     ; 1af0  4/5
+            cmp mcur                        ; 1af3  4
+            beq ma5                         ; 1af6  2/3
+            lda #$0e                        ; 1af8  2
+            bne ma6                         ; 1afa  2/3
+ma5         lda #$07                        ; 1afc  2
+ma6         sta $d850,y                     ; 1afe  5
+            dex                             ; 1b01  2
+            beq ma7                         ; 1b02  2/3
+            jmp ma1                         ; 1b04  3
+ma7         rts                             ; 1b07  6
 mcur        .byte $00
 msel        .byte $00                       ; 0 = Lauf, 6 = Spurwahl (zweite Haelfte von mch und mco)
 mzone       .byte $ff, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01
@@ -2061,654 +2079,638 @@ mch         .byte $2e, $2b, $2d, $58, $2a, $20, $d8, $00, $00, $00, $d8, $ad
 mco         .byte $0e, $05, $07, $0a, $01, $0e, $07, $07, $07, $07, $07, $07
 
 ; --- X = Minuten bis zum Ende: offene Spuren * Dauer der letzten Spur
-minutes     lda #$00                        ; 1b46  2
-            jsr count                       ; 1b48  6
-            stx $03                         ; 1b4b  3
-            lda #$08                        ; 1b4d  2
-            sta $fb                         ; 1b4f  3
-            lda #$07                        ; 1b51  2
-            sta $fc                         ; 1b53  3
-            lda #$00                        ; 1b55  2
-            sta $fd                         ; 1b57  3
-mi1         lda $03                         ; 1b59  3
-            beq mi2                         ; 1b5b  2/3
-            clc                             ; 1b5d  2
-            lda $fb                         ; 1b5e  3
-            adc $02b8                       ; 1b60  4    DUR
-            sta $fb                         ; 1b63  3
-            lda $fc                         ; 1b65  3
-            adc $02b9                       ; 1b67  4
-            sta $fc                         ; 1b6a  3
-            bcc mi3                         ; 1b6c  2/3
-            inc $fd                         ; 1b6e  5
-mi3         dec $03                         ; 1b70  5
-            jmp mi1                         ; 1b72  3
-mi2         ldx #$ff                        ; 1b75  2
-mi4         inx                             ; 1b77  2
-            sec                             ; 1b78  2
-            lda $fb                         ; 1b79  3
-            sbc #$10                        ; 1b7b  2
-            sta $fb                         ; 1b7d  3
-            lda $fc                         ; 1b7f  3
-            sbc #$0e                        ; 1b81  2
-            sta $fc                         ; 1b83  3
-            lda $fd                         ; 1b85  3
-            sbc #$00                        ; 1b87  2
-            sta $fd                         ; 1b89  3
-            bcs mi4                         ; 1b8b  2/3
-            cpx #$00                        ; 1b8d  2
-            bne mi5                         ; 1b8f  2/3
-            inx                             ; 1b91  2
-mi5         rts                             ; 1b92  6
+minutes     lda #$00                        ; 1b6a  2
+            jsr count                       ; 1b6c  6
+            stx $03                         ; 1b6f  3
+            lda #$08                        ; 1b71  2
+            sta $fb                         ; 1b73  3
+            lda #$07                        ; 1b75  2
+            sta $fc                         ; 1b77  3
+            lda #$00                        ; 1b79  2
+            sta $fd                         ; 1b7b  3
+mi1         lda $03                         ; 1b7d  3
+            beq mi2                         ; 1b7f  2/3
+            clc                             ; 1b81  2
+            lda $fb                         ; 1b82  3
+            adc $02b8                       ; 1b84  4    DUR
+            sta $fb                         ; 1b87  3
+            lda $fc                         ; 1b89  3
+            adc $02b9                       ; 1b8b  4
+            sta $fc                         ; 1b8e  3
+            bcc mi3                         ; 1b90  2/3
+            inc $fd                         ; 1b92  5
+mi3         dec $03                         ; 1b94  5
+            jmp mi1                         ; 1b96  3
+mi2         ldx #$ff                        ; 1b99  2
+mi4         inx                             ; 1b9b  2
+            sec                             ; 1b9c  2
+            lda $fb                         ; 1b9d  3
+            sbc #$10                        ; 1b9f  2
+            sta $fb                         ; 1ba1  3
+            lda $fc                         ; 1ba3  3
+            sbc #$0e                        ; 1ba5  2
+            sta $fc                         ; 1ba7  3
+            lda $fd                         ; 1ba9  3
+            sbc #$00                        ; 1bab  2
+            sta $fd                         ; 1bad  3
+            bcs mi4                         ; 1baf  2/3
+            cpx #$00                        ; 1bb1  2
+            bne mi5                         ; 1bb3  2/3
+            inx                             ; 1bb5  2
+mi5         rts                             ; 1bb6  6
 
 ; --- Menue, einzelne Spur, Batch-Lauf
 moved       .byte $00
 
 ; --- nenc Sektoren ab Seite A wandeln
-encode      sta $09                         ; 1b94  3    RAM unter dem BASIC lesbar
-            lda #$36                        ; 1b96  2
-            sta $01                         ; 1b98  3
-            lda #$00                        ; 1b9a  2
-            sta $04                         ; 1b9c  3
-            sta $08                         ; 1b9e  3
-            lda #$00                        ; 1ba0  2
-            sta $0a                         ; 1ba2  3
-            lda #$5c                        ; 1ba4  2
-            sta $0b                         ; 1ba6  3
-enc         lda #$00                        ; 1ba8  2
-            sta $fb                         ; 1baa  3
-            lda #$5a                        ; 1bac  2
-            sta $fc                         ; 1bae  3
-            lda #$08                        ; 1bb0  2
-            sta $07                         ; 1bb2  3
-            lda #$07                        ; 1bb4  2
-            jsr byte                        ; 1bb6  6
-            ldy #$00                        ; 1bb9  2
-            sty $0c                         ; 1bbb  3
-ed          lda ($08),y                     ; 1bbd  5/6
-            eor $0c                         ; 1bbf  3
-            sta $0c                         ; 1bc1  3
-            lda ($08),y                     ; 1bc3  5/6
-            jsr byte                        ; 1bc5  6
-            iny                             ; 1bc8  2
-            bne ed                          ; 1bc9  2/3
-            lda $0c                         ; 1bcb  3
-            jsr byte                        ; 1bcd  6
-            lda #$00                        ; 1bd0  2
-            jsr byte                        ; 1bd2  6
-            lda #$00                        ; 1bd5  2
-            jsr byte                        ; 1bd7  6
+encode      sta $09                         ; 1bb8  3    RAM unter dem BASIC lesbar
+            lda #$36                        ; 1bba  2
+            sta $01                         ; 1bbc  3
+            lda #$00                        ; 1bbe  2
+            sta $04                         ; 1bc0  3
+            sta $08                         ; 1bc2  3
+            lda #$00                        ; 1bc4  2
+            sta $0a                         ; 1bc6  3
+            lda #$5c                        ; 1bc8  2
+            sta $0b                         ; 1bca  3
+enc         lda #$00                        ; 1bcc  2
+            sta $fb                         ; 1bce  3
+            lda #$5a                        ; 1bd0  2
+            sta $fc                         ; 1bd2  3
+            lda #$08                        ; 1bd4  2
+            sta $07                         ; 1bd6  3
+            lda #$07                        ; 1bd8  2
+            jsr byte                        ; 1bda  6
+            ldy #$00                        ; 1bdd  2
+            sty $0c                         ; 1bdf  3
+ed          lda ($08),y                     ; 1be1  5/6
+            eor $0c                         ; 1be3  3
+            sta $0c                         ; 1be5  3
+            lda ($08),y                     ; 1be7  5/6
+            jsr byte                        ; 1be9  6
+            iny                             ; 1bec  2
+            bne ed                          ; 1bed  2/3
+            lda $0c                         ; 1bef  3
+            jsr byte                        ; 1bf1  6
+            lda #$00                        ; 1bf4  2
+            jsr byte                        ; 1bf6  6
+            lda #$00                        ; 1bf9  2
+            jsr byte                        ; 1bfb  6
 ; verteilen nach Tabelle dest: 0-63 = Platz im Puffer, $FF = live, $FE = fest
-            lda #$80                        ; 1bda  2
-            sta $fd                         ; 1bdc  3
-            lda #$61                        ; 1bde  2
-            sta $fe                         ; 1be0  3
-            lda #$00                        ; 1be2  2
-            sta $fb                         ; 1be4  3
-            lda #$5a                        ; 1be6  2
-            sta $fc                         ; 1be8  3
-            lda zdest                       ; 1bea  4
-            sta $13                         ; 1bed  3
-            lda zdest+1                     ; 1bef  4
-            sta $14                         ; 1bf2  3
-            lda #$45                        ; 1bf4  2
-            sta $03                         ; 1bf6  3
-            lda #$02                        ; 1bf8  2
-            sta $0e                         ; 1bfa  3
-dg          ldy #$00                        ; 1bfc  2
-            lda ($fb),y                     ; 1bfe  5/6
-            sta $06                         ; 1c00  3
-            lda ($13),y                     ; 1c02  5/6
-            cmp #$fe                        ; 1c04  2
-            bne d0                          ; 1c06  2/3
-            jmp dn                          ; 1c08  3
-d0          bcs dl                          ; 1c0b  2/3
-            tay                             ; 1c0d  2
-            lda $06                         ; 1c0e  3
-            sta ($0a),y                     ; 1c10  6
-            jmp dn                          ; 1c12  3
-dl          ldx #$07                        ; 1c15  2
-            lda $06                         ; 1c17  3
-            and #$80                        ; 1c19  2
-            beq x0                          ; 1c1b  2/3
-            ldx #$17                        ; 1c1d  2
-x0          lda $06                         ; 1c1f  3
-            and #$20                        ; 1c21  2
-            beq y0                          ; 1c23  2/3
-            txa                             ; 1c25  2
-            ora #$27                        ; 1c26  2
-            tax                             ; 1c28  2
-y0          ldy #$00                        ; 1c29  2
-            lda ($fd),y                     ; 1c2b  5/6
-            sta $11                         ; 1c2d  3
-            iny                             ; 1c2f  2
-            lda ($fd),y                     ; 1c30  5/6
-            ldy $04                         ; 1c32  3    Bit 15: zweites Paar, kommt nach Bit 7/6
-            asl                             ; 1c34  2
-            bcs v0                          ; 1c35  2/3
-            lsr                             ; 1c37  2
-            adc #$87                        ; 1c38  2
-            sta $12                         ; 1c3a  3
-            txa                             ; 1c3c  2
-            sta ($11),y                     ; 1c3d  6
-            jmp w0                          ; 1c3f  3
-v0          lsr                             ; 1c42  2
-            clc                             ; 1c43  2
-            adc #$87                        ; 1c44  2
-            sta $12                         ; 1c46  3
-            txa                             ; 1c48  2
-            and #$30                        ; 1c49  2
-            asl                             ; 1c4b  2
-            asl                             ; 1c4c  2
-            ora ($11),y                     ; 1c4d  5/6
-            sta ($11),y                     ; 1c4f  6
-w0          clc                             ; 1c51  2
-            lda $fd                         ; 1c52  3
-            adc #$02                        ; 1c54  2
-            sta $fd                         ; 1c56  3
-            bcc z0                          ; 1c58  2/3
-            inc $fe                         ; 1c5a  5
-z0          ldx #$07                        ; 1c5c  2
-            lda $06                         ; 1c5e  3
-            and #$40                        ; 1c60  2
-            beq x1                          ; 1c62  2/3
-            ldx #$17                        ; 1c64  2
-x1          lda $06                         ; 1c66  3
-            and #$10                        ; 1c68  2
-            beq y1                          ; 1c6a  2/3
+            lda #$80                        ; 1bfe  2
+            sta $fd                         ; 1c00  3
+            lda #$61                        ; 1c02  2
+            sta $fe                         ; 1c04  3
+            lda #$00                        ; 1c06  2
+            sta $fb                         ; 1c08  3
+            lda #$5a                        ; 1c0a  2
+            sta $fc                         ; 1c0c  3
+            lda zdest                       ; 1c0e  4
+            sta $13                         ; 1c11  3
+            lda zdest+1                     ; 1c13  4
+            sta $14                         ; 1c16  3
+            lda #$45                        ; 1c18  2
+            sta $03                         ; 1c1a  3
+            lda #$02                        ; 1c1c  2
+            sta $0e                         ; 1c1e  3
+dg          ldy #$00                        ; 1c20  2
+            lda ($fb),y                     ; 1c22  5/6
+            sta $06                         ; 1c24  3
+            lda ($13),y                     ; 1c26  5/6
+            cmp #$fe                        ; 1c28  2
+            bne d0                          ; 1c2a  2/3
+            jmp dn                          ; 1c2c  3
+d0          bcs dl                          ; 1c2f  2/3
+            tay                             ; 1c31  2
+            lda $06                         ; 1c32  3
+            sta ($0a),y                     ; 1c34  6
+            jmp dn                          ; 1c36  3
+dl          ldx #$07                        ; 1c39  2
+            lda $06                         ; 1c3b  3
+            and #$80                        ; 1c3d  2
+            beq x0                          ; 1c3f  2/3
+            ldx #$17                        ; 1c41  2
+x0          lda $06                         ; 1c43  3
+            and #$20                        ; 1c45  2
+            beq y0                          ; 1c47  2/3
+            txa                             ; 1c49  2
+            ora #$27                        ; 1c4a  2
+            tax                             ; 1c4c  2
+y0          ldy #$00                        ; 1c4d  2
+            lda ($fd),y                     ; 1c4f  5/6
+            sta $11                         ; 1c51  3
+            iny                             ; 1c53  2
+            lda ($fd),y                     ; 1c54  5/6
+            ldy $04                         ; 1c56  3    Bit 15: zweites Paar, kommt nach Bit 7/6
+            asl                             ; 1c58  2
+            bcs v0                          ; 1c59  2/3
+            lsr                             ; 1c5b  2
+            adc #$87                        ; 1c5c  2
+            sta $12                         ; 1c5e  3
+            txa                             ; 1c60  2
+            sta ($11),y                     ; 1c61  6
+            jmp w0                          ; 1c63  3
+v0          lsr                             ; 1c66  2
+            clc                             ; 1c67  2
+            adc #$87                        ; 1c68  2
+            sta $12                         ; 1c6a  3
             txa                             ; 1c6c  2
-            ora #$27                        ; 1c6d  2
-            tax                             ; 1c6f  2
-y1          ldy #$00                        ; 1c70  2
-            lda ($fd),y                     ; 1c72  5/6
-            sta $11                         ; 1c74  3
-            iny                             ; 1c76  2
-            lda ($fd),y                     ; 1c77  5/6
-            ldy $04                         ; 1c79  3
-            asl                             ; 1c7b  2
-            bcs v1                          ; 1c7c  2/3
-            lsr                             ; 1c7e  2
-            adc #$87                        ; 1c7f  2
-            sta $12                         ; 1c81  3
-            txa                             ; 1c83  2
-            sta ($11),y                     ; 1c84  6
-            jmp w1                          ; 1c86  3
-v1          lsr                             ; 1c89  2
-            clc                             ; 1c8a  2
-            adc #$87                        ; 1c8b  2
-            sta $12                         ; 1c8d  3
-            txa                             ; 1c8f  2
-            and #$30                        ; 1c90  2
-            asl                             ; 1c92  2
-            asl                             ; 1c93  2
-            ora ($11),y                     ; 1c94  5/6
-            sta ($11),y                     ; 1c96  6
-w1          clc                             ; 1c98  2
-            lda $fd                         ; 1c99  3
-            adc #$02                        ; 1c9b  2
-            sta $fd                         ; 1c9d  3
-            bcc z1                          ; 1c9f  2/3
-            inc $fe                         ; 1ca1  5
-z1          ldx #$07                        ; 1ca3  2
-            lda $06                         ; 1ca5  3
-            and #$08                        ; 1ca7  2
-            beq x2                          ; 1ca9  2/3
-            ldx #$17                        ; 1cab  2
-x2          lda $06                         ; 1cad  3
-            and #$02                        ; 1caf  2
-            beq y2                          ; 1cb1  2/3
+            and #$30                        ; 1c6d  2
+            asl                             ; 1c6f  2
+            asl                             ; 1c70  2
+            ora ($11),y                     ; 1c71  5/6
+            sta ($11),y                     ; 1c73  6
+w0          clc                             ; 1c75  2
+            lda $fd                         ; 1c76  3
+            adc #$02                        ; 1c78  2
+            sta $fd                         ; 1c7a  3
+            bcc z0                          ; 1c7c  2/3
+            inc $fe                         ; 1c7e  5
+z0          ldx #$07                        ; 1c80  2
+            lda $06                         ; 1c82  3
+            and #$40                        ; 1c84  2
+            beq x1                          ; 1c86  2/3
+            ldx #$17                        ; 1c88  2
+x1          lda $06                         ; 1c8a  3
+            and #$10                        ; 1c8c  2
+            beq y1                          ; 1c8e  2/3
+            txa                             ; 1c90  2
+            ora #$27                        ; 1c91  2
+            tax                             ; 1c93  2
+y1          ldy #$00                        ; 1c94  2
+            lda ($fd),y                     ; 1c96  5/6
+            sta $11                         ; 1c98  3
+            iny                             ; 1c9a  2
+            lda ($fd),y                     ; 1c9b  5/6
+            ldy $04                         ; 1c9d  3
+            asl                             ; 1c9f  2
+            bcs v1                          ; 1ca0  2/3
+            lsr                             ; 1ca2  2
+            adc #$87                        ; 1ca3  2
+            sta $12                         ; 1ca5  3
+            txa                             ; 1ca7  2
+            sta ($11),y                     ; 1ca8  6
+            jmp w1                          ; 1caa  3
+v1          lsr                             ; 1cad  2
+            clc                             ; 1cae  2
+            adc #$87                        ; 1caf  2
+            sta $12                         ; 1cb1  3
             txa                             ; 1cb3  2
-            ora #$27                        ; 1cb4  2
-            tax                             ; 1cb6  2
-y2          ldy #$00                        ; 1cb7  2
-            lda ($fd),y                     ; 1cb9  5/6
-            sta $11                         ; 1cbb  3
-            iny                             ; 1cbd  2
-            lda ($fd),y                     ; 1cbe  5/6
-            ldy $04                         ; 1cc0  3
-            asl                             ; 1cc2  2
-            bcs v2                          ; 1cc3  2/3
-            lsr                             ; 1cc5  2
-            adc #$87                        ; 1cc6  2
-            sta $12                         ; 1cc8  3
-            txa                             ; 1cca  2
-            sta ($11),y                     ; 1ccb  6
-            jmp w2                          ; 1ccd  3
-v2          lsr                             ; 1cd0  2
-            clc                             ; 1cd1  2
-            adc #$87                        ; 1cd2  2
-            sta $12                         ; 1cd4  3
-            txa                             ; 1cd6  2
-            and #$30                        ; 1cd7  2
-            asl                             ; 1cd9  2
-            asl                             ; 1cda  2
-            ora ($11),y                     ; 1cdb  5/6
-            sta ($11),y                     ; 1cdd  6
-w2          clc                             ; 1cdf  2
-            lda $fd                         ; 1ce0  3
-            adc #$02                        ; 1ce2  2
-            sta $fd                         ; 1ce4  3
-            bcc z2                          ; 1ce6  2/3
-            inc $fe                         ; 1ce8  5
-z2          ldx #$07                        ; 1cea  2
-            lda $06                         ; 1cec  3
-            and #$04                        ; 1cee  2
-            beq x3                          ; 1cf0  2/3
-            ldx #$17                        ; 1cf2  2
-x3          lda $06                         ; 1cf4  3
-            and #$01                        ; 1cf6  2
-            beq y3                          ; 1cf8  2/3
+            and #$30                        ; 1cb4  2
+            asl                             ; 1cb6  2
+            asl                             ; 1cb7  2
+            ora ($11),y                     ; 1cb8  5/6
+            sta ($11),y                     ; 1cba  6
+w1          clc                             ; 1cbc  2
+            lda $fd                         ; 1cbd  3
+            adc #$02                        ; 1cbf  2
+            sta $fd                         ; 1cc1  3
+            bcc z1                          ; 1cc3  2/3
+            inc $fe                         ; 1cc5  5
+z1          ldx #$07                        ; 1cc7  2
+            lda $06                         ; 1cc9  3
+            and #$08                        ; 1ccb  2
+            beq x2                          ; 1ccd  2/3
+            ldx #$17                        ; 1ccf  2
+x2          lda $06                         ; 1cd1  3
+            and #$02                        ; 1cd3  2
+            beq y2                          ; 1cd5  2/3
+            txa                             ; 1cd7  2
+            ora #$27                        ; 1cd8  2
+            tax                             ; 1cda  2
+y2          ldy #$00                        ; 1cdb  2
+            lda ($fd),y                     ; 1cdd  5/6
+            sta $11                         ; 1cdf  3
+            iny                             ; 1ce1  2
+            lda ($fd),y                     ; 1ce2  5/6
+            ldy $04                         ; 1ce4  3
+            asl                             ; 1ce6  2
+            bcs v2                          ; 1ce7  2/3
+            lsr                             ; 1ce9  2
+            adc #$87                        ; 1cea  2
+            sta $12                         ; 1cec  3
+            txa                             ; 1cee  2
+            sta ($11),y                     ; 1cef  6
+            jmp w2                          ; 1cf1  3
+v2          lsr                             ; 1cf4  2
+            clc                             ; 1cf5  2
+            adc #$87                        ; 1cf6  2
+            sta $12                         ; 1cf8  3
             txa                             ; 1cfa  2
-            ora #$27                        ; 1cfb  2
-            tax                             ; 1cfd  2
-y3          ldy #$00                        ; 1cfe  2
-            lda ($fd),y                     ; 1d00  5/6
-            sta $11                         ; 1d02  3
-            iny                             ; 1d04  2
-            lda ($fd),y                     ; 1d05  5/6
-            ldy $04                         ; 1d07  3
-            asl                             ; 1d09  2
-            bcs v3                          ; 1d0a  2/3
-            lsr                             ; 1d0c  2
-            adc #$87                        ; 1d0d  2
-            sta $12                         ; 1d0f  3
-            txa                             ; 1d11  2
-            sta ($11),y                     ; 1d12  6
-            jmp w3                          ; 1d14  3
-v3          lsr                             ; 1d17  2
-            clc                             ; 1d18  2
-            adc #$87                        ; 1d19  2
-            sta $12                         ; 1d1b  3
-            txa                             ; 1d1d  2
-            and #$30                        ; 1d1e  2
-            asl                             ; 1d20  2
-            asl                             ; 1d21  2
-            ora ($11),y                     ; 1d22  5/6
-            sta ($11),y                     ; 1d24  6
-w3          clc                             ; 1d26  2
-            lda $fd                         ; 1d27  3
-            adc #$02                        ; 1d29  2
-            sta $fd                         ; 1d2b  3
-            bcc z3                          ; 1d2d  2/3
-            inc $fe                         ; 1d2f  5
+            and #$30                        ; 1cfb  2
+            asl                             ; 1cfd  2
+            asl                             ; 1cfe  2
+            ora ($11),y                     ; 1cff  5/6
+            sta ($11),y                     ; 1d01  6
+w2          clc                             ; 1d03  2
+            lda $fd                         ; 1d04  3
+            adc #$02                        ; 1d06  2
+            sta $fd                         ; 1d08  3
+            bcc z2                          ; 1d0a  2/3
+            inc $fe                         ; 1d0c  5
+z2          ldx #$07                        ; 1d0e  2
+            lda $06                         ; 1d10  3
+            and #$04                        ; 1d12  2
+            beq x3                          ; 1d14  2/3
+            ldx #$17                        ; 1d16  2
+x3          lda $06                         ; 1d18  3
+            and #$01                        ; 1d1a  2
+            beq y3                          ; 1d1c  2/3
+            txa                             ; 1d1e  2
+            ora #$27                        ; 1d1f  2
+            tax                             ; 1d21  2
+y3          ldy #$00                        ; 1d22  2
+            lda ($fd),y                     ; 1d24  5/6
+            sta $11                         ; 1d26  3
+            iny                             ; 1d28  2
+            lda ($fd),y                     ; 1d29  5/6
+            ldy $04                         ; 1d2b  3
+            asl                             ; 1d2d  2
+            bcs v3                          ; 1d2e  2/3
+            lsr                             ; 1d30  2
+            adc #$87                        ; 1d31  2
+            sta $12                         ; 1d33  3
+            txa                             ; 1d35  2
+            sta ($11),y                     ; 1d36  6
+            jmp w3                          ; 1d38  3
+v3          lsr                             ; 1d3b  2
+            clc                             ; 1d3c  2
+            adc #$87                        ; 1d3d  2
+            sta $12                         ; 1d3f  3
+            txa                             ; 1d41  2
+            and #$30                        ; 1d42  2
+            asl                             ; 1d44  2
+            asl                             ; 1d45  2
+            ora ($11),y                     ; 1d46  5/6
+            sta ($11),y                     ; 1d48  6
+w3          clc                             ; 1d4a  2
+            lda $fd                         ; 1d4b  3
+            adc #$02                        ; 1d4d  2
+            sta $fd                         ; 1d4f  3
+            bcc z3                          ; 1d51  2/3
+            inc $fe                         ; 1d53  5
 z3
-dn          inc $fb                         ; 1d31  5
-            bne d1                          ; 1d33  2/3
-            inc $fc                         ; 1d35  5
-d1          inc $13                         ; 1d37  5
-            bne d2                          ; 1d39  2/3
-            inc $14                         ; 1d3b  5
-d2          dec $03                         ; 1d3d  5
-            beq dq                          ; 1d3f  2/3
-            jmp dg                          ; 1d41  3
-dq          dec $0e                         ; 1d44  5
-            beq dr                          ; 1d46  2/3
-            jmp dg                          ; 1d48  3
-dr          clc                             ; 1d4b  2
-            lda $0a                         ; 1d4c  3
-            adc #$40                        ; 1d4e  2
-            sta $0a                         ; 1d50  3
-            bcc ds                          ; 1d52  2/3
-            inc $0b                         ; 1d54  5
-ds          inc $09                         ; 1d56  5
-            inc $04                         ; 1d58  5
-            lda $04                         ; 1d5a  3
-            cmp nenc                        ; 1d5c  4
-            beq encx                        ; 1d5f  2/3
-            jmp enc                         ; 1d61  3
-encx        lda #$37                        ; 1d64  2
-            sta $01                         ; 1d66  3
-            rts                             ; 1d68  6
+dn          inc $fb                         ; 1d55  5
+            bne d1                          ; 1d57  2/3
+            inc $fc                         ; 1d59  5
+d1          inc $13                         ; 1d5b  5
+            bne d2                          ; 1d5d  2/3
+            inc $14                         ; 1d5f  5
+d2          dec $03                         ; 1d61  5
+            beq dq                          ; 1d63  2/3
+            jmp dg                          ; 1d65  3
+dq          dec $0e                         ; 1d68  5
+            beq dr                          ; 1d6a  2/3
+            jmp dg                          ; 1d6c  3
+dr          clc                             ; 1d6f  2
+            lda $0a                         ; 1d70  3
+            adc #$40                        ; 1d72  2
+            sta $0a                         ; 1d74  3
+            bcc ds                          ; 1d76  2/3
+            inc $0b                         ; 1d78  5
+ds          inc $09                         ; 1d7a  5
+            inc $04                         ; 1d7c  5
+            lda $04                         ; 1d7e  3
+            cmp nenc                        ; 1d80  4
+            beq encx                        ; 1d83  2/3
+            jmp enc                         ; 1d85  3
+encx        lda #$37                        ; 1d88  2
+            sta $01                         ; 1d8a  3
+            rts                             ; 1d8c  6
 
 ; --- schreiben und pruefen; A = OK oder Fehler
-dowrite     lda #$02                        ; 1d69  2
-            jsr step                        ; 1d6b  6
-            lda #<t_one                     ; 1d6e  2
-            ldy #>t_one                     ; 1d70  2
-            jsr print                       ; 1d72  6
+dowrite     lda #$02                        ; 1d8d  2
+            jsr step                        ; 1d8f  6
+            lda #<t_one                     ; 1d92  2
+            ldy #>t_one                     ; 1d94  2
+            jsr print                       ; 1d96  6
 
 ; --- upload drive code with M-W, start with M-E
-            jsr open15                      ; 1d75  6
-            bcc wr2                         ; 1d78  2/3
-wrx         jsr shut                        ; 1d7a  6
-            lda #$03                        ; 1d7d  2
-            rts                             ; 1d7f  6
-wr2         lda $02a8                       ; 1d80  4    SPUR
-            sta trk+7                       ; 1d83  4
-            sta chkcmds+16                  ; 1d86  4
-            lda zsect                       ; 1d89  4
-            sta chkcmds+41                  ; 1d8c  4
-            lda #$02                        ; 1d8f  2
-            sta $10                         ; 1d91  3
-            lda #<init                      ; 1d93  2
-            ldy #>init                      ; 1d95  2
-            jsr send                        ; 1d97  6
-            bcs wrx2                        ; 1d9a  2/3
-            lda #$c0                        ; 1d9c  2
-            sta $fb                         ; 1d9e  3
-            lda #$40                        ; 1da0  2
-            sta $fc                         ; 1da2  3
-            lda #$00                        ; 1da4  2
-            ldx #$03                        ; 1da6  2
-            ldy zcmdn                       ; 1da8  4
-            jsr mwsend                      ; 1dab  6
-            bcs wrx2                        ; 1dae  2/3
-            lda #$40                        ; 1db0  2
-            ldx #$06                        ; 1db2  2
-            ldy #$09                        ; 1db4  2
-            jsr mwsend                      ; 1db6  6
-            bcs wrx2                        ; 1db9  2/3
-            lda #$02                        ; 1dbb  2
-            sta $10                         ; 1dbd  3
-            lda #<trk                       ; 1dbf  2
-            ldy #>trk                       ; 1dc1  2
-            jsr send                        ; 1dc3  6
-            bcc wr3                         ; 1dc6  2/3
-wrx2        jmp wrx                         ; 1dc8  3
+            jsr open15                      ; 1d99  6
+            bcc wr2                         ; 1d9c  2/3
+wrx         jsr shut                        ; 1d9e  6
+            lda #$03                        ; 1da1  2
+            rts                             ; 1da3  6
+wr2         lda $02a8                       ; 1da4  4    SPUR
+            sta trk+7                       ; 1da7  4
+            sta chkcmds+16                  ; 1daa  4
+            lda zsect                       ; 1dad  4
+            sta chkcmds+41                  ; 1db0  4
+            lda #$02                        ; 1db3  2
+            sta $10                         ; 1db5  3
+            lda #<init                      ; 1db7  2
+            ldy #>init                      ; 1db9  2
+            jsr send                        ; 1dbb  6
+            bcs wrx2                        ; 1dbe  2/3
+            lda #$c0                        ; 1dc0  2
+            sta $fb                         ; 1dc2  3
+            lda #$40                        ; 1dc4  2
+            sta $fc                         ; 1dc6  3
+            lda #$00                        ; 1dc8  2
+            ldx #$03                        ; 1dca  2
+            ldy zcmdn                       ; 1dcc  4
+            jsr mwsend                      ; 1dcf  6
+            bcs wrx2                        ; 1dd2  2/3
+            lda #$40                        ; 1dd4  2
+            ldx #$06                        ; 1dd6  2
+            ldy #$09                        ; 1dd8  2
+            jsr mwsend                      ; 1dda  6
+            bcs wrx2                        ; 1ddd  2/3
+            lda #$02                        ; 1ddf  2
+            sta $10                         ; 1de1  3
+            lda #<trk                       ; 1de3  2
+            ldy #>trk                       ; 1de5  2
+            jsr send                        ; 1de7  6
+            bcc wr3                         ; 1dea  2/3
+wrx2        jmp wrx                         ; 1dec  3
 wr3
 
 ; --- quiet machine: no IRQ, screen or sprites
-            sei                             ; 1dcb  2
-            lda #$00                        ; 1dcc  2
-            sta $d015                       ; 1dce  4    VIC: Sprites
-            lda $d011                       ; 1dd1  4    VIC: Bildschirm
-            and #$6f                        ; 1dd4  2
-            sta $d011                       ; 1dd6  4    VIC: Bildschirm
-            lda #$07                        ; 1dd9  2
-            sta $dd00                       ; 1ddb  4    CIA 2: serielle Leitungen
-            ldy #$28                        ; 1dde  2    > 1 frame, lets the DOS release the bus
-dly         ldx #$00                        ; 1de0  2
-dl2         dex                             ; 1de2  2
-            bne dl2                         ; 1de3  2/3
-            dey                             ; 1de5  2
-            bne dly                         ; 1de6  2/3
-rdy         bit $dd00                       ; 1de8  4    CIA 2: serielle Leitungen
-            bvc wpr                         ; 1deb  2/4
-            bmi rdy                         ; 1ded  2/3
-            lda #$17                        ; 1def  2
-            sta $dd00                       ; 1df1  4    CIA 2: serielle Leitungen
-rd2         bit $dd00                       ; 1df4  4    CIA 2: serielle Leitungen
-            bpl rd2                         ; 1df7  2/3
-            lda #$07                        ; 1df9  2
-            sta $dd00                       ; 1dfb  4    CIA 2: serielle Leitungen
-            jmp pre                         ; 1dfe  3
-wpr         lda #$27                        ; 1e01  2
-            sta $dd00                       ; 1e03  4    CIA 2: serielle Leitungen
-wp2         bit $dd00                       ; 1e06  4    CIA 2: serielle Leitungen
-            bvc wp2                         ; 1e09  2/3
-            lda #$03                        ; 1e0b  2
-            jmp exit                        ; 1e0d  3
+            sei                             ; 1def  2
+            lda #$00                        ; 1df0  2
+            sta $d015                       ; 1df2  4    VIC: Sprites
+            lda $d011                       ; 1df5  4    VIC: Bildschirm
+            and #$6f                        ; 1df8  2
+            sta $d011                       ; 1dfa  4    VIC: Bildschirm
+            lda #$07                        ; 1dfd  2
+            sta $dd00                       ; 1dff  4    CIA 2: serielle Leitungen
+            ldy #$28                        ; 1e02  2    > 1 frame, lets the DOS release the bus
+dly         ldx #$00                        ; 1e04  2
+dl2         dex                             ; 1e06  2
+            bne dl2                         ; 1e07  2/3
+            dey                             ; 1e09  2
+            bne dly                         ; 1e0a  2/3
+rdy         bit $dd00                       ; 1e0c  4    CIA 2: serielle Leitungen
+            bvc wpr                         ; 1e0f  2/3
+            bmi rdy                         ; 1e11  2/3
+            lda #$17                        ; 1e13  2
+            sta $dd00                       ; 1e15  4    CIA 2: serielle Leitungen
+rd2         bit $dd00                       ; 1e18  4    CIA 2: serielle Leitungen
+            bpl rd2                         ; 1e1b  2/3
+            lda #$07                        ; 1e1d  2
+            sta $dd00                       ; 1e1f  4    CIA 2: serielle Leitungen
+            jmp pre                         ; 1e22  3
+wpr         lda #$27                        ; 1e25  2
+            sta $dd00                       ; 1e27  4    CIA 2: serielle Leitungen
+wp2         bit $dd00                       ; 1e2a  4    CIA 2: serielle Leitungen
+            bvc wp2                         ; 1e2d  2/3
+            lda #$03                        ; 1e2f  2
+            jmp exit                        ; 1e31  3
 
 ; --- 1344 Pufferbyte: Startimpuls auf CLK, 8 Datenbit im Abstand von 18 Takten, keine Quittung
-pre         lda #$36                        ; 1e10  2    BASIC-ROM aus: dort liegen Tabellen
-            sta $01                         ; 1e12  3
-            lda #$00                        ; 1e14  2
-            sta $0a                         ; 1e16  3
-            lda #$5c                        ; 1e18  2
-            sta $0b                         ; 1e1a  3
-            lda zbuf+1                      ; 1e1c  4
-            sta $0e                         ; 1e1f  3
-            lda zbuf                        ; 1e21  4
-            sta $03                         ; 1e24  3
-            ldy #$28                        ; 1e26  2
-pw          dey                             ; 1e28  2
-            bne pw                          ; 1e29  2/3
-pb          ldy #$00                        ; 1e2b  2
-            lda ($0a),y                     ; 1e2d  5/6
-            sta $06                         ; 1e2f  3
-            lda #$17                        ; 1e31  2
-            sta $dd00                       ; 1e33  4    CIA 2: serielle Leitungen
+pre         lda #$36                        ; 1e34  2    BASIC-ROM aus: dort liegen Tabellen
+            sta $01                         ; 1e36  3
+            lda #$00                        ; 1e38  2
+            sta $0a                         ; 1e3a  3
+            lda #$5c                        ; 1e3c  2
+            sta $0b                         ; 1e3e  3
+            lda zbuf+1                      ; 1e40  4
+            sta $0e                         ; 1e43  3
+            lda zbuf                        ; 1e45  4
+            sta $03                         ; 1e48  3
+            ldy #$28                        ; 1e4a  2
+pw          dey                             ; 1e4c  2
+            bne pw                          ; 1e4d  2/3
+pb          ldy #$00                        ; 1e4f  2
+            lda ($0a),y                     ; 1e51  5/6
+            sta $06                         ; 1e53  3
+            lda #$17                        ; 1e55  2
+            sta $dd00                       ; 1e57  4    CIA 2: serielle Leitungen
 ; 6 + 2 + 2 + 2 + 2 + 4 = 18 Takte
-            lsr @w $06                      ; 1e36  6
-            lda #$38                        ; 1e39  2
-            ror                             ; 1e3b  2
-            lsr                             ; 1e3c  2
-            lsr                             ; 1e3d  2
-            sta $dd00                       ; 1e3e  4    CIA 2: serielle Leitungen
-            lsr @w $06                      ; 1e41  6
-            lda #$38                        ; 1e44  2
-            ror                             ; 1e46  2
-            lsr                             ; 1e47  2
-            lsr                             ; 1e48  2
-            sta $dd00                       ; 1e49  4    CIA 2: serielle Leitungen
-            lsr @w $06                      ; 1e4c  6
-            lda #$38                        ; 1e4f  2
-            ror                             ; 1e51  2
-            lsr                             ; 1e52  2
-            lsr                             ; 1e53  2
-            sta $dd00                       ; 1e54  4    CIA 2: serielle Leitungen
-            lsr @w $06                      ; 1e57  6
-            lda #$38                        ; 1e5a  2
-            ror                             ; 1e5c  2
-            lsr                             ; 1e5d  2
-            lsr                             ; 1e5e  2
-            sta $dd00                       ; 1e5f  4    CIA 2: serielle Leitungen
-            lsr @w $06                      ; 1e62  6
-            lda #$38                        ; 1e65  2
-            ror                             ; 1e67  2
-            lsr                             ; 1e68  2
-            lsr                             ; 1e69  2
-            sta $dd00                       ; 1e6a  4    CIA 2: serielle Leitungen
-            lsr @w $06                      ; 1e6d  6
-            lda #$38                        ; 1e70  2
-            ror                             ; 1e72  2
-            lsr                             ; 1e73  2
-            lsr                             ; 1e74  2
-            sta $dd00                       ; 1e75  4    CIA 2: serielle Leitungen
-            lsr @w $06                      ; 1e78  6
-            lda #$38                        ; 1e7b  2
-            ror                             ; 1e7d  2
-            lsr                             ; 1e7e  2
-            lsr                             ; 1e7f  2
-            sta $dd00                       ; 1e80  4    CIA 2: serielle Leitungen
-            lsr @w $06                      ; 1e83  6
-            lda #$38                        ; 1e86  2
-            ror                             ; 1e88  2
-            lsr                             ; 1e89  2
-            lsr                             ; 1e8a  2
-            sta $dd00                       ; 1e8b  4    CIA 2: serielle Leitungen
-            nop                             ; 1e8e  2
-            nop                             ; 1e8f  2
-            nop                             ; 1e90  2
-            nop                             ; 1e91  2
-            nop                             ; 1e92  2
-            nop                             ; 1e93  2
-            nop                             ; 1e94  2
-            lda #$07                        ; 1e95  2
-            sta $dd00                       ; 1e97  4    CIA 2: serielle Leitungen
-            ldy #$08                        ; 1e9a  2    Zeit zum Ablegen
-pg          dey                             ; 1e9c  2
-            bne pg                          ; 1e9d  2/3
-            inc $0a                         ; 1e9f  5
-            bne pc                          ; 1ea1  2/3
-            inc $0b                         ; 1ea3  5
-pc          lda $03                         ; 1ea5  3
-            bne pd                          ; 1ea7  2/3
-            dec $0e                         ; 1ea9  5
-pd          dec $03                         ; 1eab  5
-            lda $03                         ; 1ead  3
-            ora $0e                         ; 1eaf  3
-            beq pe                          ; 1eb1  2/3
-            jmp pb                          ; 1eb3  3
+            lsr @w $06                      ; 1e5a  6
+            lda #$38                        ; 1e5d  2
+            ror                             ; 1e5f  2
+            lsr                             ; 1e60  2
+            lsr                             ; 1e61  2
+            sta $dd00                       ; 1e62  4    CIA 2: serielle Leitungen
+            lsr @w $06                      ; 1e65  6
+            lda #$38                        ; 1e68  2
+            ror                             ; 1e6a  2
+            lsr                             ; 1e6b  2
+            lsr                             ; 1e6c  2
+            sta $dd00                       ; 1e6d  4    CIA 2: serielle Leitungen
+            lsr @w $06                      ; 1e70  6
+            lda #$38                        ; 1e73  2
+            ror                             ; 1e75  2
+            lsr                             ; 1e76  2
+            lsr                             ; 1e77  2
+            sta $dd00                       ; 1e78  4    CIA 2: serielle Leitungen
+            lsr @w $06                      ; 1e7b  6
+            lda #$38                        ; 1e7e  2
+            ror                             ; 1e80  2
+            lsr                             ; 1e81  2
+            lsr                             ; 1e82  2
+            sta $dd00                       ; 1e83  4    CIA 2: serielle Leitungen
+            lsr @w $06                      ; 1e86  6
+            lda #$38                        ; 1e89  2
+            ror                             ; 1e8b  2
+            lsr                             ; 1e8c  2
+            lsr                             ; 1e8d  2
+            sta $dd00                       ; 1e8e  4    CIA 2: serielle Leitungen
+            lsr @w $06                      ; 1e91  6
+            lda #$38                        ; 1e94  2
+            ror                             ; 1e96  2
+            lsr                             ; 1e97  2
+            lsr                             ; 1e98  2
+            sta $dd00                       ; 1e99  4    CIA 2: serielle Leitungen
+            lsr @w $06                      ; 1e9c  6
+            lda #$38                        ; 1e9f  2
+            ror                             ; 1ea1  2
+            lsr                             ; 1ea2  2
+            lsr                             ; 1ea3  2
+            sta $dd00                       ; 1ea4  4    CIA 2: serielle Leitungen
+            lsr @w $06                      ; 1ea7  6
+            lda #$38                        ; 1eaa  2
+            ror                             ; 1eac  2
+            lsr                             ; 1ead  2
+            lsr                             ; 1eae  2
+            sta $dd00                       ; 1eaf  4    CIA 2: serielle Leitungen
+            nop                             ; 1eb2  2
+            nop                             ; 1eb3  2
+            nop                             ; 1eb4  2
+            nop                             ; 1eb5  2
+            nop                             ; 1eb6  2
+            nop                             ; 1eb7  2
+            nop                             ; 1eb8  2
+            lda #$07                        ; 1eb9  2
+            sta $dd00                       ; 1ebb  4    CIA 2: serielle Leitungen
+            ldy #$08                        ; 1ebe  2    Zeit zum Ablegen
+pg          dey                             ; 1ec0  2
+            bne pg                          ; 1ec1  2/3
+            inc $0a                         ; 1ec3  5
+            bne pc                          ; 1ec5  2/3
+            inc $0b                         ; 1ec7  5
+pc          lda $03                         ; 1ec9  3
+            bne pd                          ; 1ecb  2/3
+            dec $0e                         ; 1ecd  5
+pd          dec $03                         ; 1ecf  5
+            lda $03                         ; 1ed1  3
+            ora $0e                         ; 1ed3  3
+            beq pe                          ; 1ed5  2/3
+            jmp pb                          ; 1ed7  3
 pe
 
 ; --- write phase: one pass of the unrolled sender per sector
-            lda #$00                        ; 1eb6  2
-            sta $04                         ; 1eb8  3
-            lda #$38                        ; 1eba  2    nur ATN, CLK, DATA als Ausgang: ALR loescht Bit 0-2
-            sta $dd02                       ; 1ebc  4    CIA 2: Richtung Port A
-ws          ldy #$00                        ; 1ebf  2    coarse wait with timeout (~0.8 s)
-            ldx #$00                        ; 1ec1  2
-wc          bit $dd00                       ; 1ec3  4    CIA 2: serielle Leitungen
-            bvc wg                          ; 1ec6  2/3
-            dex                             ; 1ec8  2
-            bne wc                          ; 1ec9  2/3
-            dey                             ; 1ecb  2
-            bne wc                          ; 1ecc  2/3
-            lda #$02                        ; 1ece  2
-            jmp (vtime)                     ; 1ed0  5
-wg          ldy $04                         ; 1ed3  3
-            bne fine                        ; 1ed5  2/3
-            lda #$ff                        ; 1ed7  2    CIA 2 timers count the write phase
-            sta $dd04                       ; 1ed9  4    CIA 2: Timer A
-            sta $dd05                       ; 1edc  4    CIA 2: Timer A
-            sta $dd06                       ; 1edf  4    CIA 2: Timer B
-            sta $dd07                       ; 1ee2  4    CIA 2: Timer B
-            lda #$59                        ; 1ee5  2
-            sta $dd0f                       ; 1ee7  4    CIA 2: Steuerung B
-            lda #$11                        ; 1eea  2
-            sta $dd0e                       ; 1eec  4    CIA 2: Steuerung A
-fine        nop                             ; 1eef  2    keep the timed branches below within one page
-            nop                             ; 1ef0  2
-            nop                             ; 1ef1  2
-            nop                             ; 1ef2  2
-            nop                             ; 1ef3  2
-            nop                             ; 1ef4  2
-            nop                             ; 1ef5  2
-            nop                             ; 1ef6  2
-            nop                             ; 1ef7  2
-            nop                             ; 1ef8  2
-            nop                             ; 1ef9  2
-            nop                             ; 1efa  2
-            nop                             ; 1efb  2
-            nop                             ; 1efc  2
-            nop                             ; 1efd  2
-            nop                             ; 1efe  2
-            nop                             ; 1eff  2
-f0          bit $dd00                       ; 1f00  4    CIA 2: serielle Leitungen
-            bmi f0                          ; 1f03  2/3
-            nop                             ; 1f05  2
-            nop                             ; 1f06  2
-            nop                             ; 1f07  2
-            nop                             ; 1f08  2
-            bit $dd00                       ; 1f09  4    CIA 2: serielle Leitungen
-            bmi s0                          ; 1f0c  2/3
-            bit $24                         ; 1f0e  3
-            nop                             ; 1f10  2
-s0          bit $24                         ; 1f11  3
-            nop                             ; 1f13  2
-            bit $dd00                       ; 1f14  4    CIA 2: serielle Leitungen
-            bpl s1                          ; 1f17  2/3
-            bit $24                         ; 1f19  3
-s1          nop                             ; 1f1b  2
-            nop                             ; 1f1c  2
-            nop                             ; 1f1d  2
-            bit $dd00                       ; 1f1e  4    CIA 2: serielle Leitungen
-            bmi s2                          ; 1f21  2/3
+            lda #$00                        ; 1eda  2
+            sta $04                         ; 1edc  3
+            lda #$38                        ; 1ede  2    nur ATN, CLK, DATA als Ausgang: ALR loescht Bit 0-2
+            sta $dd02                       ; 1ee0  4    CIA 2: Richtung Port A
+ws          ldy #$00                        ; 1ee3  2    coarse wait with timeout (~0.8 s)
+            ldx #$00                        ; 1ee5  2
+wc          bit $dd00                       ; 1ee7  4    CIA 2: serielle Leitungen
+            bvc wg                          ; 1eea  2/3
+            dex                             ; 1eec  2
+            bne wc                          ; 1eed  2/3
+            dey                             ; 1eef  2
+            bne wc                          ; 1ef0  2/3
+            lda #$02                        ; 1ef2  2
+            jmp (vtime)                     ; 1ef4  5
+wg          ldy $04                         ; 1ef7  3
+            bne fine                        ; 1ef9  2/4
+            lda #$ff                        ; 1efb  2    CIA 2 timers count the write phase
+            sta $dd04                       ; 1efd  4    CIA 2: Timer A
+            sta $dd05                       ; 1f00  4    CIA 2: Timer A
+            sta $dd06                       ; 1f03  4    CIA 2: Timer B
+            sta $dd07                       ; 1f06  4    CIA 2: Timer B
+            lda #$59                        ; 1f09  2
+            sta $dd0f                       ; 1f0b  4    CIA 2: Steuerung B
+            lda #$11                        ; 1f0e  2
+            sta $dd0e                       ; 1f10  4    CIA 2: Steuerung A
+fine
+f0          bit $dd00                       ; 1f13  4    CIA 2: serielle Leitungen
+            bmi f0                          ; 1f16  2/3
+            nop                             ; 1f18  2
+            nop                             ; 1f19  2
+            nop                             ; 1f1a  2
+            nop                             ; 1f1b  2
+            bit $dd00                       ; 1f1c  4    CIA 2: serielle Leitungen
+            bmi s0                          ; 1f1f  2/3
+            bit $24                         ; 1f21  3
             nop                             ; 1f23  2
-s2          nop                             ; 1f24  2
-            nop                             ; 1f25  2
+s0          bit $24                         ; 1f24  3
             nop                             ; 1f26  2
             bit $dd00                       ; 1f27  4    CIA 2: serielle Leitungen
-            bpl s3                          ; 1f2a  2/3
-            nop                             ; 1f2c  2
-s3          iny                             ; 1f2d  2    Y = Sektor + 1
-goslide     jmp $00                         ; 1f2e  3    Einsprung je nach Zone und Abgleich, siehe zslide
+            bpl s1                          ; 1f2a  2/3
+            bit $24                         ; 1f2c  3
+s1          nop                             ; 1f2e  2
+            nop                             ; 1f2f  2
+            nop                             ; 1f30  2
+            bit $dd00                       ; 1f31  4    CIA 2: serielle Leitungen
+            bmi s2                          ; 1f34  2/3
+            nop                             ; 1f36  2
+s2          nop                             ; 1f37  2
+            nop                             ; 1f38  2
+            nop                             ; 1f39  2
+            bit $dd00                       ; 1f3a  4    CIA 2: serielle Leitungen
+            bpl s3                          ; 1f3d  2/3
+            nop                             ; 1f3f  2
+s3          iny                             ; 1f40  2    Y = Sektor + 1
+goslide     jmp $00                         ; 1f41  3    Einsprung je nach Zone und Abgleich, siehe zslide
 slide       .fill 58, $c9                   ; r Byte vor dem Ende: r + 1 Takte
             .byte $c5, $ea
-slend       jmp $6a00                       ; 1f6d  3    vom C64 selbst erzeugt, siehe 'gen'
+slend       jmp $6a00                       ; 1f80  3    vom C64 selbst erzeugt, siehe 'gen'
 vback
             .word back1
 vtime
             .word exit
-back        jmp (vback)                     ; 1f74  5
-back1       sty $04                         ; 1f77  3
-            cpy zsect                       ; 1f79  4
-            beq fin                         ; 1f7c  2/3
-            jmp ws                          ; 1f7e  3
-fin         lda #$00                        ; 1f81  2
-            sta $dd0e                       ; 1f83  4    CIA 2: Steuerung A
-            lda #$01                        ; 1f86  2
-exit        pha                             ; 1f88  3
-            lda #$37                        ; 1f89  2
-            sta $01                         ; 1f8b  3
-            lda $d011                       ; 1f8d  4    VIC: Bildschirm
-            and #$7f                        ; 1f90  2
-            ora #$10                        ; 1f92  2
-            sta $d011                       ; 1f94  4    VIC: Bildschirm
-            lda #$07                        ; 1f97  2
-            sta $dd00                       ; 1f99  4    CIA 2: serielle Leitungen
-            lda #$3f                        ; 1f9c  2
-            sta $dd02                       ; 1f9e  4    CIA 2: Richtung Port A
-            pla                             ; 1fa1  4
-            cli                             ; 1fa2  2
-            cmp #$01                        ; 1fa3  2
-            beq verify                      ; 1fa5  2/3
-            rts                             ; 1fa7  6
-pause       lda $a2                         ; 1fa8  3    die Uhr nicht stellen, der Batch-Lauf misst damit
-            sta pstart                      ; 1faa  4
-pa1         bit $dd00                       ; 1fad  4    (bus access keeps the drive in step in VICE)
-            lda $a2                         ; 1fb0  3
-            sec                             ; 1fb2  2
-            sbc pstart                      ; 1fb3  4
-            cmp #$b4                        ; 1fb6  2
-            bcc pa1                         ; 1fb8  2/3
+back        jmp (vback)                     ; 1f87  5
+back1       sty $04                         ; 1f8a  3
+            cpy zsect                       ; 1f8c  4
+            beq fin                         ; 1f8f  2/3
+            jmp ws                          ; 1f91  3
+fin         lda #$00                        ; 1f94  2
+            sta $dd0e                       ; 1f96  4    CIA 2: Steuerung A
+            lda #$01                        ; 1f99  2
+exit        pha                             ; 1f9b  3
+            lda #$37                        ; 1f9c  2
+            sta $01                         ; 1f9e  3
+            lda $d011                       ; 1fa0  4    VIC: Bildschirm
+            and #$7f                        ; 1fa3  2
+            ora #$10                        ; 1fa5  2
+            sta $d011                       ; 1fa7  4    VIC: Bildschirm
+            lda #$07                        ; 1faa  2
+            sta $dd00                       ; 1fac  4    CIA 2: serielle Leitungen
+            lda #$3f                        ; 1faf  2
+            sta $dd02                       ; 1fb1  4    CIA 2: Richtung Port A
+            pla                             ; 1fb4  4
+            cli                             ; 1fb5  2
+            cmp #$01                        ; 1fb6  2
+            beq verify                      ; 1fb8  2/3
             rts                             ; 1fba  6
+pause       lda $a2                         ; 1fbb  3    die Uhr nicht stellen, der Batch-Lauf misst damit
+            sta pstart                      ; 1fbd  4
+pa1         bit $dd00                       ; 1fc0  4    (bus access keeps the drive in step in VICE)
+            lda $a2                         ; 1fc3  3
+            sec                             ; 1fc5  2
+            sbc pstart                      ; 1fc6  4
+            cmp #$b4                        ; 1fc9  2
+            bcc pa1                         ; 1fcb  2/3
+            rts                             ; 1fcd  6
 pstart      .byte $00
 
 ; --- check the new track: GEOS gaps, then the data
-verify      lda #$03                        ; 1fbc  2
-            sta $02a7                       ; 1fbe  4    STAGE
-            jsr pause                       ; 1fc1  6
-            jsr done                        ; 1fc4  6
-            lda #$03                        ; 1fc7  2
-            jsr step                        ; 1fc9  6
-            lda #$00                        ; 1fcc  2
-            sta $90                         ; 1fce  3
-            sta $0f                         ; 1fd0  3
-            sta $06                         ; 1fd2  3
-            jsr open15                      ; 1fd4  6
-            bcs vf                          ; 1fd7  2/4
-            lda #$09                        ; 1fd9  2
-            sta $10                         ; 1fdb  3
-            lda #<chkcmds                   ; 1fdd  2
-            ldy #>chkcmds                   ; 1fdf  2
-            jsr send                        ; 1fe1  6
-            bcs vf                          ; 1fe4  2/4
-            ldx #$0f                        ; 1fe6  2
-            jsr $ffc6                       ; 1fe8  6    CHKIN
-            bcs vf                          ; 1feb  2/4
-            jsr $ffcf                       ; 1fed  6    CHRIN
-            sta $03                         ; 1ff0  3
-            jsr $ffcf                       ; 1ff2  6    gaps passed
-            sta $0f                         ; 1ff5  3
-            jsr $ffcf                       ; 1ff7  6    CHRIN
-            sta $06                         ; 1ffa  3
-            jsr $ffcc                       ; 1ffc  6    CLRCHN
-            ldx $0f                         ; 1fff  3
-            jsr num                         ; 2001  6
-            lda #<t_of1                     ; 2004  2
-            ldy #>t_of1                     ; 2006  2
-            jsr print                       ; 2008  6
-            ldx zchk                        ; 200b  4
-            jsr num                         ; 200e  6
-            lda #<t_of2                     ; 2011  2
-            ldy #>t_of2                     ; 2013  2
-            jsr print                       ; 2015  6
-            lda $03                         ; 2018  3
-            cmp #$01                        ; 201a  2
-            bne vf                          ; 201c  2/3
-            lda $0f                         ; 201e  3
-            cmp zchk                        ; 2020  4
-            beq vd                          ; 2023  2/3
-vf          jsr shut                        ; 2025  6
-            lda #$05                        ; 2028  2
-            rts                             ; 202a  6
-vd          jsr shut                        ; 202b  6
-            jsr done                        ; 202e  6
-            lda #$04                        ; 2031  2
-            jsr step                        ; 2033  6
-            lda #$01                        ; 2036  2
-            sta $0e                         ; 2038  3
-            jsr rdtrk                       ; 203a  6
-            bcs ve                          ; 203d  2/3
-            lda $07                         ; 203f  3
-            beq good                        ; 2041  2/3
-ve          lda #$06                        ; 2043  2
-            rts                             ; 2045  6
-good        jsr done                        ; 2046  6
+verify      lda #$03                        ; 1fcf  2
+            sta $02a7                       ; 1fd1  4    STAGE
+            jsr pause                       ; 1fd4  6
+            jsr done                        ; 1fd7  6
+            lda #$03                        ; 1fda  2
+            jsr step                        ; 1fdc  6
+            lda #$00                        ; 1fdf  2
+            sta $90                         ; 1fe1  3
+            sta $0f                         ; 1fe3  3
+            sta $06                         ; 1fe5  3
+            jsr open15                      ; 1fe7  6
+            bcs vf                          ; 1fea  2/4
+            lda #$09                        ; 1fec  2
+            sta $10                         ; 1fee  3
+            lda #<chkcmds                   ; 1ff0  2
+            ldy #>chkcmds                   ; 1ff2  2
+            jsr send                        ; 1ff4  6
+            bcs vf                          ; 1ff7  2/4
+            ldx #$0f                        ; 1ff9  2
+            jsr $ffc6                       ; 1ffb  6    CHKIN
+            bcs vf                          ; 1ffe  2/3
+            jsr $ffcf                       ; 2000  6    CHRIN
+            sta $03                         ; 2003  3
+            jsr $ffcf                       ; 2005  6    gaps passed
+            sta $0f                         ; 2008  3
+            jsr $ffcf                       ; 200a  6    CHRIN
+            sta $06                         ; 200d  3
+            jsr $ffcc                       ; 200f  6    CLRCHN
+            ldx $0f                         ; 2012  3
+            jsr num                         ; 2014  6
+            lda #<t_of1                     ; 2017  2
+            ldy #>t_of1                     ; 2019  2
+            jsr print                       ; 201b  6
+            ldx zchk                        ; 201e  4
+            jsr num                         ; 2021  6
+            lda #<t_of2                     ; 2024  2
+            ldy #>t_of2                     ; 2026  2
+            jsr print                       ; 2028  6
+            lda $03                         ; 202b  3
+            cmp #$01                        ; 202d  2
+            bne vf                          ; 202f  2/3
+            lda $0f                         ; 2031  3
+            cmp zchk                        ; 2033  4
+            beq vd                          ; 2036  2/3
+vf          jsr shut                        ; 2038  6
+            lda #$05                        ; 203b  2
+            rts                             ; 203d  6
+vd          jsr shut                        ; 203e  6
+            jsr done                        ; 2041  6
+            lda #$04                        ; 2044  2
+            jsr step                        ; 2046  6
             lda #$01                        ; 2049  2
-            rts                             ; 204b  6
+            sta $0e                         ; 204b  3
+            jsr rdtrk                       ; 204d  6
+            bcs ve                          ; 2050  2/3
+            lda $07                         ; 2052  3
+            beq good                        ; 2054  2/3
+ve          lda #$06                        ; 2056  2
+            rts                             ; 2058  6
+good        jsr done                        ; 2059  6
+            lda #$01                        ; 205c  2
+            rts                             ; 205e  6
 trk         .byte $07
             .byte $4d, $2d, $57, $f8, $07, $01, $00
             .byte $05
@@ -3351,28 +3353,28 @@ zf3
             .word zs3_41
             .word zs3_42
             .word zs3_43
-ztab        .byte $15, $16, $29, $4c, $00, $0b
+ztab        .byte $15, $16, $29, $5f, $00, $0b
             .byte $40, $05
             .word zc0
             .word zi0
             .word ze0
             .word zf0
             .word zd0
-            .byte $13, $17, $25, $51, $00, $0c
+            .byte $13, $17, $25, $64, $00, $0c
             .byte $c0, $04
             .word zc1
             .word zi1
             .word ze1
             .word zf1
             .word zd1
-            .byte $12, $18, $23, $63, $00, $0d
+            .byte $12, $18, $23, $76, $00, $0d
             .byte $80, $04
             .word zc2
             .word zi2
             .word ze2
             .word zf2
             .word zd2
-            .byte $11, $19, $21, $3c, $00, $0e
+            .byte $11, $19, $21, $4f, $00, $0e
             .byte $40, $04
             .word zc3
             .word zi3
@@ -3548,14 +3550,14 @@ t_enoans    .byte $20, $20, $20, $96, $c6, $c5, $c8, $cc, $c5, $d2, $3a, $20, $c
             .byte $49, $43, $48, $54, $0d, $20, $20, $20, $9a, $c1, $55, $53, $2d, $20, $55, $4e
             .byte $44, $20, $45, $49, $4e, $53, $43, $48, $41, $4c, $54, $45, $4e, $0d, $00
 rti_        .byte $40
-            .fill 1745, $00
+            .fill 1726, $00
             .include "abgleich.asm"
             .logical $f500                  ; dorthin kopiert das Programm die Texte
 
 ; |{clr}
 t_clr       .byte $0e, $93, $00
 
-; |{home}{weiss}GEOS GAP REPAIR V0.95 by ZAK256{normal}
+; |{home}{weiss}GEOS GAP REPAIR V0.96 by ZAK256{normal}
 ; |{rot}Nur mit einer Kopie arbeiten!{normal}
 ; |
 ; |- liest nur die Sektordaten
@@ -3572,7 +3574,7 @@ t_clr       .byte $0e, $93, $00
 ; |
 ; | {gelb}F7{normal}  Versuche bei Fehlern:
 t_menu      .byte $13, $05, $c7, $c5, $cf, $d3, $20, $c7, $c1, $d0, $20, $d2, $c5, $d0, $c1, $c9
-            .byte $d2, $20, $d6, $30, $2e, $39, $35, $20, $42, $59, $20, $da, $c1, $cb, $32, $35
+            .byte $d2, $20, $d6, $30, $2e, $39, $36, $20, $42, $59, $20, $da, $c1, $cb, $32, $35
             .byte $36, $9a, $0d, $96, $ce, $55, $52, $20, $4d, $49, $54, $20, $45, $49, $4e, $45
             .byte $52, $20, $cb, $4f, $50, $49, $45, $20, $41, $52, $42, $45, $49, $54, $45, $4e
             .byte $21, $9a, $0d, $0d, $2d, $20, $4c, $49, $45, $53, $54, $20, $4e, $55, $52, $20
@@ -3597,7 +3599,16 @@ t_menu      .byte $13, $05, $c7, $c5, $cf, $d3, $20, $c7, $c1, $d0, $20, $d2, $c
 ; |
 ; |
 ; | STOP = Ende
-t_menu2     .byte $0d, $0d, $20, $d3, $d4, $cf, $d0, $20, $3d, $20, $c5, $4e, $44, $45, $0d, $00
+; |
+; |
+; |{gelb}       Das Programm wurde mit KI-
+; |   Hilfe (Claude Opus 5.6) erstellt!{normal}
+t_menu2     .byte $0d, $0d, $20, $d3, $d4, $cf, $d0, $20, $3d, $20, $c5, $4e, $44, $45, $0d, $0d
+            .byte $0d, $9e, $20, $20, $20, $20, $20, $20, $20, $c4, $41, $53, $20, $d0, $52, $4f
+            .byte $47, $52, $41, $4d, $4d, $20, $57, $55, $52, $44, $45, $20, $4d, $49, $54, $20
+            .byte $cb, $c9, $2d, $0d, $20, $20, $20, $c8, $49, $4c, $46, $45, $20, $28, $c3, $4c
+            .byte $41, $55, $44, $45, $20, $cf, $50, $55, $53, $20, $35, $2e, $36, $29, $20, $45
+            .byte $52, $53, $54, $45, $4c, $4c, $54, $21, $9a, $00
 
 ; |Spuren wählen
 t_wtitel    .byte $d3, $50, $55, $52, $45, $4e, $20, $57, $41, $45, $48, $4c, $45, $4e, $00
@@ -3635,9 +3646,9 @@ t_wleer     .byte $9e, $45, $52, $53, $54, $20, $45, $49, $4e, $45, $20, $d3, $5
 ; |weiter mit
 t_wweiter   .byte $57, $45, $49, $54, $45, $52, $20, $4d, $49, $54, $20, $00
 
-; |{weiss}GEOS GAP REPAIR V0.95{normal}
+; |{weiss}GEOS GAP REPAIR V0.96{normal}
 t_head      .byte $05, $c7, $c5, $cf, $d3, $20, $c7, $c1, $d0, $20, $d2, $c5, $d0, $c1, $c9, $d2
-            .byte $20, $d6, $30, $2e, $39, $35, $9a, $0d, $00
+            .byte $20, $d6, $30, $2e, $39, $36, $9a, $0d, $00
 
 ; |{gruen} gut{normal}
 t_gut       .byte $99, $20, $47, $55, $54, $9a, $00
@@ -3702,9 +3713,9 @@ t_ask3      .byte $20, $4d, $49, $4e, $0d, $0d, $d2, $c5, $d4, $d5, $d2, $ce, $2
             .byte $54, $41, $52, $54, $2c, $20, $d3, $d4, $cf, $d0, $20, $3d, $20, $cd, $45, $4e
             .byte $55, $45, $0d, $00
 
-; |{home}{weiss}GEOS GAP REPAIR V0.95{normal}
+; |{home}{weiss}GEOS GAP REPAIR V0.96{normal}
 t_frame     .byte $13, $05, $c7, $c5, $cf, $d3, $20, $c7, $c1, $d0, $20, $d2, $c5, $d0, $c1, $c9
-            .byte $d2, $20, $d6, $30, $2e, $39, $35, $9a, $20, $20, $20, $00
+            .byte $d2, $20, $d6, $30, $2e, $39, $36, $9a, $20, $20, $20, $00
 
 ; | Spur
 t_spur1     .byte $20, $d3, $50, $55, $52, $00
@@ -3862,7 +3873,7 @@ t_edata     .byte $20, $20, $20, $96, $c6, $c5, $c8, $cc, $c5, $d2, $3a, $20, $c
             .byte $0d, $20, $20, $20, $c4, $49, $45, $20, $d3, $50, $55, $52, $20, $4d, $55, $53
             .byte $53, $20, $4e, $45, $55, $20, $47, $45, $53, $43, $48, $52, $49, $45, $42, $45
             .byte $4e, $20, $57, $45, $52, $44, $45, $4e, $0d, $00
-            .fill 1019, 0
+            .fill 945, 0
             .word rti_, rti_, rti_          ; NMI, Reset, IRQ, waehrend das KERNAL aus ist
             .here
             .logical $d000                  ; Laufwerkscode aller Zonen, liegt spaeter im RAM unter dem I/O-Bereich

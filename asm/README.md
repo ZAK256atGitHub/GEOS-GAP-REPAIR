@@ -1,5 +1,7 @@
 # Assembler source (generated)
 
+> The program and its documentation were created with the help of AI (Claude Opus 5.6 by Anthropic). / Programm und Dokumente sind mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic).
+
 **English:** These files are the complete program as readable 6502 source for [64tass](https://tass64.sourceforge.net/). They are generated, please do not edit them: the source is the Python code in [`src/`](../src/), because the cycle-exact loops are calculated there. The comments are in German, as in `src/`.
 
 **Deutsch:** Diese Dateien enthalten das ganze Programm als lesbaren 6502-Quelltext für 64tass. Sie werden erzeugt und nicht von Hand geändert: Quelle ist der Python-Code in [`src/`](../src/), weil dort die taktgenauen Schleifen berechnet werden.

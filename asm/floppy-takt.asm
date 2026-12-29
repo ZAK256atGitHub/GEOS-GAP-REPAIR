@@ -1,8 +1,9 @@
 ; Laufwerk: Taktmessung
 ;
-; GEOS GAP REPAIR V0.95
+; GEOS GAP REPAIR V0.96
 ; AUTOMATISCH ERZEUGT mit "python3 src/build.py --asm", nicht von Hand aendern. Quelle ist src/.
 ; GENERATED FILE, do not edit. The source is in src/.
+; Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 ; Hinter jedem Befehl: Adresse, Takte, Kommentar.
 ;
 ; Taktmessung ab $0300: CLK ist low, solange eine Schleife mit bekannter Zahl von Takten laeuft. Rueckgabe: Code, Takte je Schleife

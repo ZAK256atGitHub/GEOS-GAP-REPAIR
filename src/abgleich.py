@@ -7,6 +7,7 @@ Live-Bytes aber in 16 RAM-Zellen statt in $1C01. Der Kopf bleibt aus. Sichtbar s
 
 Davor misst der C64 den Takt des Laufwerks (drive_clock): einmal beim Rechnen, einmal bei Zugriffen auf $1800. Nur wenn
 beide Werte bei 1 MHz liegen, folgt der Abgleich. Grund eines Abbruchs in build.WHY, die Werte in kHz in build.KHZ."""
+# Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 import random
 import build
 from texte import petscii

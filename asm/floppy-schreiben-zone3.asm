@@ -1,8 +1,9 @@
 ; Laufwerk, Zone 3: Spur schreiben
 ;
-; GEOS GAP REPAIR V0.95
+; GEOS GAP REPAIR V0.96
 ; AUTOMATISCH ERZEUGT mit "python3 src/build.py --asm", nicht von Hand aendern. Quelle ist src/.
 ; GENERATED FILE, do not edit. The source is in src/.
+; Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
 ; Hinter jedem Befehl: Adresse, Takte, Kommentar.
 ;
 ; Spuren 25-30, 18 Sektoren, 30 Takte je Byte

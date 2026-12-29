@@ -17,8 +17,9 @@ Antworten an den Entwickler immer auf Deutsch. Vor Änderungen das passende Doku
 - Name überall **GEOS GAP REPAIR**, auf dem PC `geos-gap-repair`.
 - Keine Umbauten, normales serielles Kabel, normales 1541-Format, ein einziger Schreibvorgang je Spur.
 - F1, F3 und F5 haben denselben Ablauf und dieselben Bildschirme. Keine Sonderwege für eine einzelne Spur.
+- Überall steht, dass Programm und Dokumente mit KI-Hilfe entstanden sind, auch im C64-Menü und in neuen Dokumenten.
 - Abgleich ohne Zahlen wie „3 von 9“ anzeigen, das wirkt wie ein schlechtes Ergebnis.
-- V1.0 erst nach Bestätigung auf echter Hardware. Jede Änderung am Programm bekommt eine neue Nummer (nächste: V0.96).
+- V1.0 erst nach Bestätigung auf echter Hardware. Jede Änderung am Programm bekommt eine neue Nummer (nächste: V0.97).
 
 ## Regeln
 
@@ -34,6 +35,6 @@ Antworten an den Entwickler immer auf Deutsch. Vor Änderungen das passende Doku
 - Jede Änderung an `timing.py`, `timed_part`, `drive_code` oder dem Sender verschiebt das Timing: danach alle Tests samt Matrix.
 - `setzone` und `getmod` überschreiben Sektordaten, also nur vor dem Lesen aufrufen. Beim Wiederholen einer Spur keinen neuen Abgleich machen.
 - `num` ruft das BASIC-ROM auf und ändert `$0D`.
-- Speicher ist knapp: 657 Byte im Programm, das Abgleichmodul ist voll.
+- Speicher ist knapp: 638 Byte im Programm, das Abgleichmodul ist voll.
 - D64 speichert keine Lücken, dafür ist ein G64 nötig.
 - Höchstens etwa 8 VICE gleichzeitig starten. Die volle Matrix dauert rund 35 Minuten.
