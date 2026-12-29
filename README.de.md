@@ -43,7 +43,7 @@ Python ab 3.11 genügt, weitere Pakete sind nicht nötig:
 
 ```bash
 python3 src/build.py          # dist/geos-gap-repair.prg
-python3 src/build.py --d64    # dazu ein Disketten-Image, braucht c1541 aus VICE
+python3 src/build.py --d64    # dazu ein Disketten-Image
 python3 src/build.py --asm    # dazu der Assembler-Quelltext in asm/
 ```
 

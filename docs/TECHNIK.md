@@ -63,7 +63,9 @@ Schritte 3 bis 9 laufen je Spur, in aufsteigender Reihenfolge.
 | `src/bedienung.py` | Menü, Spurwahl, Lauf, Anzeigen |
 | `src/texte.py` | alle Bildschirmtexte und `VERSION` |
 | `src/asm6502.py` | kleiner Assembler |
+| `src/disk.py` | schreibt das Disketten-Image, Byte für Byte wie `c1541` |
 | `src/listing.py` | schreibt das Programm als Quelltext für 64tass nach `asm/` |
+| `tools/release_text.py` | prüft den Versions-Tag und gibt den Release-Text aus `docs/RELEASE.md` aus |
 | `asm/` | erzeugter Quelltext, nicht von Hand ändern, siehe [asm/README.md](../asm/README.md) |
 | `tools/taktplan.py` | hat den Taktplan für 26 Takte gesucht |
 | `tools/zonenplan.py` | hat die Taktpläne für 28, 30 und 32 Takte gesucht |
@@ -446,7 +448,7 @@ Die erste Zeile zeigt Grund und beide Takte in kHz (gut: `0 1000 1000`), die zwe
 
 ```bash
 python3 src/build.py             # erzeugt dist/geos-gap-repair.prg
-python3 src/build.py --d64       # dazu dist/geos-gap-repair-v0.96.d64 (braucht c1541 aus VICE)
+python3 src/build.py --d64       # dazu dist/geos-gap-repair-v0.96.d64
 python3 src/build.py --asm       # dazu der Quelltext für 64tass in asm/
 ```
 
@@ -456,7 +458,7 @@ Disketten-ID = Versionsnummer. `build.py` prüft beim Bauen unter anderem Speich
 
 ## 18. Tests
 
-Alle Tests liegen in `tests/`. Außer `asm_test.py` laufen sie in VICE und arbeiten auf temporären Disketten. Nötig sind VICE 3.9 mit seinen ROMs, `c1541`, `petcat` und `xvfb-run`. `scan.py` liegt in `tools/`.
+Alle Tests liegen in `tests/`. Außer `asm_test.py` und `tests/publish` laufen sie in VICE und arbeiten auf temporären Disketten. Nötig sind VICE 3.9 mit seinen ROMs, `c1541`, `petcat` und `xvfb-run`. `scan.py` liegt in `tools/`.
 
 | Aufruf | Prüft |
 |---|---|
@@ -537,8 +539,9 @@ Alle Tests liegen in `tests/`. Außer `asm_test.py` laufen sie in VICE und arbei
 2. Mit `--d64` bauen und testen. Die Disketten-ID folgt der Versionsnummer.
 3. `python3 src/build.py --asm` ausführen und mit `asm_test.py` prüfen. Das gilt nach jeder Änderung in `src/`, auch an Kommentaren.
 4. `animation.html` nachziehen: Versionsnummer, bei Änderungen am Timing auch Taktdaten, Zeiten (`ZONES`) und Abgleichwerte (`CAL`).
-5. Diese Datei, `HANDBUCH.md` (Version, Bildschirme, Meldungen), beide READMEs, `ENTWICKLUNG.md` und `TESTERGEBNISSE.md` anpassen.
-6. Stand auf `develop` committen, nur auf Wunsch des Entwicklers.
+5. `docs/RELEASE.md`: stimmt der Teststand im Release-Text noch? Die Versionsnummer setzt GitHub ein.
+6. Diese Datei, `HANDBUCH.md` (Version, Bildschirme, Meldungen), beide READMEs, `ENTWICKLUNG.md` und `TESTERGEBNISSE.md` anpassen.
+7. Stand auf `develop` committen, nur auf Wunsch des Entwicklers.
 
 **Platz schaffen, falls nötig** (am PC gerechnet, nicht umgesetzt, der Entwickler wollte am 28.12.2026 nichts ändern): Baupläne des Senders je Zone packen etwa 3.400 Byte, Laufwerkscode packen etwa 1.700, Texte packen etwa 1.500, jeweils vor Abzug des Entpackers.
 

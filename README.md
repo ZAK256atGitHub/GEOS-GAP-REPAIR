@@ -51,7 +51,7 @@ Python 3.11 or later is enough, there are no other packages:
 
 ```bash
 python3 src/build.py          # dist/geos-gap-repair.prg
-python3 src/build.py --d64    # also a disk image, needs c1541 from VICE
+python3 src/build.py --d64    # also a disk image
 python3 src/build.py --asm    # also the assembler source in asm/
 ```
 

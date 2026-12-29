@@ -1,0 +1,92 @@
+# Builds PRG and D64 and publishes them as a GitHub pre-release.
+# Started by a version tag that `python3 -m tools.publish release_erstellen` pushes,
+# or by hand: with an existing tag like a push of that tag, without a tag as a
+# probe build that creates no release. The release text is in docs/RELEASE.md;
+# tests/publish/test_release_workflow.py checks this file.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9][0-9]"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Bestehender Versions-Tag, z. B. v0.97; leer = Probebau ohne Release"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  # The version tag; empty for a probe build.
+  TAG: ${{ inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
+
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check that the tag matches the version
+        if: env.TAG != ''
+        run: python tools/release_text.py "$TAG"
+      # Same checks as check.yml.
+      - run: python src/build.py --d64
+      - run: sudo apt-get update && sudo apt-get install -y 64tass
+      - run: python tests/asm_test.py
+      - run: python -m pip install pytest
+      - run: python -m pytest tests/publish
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            dist/geos-gap-repair.prg
+            dist/geos-gap-repair-v*.d64
+          if-no-files-found: error
+
+  veroeffentlichen:
+    needs: bauen
+    # No release for a probe build.
+    if: github.event_name == 'push' || inputs.tag != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+      - name: Write the release text
+        run: python3 tools/release_text.py "$TAG" > notes.md
+      # A draft with all files first, then published: a release is never half visible.
+      # A published release is never changed; a draft of an aborted run is replaced.
+      - name: Publish the release
+        run: |
+          state="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo missing)"
+          if [ "$state" = "false" ]; then
+            echo "Release $TAG ist schon veröffentlicht; nichts geändert."
+            exit 0
+          fi
+          if [ "$state" = "true" ]; then
+            gh release delete "$TAG" --yes
+          fi
+          gh release create "$TAG" --draft --prerelease --verify-tag --title "GEOS GAP REPAIR V${TAG#v}" \
+            --notes-file notes.md dist/geos-gap-repair.prg "dist/geos-gap-repair-$TAG.d64"
+          gh release edit "$TAG" --draft=false

@@ -322,8 +322,8 @@ def run_release(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
         release.delete_tag(repo, plan.tag)
         print(f"Senden fehlgeschlagen (Meldung von git oben); der lokale Tag {plan.tag} wurde entfernt.", file=err)
         return EXIT_SEND_FAILED
-    print(f"Tag {plan.tag} gesendet. Es fehlt noch das Release mit PRG und D64, von Hand anlegen:", file=out)
-    print(f"  {REPOSITORY_URL}/releases/new?tag={plan.tag}", file=out)
+    print(f"Tag {plan.tag} gesendet. GitHub baut jetzt PRG und D64 und legt das Pre-release an:", file=out)
+    print(f"  {REPOSITORY_URL}/actions", file=out)
     print(f"Danach steht es unter {REPOSITORY_URL}/releases/tag/{plan.tag}", file=out)
     return EXIT_OK
 

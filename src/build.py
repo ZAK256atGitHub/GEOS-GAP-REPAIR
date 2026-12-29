@@ -2,7 +2,7 @@
 """GEOS GAP REPAIR bauen: jede Spur (1-35) in einem Durchgang schreiben. Ergebnis in dist/, mit --d64 auch als Diskette,
 mit --asm zusaetzlich als lesbarer Assembler-Quelltext in asm/ (listing.py)."""
 # Mit KI-Hilfe entstanden (Claude Opus 5.6 von Anthropic) / created with the help of AI
-import functools, random, subprocess, sys
+import functools, random, sys
 from pathlib import Path
 import timing
 from asm6502 import Asm
@@ -878,9 +878,9 @@ if __name__ == '__main__':
     out = dist / 'geos-gap-repair.prg'
     out.write_bytes(b'\x01\x08' + prg)
     if '--d64' in sys.argv:                        # Disketten-ID = Versionsnummer
-        disk = dist / f'geos-gap-repair-{VERSION.lower()}.d64'
-        subprocess.run(['c1541', '-format', f'geos gap repair,{VERSION[-2:]}', 'd64', str(disk), '-attach', str(disk),
-                        '-write', str(out), 'geos gap repair'], check=True, capture_output=True)
+        import disk
+        (dist / f'geos-gap-repair-{VERSION.lower()}.d64').write_bytes(
+            disk.d64('geos gap repair', VERSION[-2:], out.read_bytes()))
     if '--asm' in sys.argv:
         import listing
         listing.write()

@@ -60,9 +60,13 @@ Der Befehl prüft, fragt nach, legt den Stand von `develop` als einen Commit auf
 
 ## Release
 
-1. `VERSION` in `src/texte.py` und die Dokumente stimmen, der Stand ist gesendet.
-2. `python3 -m tools.publish release_erstellen` setzt den Tag, zum Beispiel `v0.95`, und sendet ihn.
-3. `python3 src/build.py --d64` bauen und PRG und D64 auf GitHub von Hand an das Release zu diesem Tag hängen.
+1. `VERSION` in `src/texte.py`, die Dokumente und der Release-Text [RELEASE.md](RELEASE.md) stimmen, der Stand ist gesendet und „Checks“ ist grün.
+2. `python3 -m tools.publish release_erstellen` setzt den Tag, zum Beispiel `v0.97`, und sendet ihn.
+3. Den Rest macht GitHub mit `.github/workflows/release.yml`: prüfen, PRG und D64 bauen, ein Pre-release mit beiden Dateien und dem Text anlegen. Es erscheint erst, wenn alles vollständig ist. Ein schon veröffentlichtes Release wird nie geändert.
+
+**Schlägt der Lauf fehl,** gibt es kein Release. Lag es nur an GitHub, den Lauf unter „Actions“ → „Release“ → „Run workflow“ mit dem Tag neu starten. Ohne Tag gestartet, ist es ein Probebau ohne Release.
+
+**Pre-release:** Alle Releases sind so gekennzeichnet, bis das Programm auf echter Hardware bestätigt ist. Danach `--prerelease` in `release.yml` entfernen. Die Automatik gilt ab dem Tag nach `v0.96`.
 
 ## Tests des Werkzeugs
 
